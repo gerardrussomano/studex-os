@@ -21,8 +21,8 @@ export function StudexLogo({
   const file = variant === "navy" ? "studex-logo-navy.svg" : "studex-logo-white.svg";
   if (brandAssets.studex[file]) {
     // The SVG viewBox has empty space above/below: size ~1.4× the visible height.
-    // eslint-disable-next-line @next/next/no-img-element
     return (
+      // eslint-disable-next-line @next/next/no-img-element -- static SVG logo, no optimisation needed
       <img src={`/brand/studex/${file}`} alt={label} className={cn("h-14 w-auto", className)} />
     );
   }
@@ -60,8 +60,8 @@ export function StudexLogo({
 /** studex-mark: the sky arrow on a navy rounded square (14/64 radius). Placeholder drawing until the SVG arrives. */
 export function StudexMark({ className }: { className?: string }) {
   if (brandAssets.studex["studex-mark.svg"]) {
-    // eslint-disable-next-line @next/next/no-img-element
     return (
+      // eslint-disable-next-line @next/next/no-img-element -- static SVG logo, no optimisation needed
       <img src="/brand/studex/studex-mark.svg" alt="" aria-hidden="true" className={className} />
     );
   }
