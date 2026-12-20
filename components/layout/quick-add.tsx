@@ -10,9 +10,21 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
  * floating element) on phones. Phase 1 wires the entry points; each action
  * lands with its module (tasks → 2, hours → 3, receipts → 4).
  */
+/** Opens quick add from anywhere (e.g. the sidebar button). */
+export const QUICK_ADD_EVENT = "studex:quick-add";
+export function openQuickAdd() {
+  window.dispatchEvent(new Event(QUICK_ADD_EVENT));
+}
+
 export function QuickAdd({ shortcutEnabled }: { shortcutEnabled: boolean }) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const open = () => setOpen(true);
+    window.addEventListener(QUICK_ADD_EVENT, open);
+    return () => window.removeEventListener(QUICK_ADD_EVENT, open);
+  }, []);
 
   useEffect(() => {
     if (!shortcutEnabled) return;
@@ -41,7 +53,7 @@ export function QuickAdd({ shortcutEnabled }: { shortcutEnabled: boolean }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t("nav.quickAdd")}
-        aria-keyshortcuts="N"
+        aria-keyshortcuts={shortcutEnabled ? "N" : undefined}
         className="fixed right-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-navy text-white shadow-float transition-colors duration-200 ease-brand hover:bg-navy-900 lg:hidden"
       >
         <Plus className="size-6" aria-hidden="true" />
@@ -49,7 +61,7 @@ export function QuickAdd({ shortcutEnabled }: { shortcutEnabled: boolean }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           title={t("quickAdd.title")}
-          description={t("quickAdd.hint")}
+          description={shortcutEnabled ? t("quickAdd.hint") : undefined}
           closeLabel={t("common.close")}
         >
           <ul className="border-t border-line">

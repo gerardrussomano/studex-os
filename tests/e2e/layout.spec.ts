@@ -21,7 +21,13 @@ test("navigation: sidebar on desktop, bottom bar + quick add on phones", async (
     await nav.getByRole("link", { name: "Ajustes" }).click();
     await expect(page).toHaveURL(/\/settings\/company$/);
     await page.keyboard.press("n");
-    await expect(page.getByRole("dialog", { name: "Añadir rápido" })).toBeVisible();
+    const dialog = page.getByRole("dialog", { name: "Añadir rápido" });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    // also reachable without the shortcut
+    await page.getByRole("button", { name: /Añadir rápido/ }).click();
+    await expect(dialog).toBeVisible();
   }
 });
 

@@ -36,14 +36,21 @@ const schema = z.object({
 export type Env = z.infer<typeof schema>;
 let cached: Env | undefined;
 
-export function env(): Env {
-  if (cached) return cached;
-  const parsed = schema.safeParse(process.env);
+/**
+ * Validates an environment. Empty values count as unset, so a copied
+ * .env.example (`KEY=`) behaves like a missing optional key and a missing
+ * required one is reported as such.
+ */
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const cleaned = Object.fromEntries(
+    Object.entries(source).filter(([, v]) => v !== undefined && v.trim() !== ""),
+  );
+  const parsed = schema.safeParse(cleaned);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
     throw new Error(`Invalid environment: ${issues}`);
   }
-  const onVercel = Boolean(process.env.VERCEL);
+  const onVercel = Boolean(cleaned.VERCEL);
   if (parsed.data.E2E_AUTH_SECRET && onVercel) {
     throw new Error("E2E_AUTH_SECRET must never be set on a Vercel deployment");
   }
@@ -51,6 +58,10 @@ export function env(): Env {
   if (!parsed.data.RESEND_API_KEY && onVercel) {
     throw new Error("RESEND_API_KEY is required on Vercel deployments");
   }
-  cached = parsed.data;
+  return parsed.data;
+}
+
+export function env(): Env {
+  cached ??= parseEnv(process.env);
   return cached;
 }

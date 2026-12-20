@@ -198,8 +198,38 @@
       "rules": "Tax calendar rules",
       "ruleCode": "Rule",
       "ruleState": "On",
-      "ruleParams": "Parameters",
-      "ruleReminders": "Reminders (days before)"
+      "ruleReminders": "Reminders (days before)",
+      "keys": {
+        "vat_rates": "VAT rates",
+        "vat_filingFrequency": "VAT return frequency",
+        "vat_kor": "KOR (small business scheme)",
+        "vat_reverseChargeText": "Reverse-charge text",
+        "vat_exemptText": "VAT exemption text",
+        "retention_years": "Record retention (years)",
+        "hours_targetPerYear": "Yearly hours target",
+        "mileage_rate": "Mileage (cents per km)",
+        "reminders_officialOffsets": "Official deadline reminders (days before)",
+        "reminders_studentOffsets": "Student deadline reminders (days before)",
+        "invoices_paymentTermsDays": "Payment terms (days)",
+        "invoices_overdueReminderDays": "Overdue invoice reminders (days after)",
+        "taxCalendar_shiftToPreviousWorkingDay": "Move deadlines to the previous working day",
+        "digest_schedule": "Email digest schedule"
+      },
+      "ruleNames": {
+        "vat_return": "VAT return",
+        "income_tax": "Income tax return",
+        "income_tax_extension": "Income tax extension",
+        "icp": "ICP return (intra-EU services)",
+        "kor": "KOR review",
+        "provisional_assessment": "Provisional assessment",
+        "internal_reconcile": "Bank reconciliation (internal)",
+        "internal_vat_prep": "Prepare VAT (internal)",
+        "internal_year_end": "Year-end close (internal)"
+      },
+      "configured": "Configured",
+      "freq_monthly": "Monthly",
+      "freq_quarterly": "Quarterly",
+      "freq_yearly": "Yearly"
     },
     "profile": {
       "title": "Your profile",

@@ -105,7 +105,7 @@ export function CompanyForm({
       </Card>
 
       <Card>
-        <h3 className="mb-4 type-heading-sans text-navy-ink">{t("company.address")}</h3>
+        <h3 className="mb-4 type-subtitle text-[1.25rem] text-navy-ink">{t("company.address")}</h3>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field
             label={t("company.addressLine1")}
@@ -118,7 +118,6 @@ export function CompanyForm({
             label={t("company.addressLine2")}
             error={err("addressLine2")}
             optional
-
             className="sm:col-span-2"
           >
             {(p) => <Input {...p} {...reg("addressLine2")} autoComplete="address-line2" />}
@@ -144,7 +143,7 @@ export function CompanyForm({
       </Card>
 
       <Card>
-        <h3 className="mb-4 type-heading-sans text-navy-ink">{t("company.bank")}</h3>
+        <h3 className="mb-4 type-subtitle text-[1.25rem] text-navy-ink">{t("company.bank")}</h3>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label={t("company.iban")} error={err("iban")}>
             {(p) => (
@@ -165,7 +164,7 @@ export function CompanyForm({
       </Card>
 
       <Card>
-        <h3 className="mb-4 type-heading-sans text-navy-ink">{t("company.contact")}</h3>
+        <h3 className="mb-4 type-subtitle text-[1.25rem] text-navy-ink">{t("company.contact")}</h3>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label={t("company.email")} error={err("email")} optional>
             {(p) => <Input {...p} {...reg("email")} type="email" autoComplete="email" />}
@@ -177,7 +176,6 @@ export function CompanyForm({
             label={t("company.website")}
             error={err("website")}
             optional
-
             className="sm:col-span-2"
           >
             {(p) => <Input {...p} {...reg("website")} type="url" placeholder="https://" />}

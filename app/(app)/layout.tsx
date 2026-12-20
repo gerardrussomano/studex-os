@@ -18,7 +18,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       >
         {t("common.skipToContent")}
       </a>
-      <Sidebar user={{ name: user.name, email: user.email, initials: user.initials }} />
+      <Sidebar
+        user={{ name: user.name, email: user.email, initials: user.initials }}
+        shortcutEnabled={user.keyboardShortcuts}
+      />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between border-b border-line bg-paper px-4 lg:hidden">
           <Link href="/" className="inline-flex" aria-label="Studex OS">

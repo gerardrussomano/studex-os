@@ -168,6 +168,49 @@ describe("issued invoices are locked by the database", () => {
       .where(eq(schema.invoices.id, inv.id));
   });
 
+  it("a line added while the invoice is being issued waits and is refused", async () => {
+    const [inv] = await ctx.db
+      .insert(schema.invoices)
+      .values({ tradeNameId, customerContactId: contactId, status: "draft" })
+      .returning();
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    let issued!: () => void;
+    const issuedSignal = new Promise<void>((r) => (issued = r));
+    const issuer = ctx.db.transaction(async (tx) => {
+      await tx
+        .update(schema.invoices)
+        .set({
+          status: "issued",
+          number: "STX-2027-0200",
+          seriesYear: 2027,
+          sequenceNumber: 200,
+          issueDate: "2027-01-16",
+        })
+        .where(eq(schema.invoices.id, inv.id));
+      issued();
+      await held; // keep the issue uncommitted while the line insert starts
+    });
+    await issuedSignal;
+    const line = ctx.db.insert(schema.invoiceLines).values({
+      invoiceId: inv.id,
+      description: "Añadida a la vez",
+      unitPriceCents: 100,
+      vatCode: "standard_21",
+      vatRateBp: 2100,
+      lineExclCents: 100,
+      lineVatCents: 21,
+    });
+    const outcome = line.then(
+      () => "inserted",
+      () => "refused",
+    );
+    await new Promise((r) => setTimeout(r, 150));
+    release();
+    await issuer;
+    expect(await outcome).toBe("refused");
+  });
+
   it("drafts can still be deleted", async () => {
     const [d] = await ctx.db
       .insert(schema.invoices)

@@ -198,8 +198,38 @@
       "rules": "Regles del calendari fiscal",
       "ruleCode": "Regla",
       "ruleState": "Activa",
-      "ruleParams": "Paràmetres",
-      "ruleReminders": "Avisos (dies abans)"
+      "ruleReminders": "Avisos (dies abans)",
+      "keys": {
+        "vat_rates": "Tipus d'IVA",
+        "vat_filingFrequency": "Freqüència de la declaració d'IVA",
+        "vat_kor": "KOR (règim de petits empresaris)",
+        "vat_reverseChargeText": "Text d'inversió del subjecte passiu",
+        "vat_exemptText": "Text d'exempció d'IVA",
+        "retention_years": "Anys de conservació de documents",
+        "hours_targetPerYear": "Objectiu d'hores l'any",
+        "mileage_rate": "Quilometratge (cèntims per km)",
+        "reminders_officialOffsets": "Avisos de terminis oficials (dies abans)",
+        "reminders_studentOffsets": "Avisos de terminis d'estudiants (dies abans)",
+        "invoices_paymentTermsDays": "Termini de pagament (dies)",
+        "invoices_overdueReminderDays": "Recordatoris de factures vençudes (dies després)",
+        "taxCalendar_shiftToPreviousWorkingDay": "Moure terminis al dia laborable anterior",
+        "digest_schedule": "Horari del resum per correu"
+      },
+      "ruleNames": {
+        "vat_return": "Declaració d'IVA",
+        "income_tax": "Declaració de la renda",
+        "income_tax_extension": "Pròrroga de la renda",
+        "icp": "Declaració ICP (serveis intracomunitaris)",
+        "kor": "Revisió de la KOR",
+        "provisional_assessment": "Liquidació provisional",
+        "internal_reconcile": "Conciliació bancària (interna)",
+        "internal_vat_prep": "Preparar l'IVA (intern)",
+        "internal_year_end": "Tancament de l'any (intern)"
+      },
+      "configured": "Configurat",
+      "freq_monthly": "Mensual",
+      "freq_quarterly": "Trimestral",
+      "freq_yearly": "Anual"
     },
     "profile": {
       "title": "El teu perfil",

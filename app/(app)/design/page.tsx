@@ -66,7 +66,7 @@ export default async function DesignPage() {
             </li>
           ))}
         </ul>
-        <h3 className="mt-10 mb-3 type-heading-sans text-navy-ink">Calendar layers</h3>
+        <h3 className="mt-10 mb-3 type-subtitle text-[1.25rem] text-navy-ink">Calendar layers</h3>
         <ul className="flex flex-wrap gap-x-6 gap-y-2">
           {aliases.map((a) => (
             <li key={a.name} className="flex items-center gap-2 text-sm text-text">

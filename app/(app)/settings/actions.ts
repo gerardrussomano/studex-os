@@ -134,8 +134,18 @@ export async function updateProfileAction(input: unknown): Promise<ActionResult>
         action: "update",
         entityType: "user",
         entityId: user.id,
-        before: { name: before?.name, initials: before?.initials, locale: before?.locale },
-        after: { name: after?.name, initials: after?.initials, locale: after?.locale },
+        before: {
+          name: before?.name,
+          initials: before?.initials,
+          locale: before?.locale,
+          keyboardShortcuts: before?.keyboardShortcuts,
+        },
+        after: {
+          name: after?.name,
+          initials: after?.initials,
+          locale: after?.locale,
+          keyboardShortcuts: after?.keyboardShortcuts,
+        },
       },
       tx,
     );

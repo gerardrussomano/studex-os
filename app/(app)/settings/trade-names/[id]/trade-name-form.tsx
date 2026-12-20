@@ -178,7 +178,7 @@ export function TradeNameForm({
       </Card>
 
       <Card>
-        <h3 className="type-heading-sans text-navy-ink">{t("footer")}</h3>
+        <h3 className="type-subtitle text-[1.25rem] text-navy-ink">{t("footer")}</h3>
         <p className="mt-1 mb-4 text-sm text-muted">{t("footerHelp")}</p>
         <div className="grid gap-5 sm:grid-cols-2">
           {LANGS.map((l) => (

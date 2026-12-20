@@ -43,6 +43,13 @@
       "when": 1797804740854,
       "tag": "0005_keyboard_shortcuts",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797805221396,
+      "tag": "0006_invoice_lines_share_lock",
+      "breakpoints": true
     }
   ]
 }

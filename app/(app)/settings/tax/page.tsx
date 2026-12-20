@@ -6,6 +6,18 @@ import { settings, taxRules } from "@/db/schema";
 import { settingsDefaults, type SettingKey } from "@/lib/settings/schema";
 import { Notice, StatusBadge } from "@/components/ui/status";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
+import { formatNumber } from "@/lib/format";
+
+/** True when a value still has a field to fill in (null) or is empty text. */
+function needsInput(v: unknown): boolean {
+  if (v === null || v === undefined) return true;
+  if (Array.isArray(v)) return false;
+  if (typeof v === "object") {
+    const entries = Object.values(v as Record<string, unknown>);
+    return entries.length === 0 || entries.some(needsInput);
+  }
+  return false;
+}
 
 export async function generateMetadata() {
   const t = await getTranslations("settings.tax");
@@ -26,6 +38,25 @@ export default async function TaxSettingsPage() {
   ]);
   const stored = new Map(rows.map((r) => [r.key, r.value]));
   const keys = Object.keys(settingsDefaults) as SettingKey[];
+
+  const ruleName = (code: string) => (t.has(`ruleNames.${code}`) ? t(`ruleNames.${code}`) : code);
+  const sortedRules = [...rules].sort((a, b) => ruleName(a.code).localeCompare(ruleName(b.code)));
+
+  /** Short, human-readable summary of a setting; objects just say "configured". */
+  function summary(key: SettingKey, v: unknown): string {
+    if (key === "vat.rates" && v && typeof v === "object")
+      return Object.values(v as Record<string, number>)
+        .map((bp) => `${formatNumber(bp / 100)} %`)
+        .join(" · ");
+    if (key === "vat.filingFrequency" && typeof v === "string") return t(`freq_${v}`);
+    if (key === "vat.kor" && v && typeof v === "object")
+      return (v as { enabled: boolean }).enabled ? tc("yes") : tc("no");
+    if (typeof v === "boolean") return v ? tc("yes") : tc("no");
+    if (typeof v === "number") return formatNumber(v);
+    if (Array.isArray(v)) return v.map((n) => formatNumber(Number(n))).join(" · ");
+    if (typeof v === "string") return v;
+    return needsInput(v) ? "—" : t("configured");
+  }
   return (
     <div className="grid gap-6">
       <div className="max-w-[44em]">
@@ -49,19 +80,20 @@ export default async function TaxSettingsPage() {
             </Tr>
           </THead>
           <TBody>
-            {keys.map((k) => (
-              <Tr key={k} className="last:border-0">
-                <Td className="font-medium text-navy-ink">{k}</Td>
-                <Td className="num text-sm break-all">
-                  {stored.has(k)
-                    ? JSON.stringify(stored.get(k))
-                    : JSON.stringify(settingsDefaults[k])}
-                  {JSON.stringify(stored.get(k) ?? settingsDefaults[k]).includes("null") ? (
-                    <StatusBadge tone="warning" label={t("toFill")} className="ml-3" />
-                  ) : null}
-                </Td>
-              </Tr>
-            ))}
+            {keys.map((k) => {
+              const value = stored.has(k) ? stored.get(k) : settingsDefaults[k];
+              return (
+                <Tr key={k} className="last:border-0">
+                  <Td className="font-medium text-navy-ink">{t(`keys.${k.replace(".", "_")}`)}</Td>
+                  <Td className="num">
+                    {summary(k, value)}
+                    {needsInput(value) ? (
+                      <StatusBadge tone="warning" label={t("toFill")} className="ml-3" />
+                    ) : null}
+                  </Td>
+                </Tr>
+              );
+            })}
           </TBody>
         </Table>
       </section>
@@ -69,7 +101,7 @@ export default async function TaxSettingsPage() {
         className="rounded-lg border border-line bg-white px-5 pt-2 pb-1 sm:px-7"
         aria-labelledby="tax-rules"
       >
-        <h3 id="tax-rules" className="pt-4 type-heading-sans text-navy-ink">
+        <h3 id="tax-rules" className="pt-4 type-subtitle text-[1.25rem] text-navy-ink">
           {t("rules")}
         </h3>
         <Table>
@@ -77,22 +109,18 @@ export default async function TaxSettingsPage() {
             <Tr className="border-0">
               <Th>{t("ruleCode")}</Th>
               <Th>{t("ruleState")}</Th>
-              <Th className="hidden md:table-cell">{t("ruleParams")}</Th>
               <Th numeric>{t("ruleReminders")}</Th>
             </Tr>
           </THead>
           <TBody>
-            {rules.map((r) => (
+            {sortedRules.map((r) => (
               <Tr key={r.code} className="last:border-0">
-                <Td className="font-medium text-navy-ink">{r.code}</Td>
+                <Td className="font-medium text-navy-ink">{ruleName(r.code)}</Td>
                 <Td>
                   <StatusBadge
                     tone={r.enabled ? "ok" : "neutral"}
                     label={r.enabled ? tc("yes") : tc("no")}
                   />
-                </Td>
-                <Td className="num hidden text-sm break-all md:table-cell">
-                  {JSON.stringify(r.params)}
                 </Td>
                 <Td numeric>{r.reminderOffsets.join(" · ")}</Td>
               </Tr>

@@ -198,8 +198,38 @@
       "rules": "Reglas del calendario fiscal",
       "ruleCode": "Regla",
       "ruleState": "Activa",
-      "ruleParams": "Parámetros",
-      "ruleReminders": "Avisos (días antes)"
+      "ruleReminders": "Avisos (días antes)",
+      "keys": {
+        "vat_rates": "Tipos de IVA",
+        "vat_filingFrequency": "Frecuencia de la declaración de IVA",
+        "vat_kor": "KOR (régimen de pequeños empresarios)",
+        "vat_reverseChargeText": "Texto de inversión del sujeto pasivo",
+        "vat_exemptText": "Texto de exención de IVA",
+        "retention_years": "Años de conservación de documentos",
+        "hours_targetPerYear": "Objetivo de horas al año",
+        "mileage_rate": "Kilometraje (céntimos por km)",
+        "reminders_officialOffsets": "Avisos de plazos oficiales (días antes)",
+        "reminders_studentOffsets": "Avisos de plazos de estudiantes (días antes)",
+        "invoices_paymentTermsDays": "Plazo de pago (días)",
+        "invoices_overdueReminderDays": "Recordatorios de facturas vencidas (días después)",
+        "taxCalendar_shiftToPreviousWorkingDay": "Mover plazos al día laborable anterior",
+        "digest_schedule": "Horario del resumen por correo"
+      },
+      "ruleNames": {
+        "vat_return": "Declaración de IVA",
+        "income_tax": "Declaración de la renta",
+        "income_tax_extension": "Prórroga de la renta",
+        "icp": "Declaración ICP (servicios intracomunitarios)",
+        "kor": "Revisión de la KOR",
+        "provisional_assessment": "Liquidación provisional",
+        "internal_reconcile": "Conciliación bancaria (interna)",
+        "internal_vat_prep": "Preparar el IVA (interno)",
+        "internal_year_end": "Cierre del año (interno)"
+      },
+      "configured": "Configurado",
+      "freq_monthly": "Mensual",
+      "freq_quarterly": "Trimestral",
+      "freq_yearly": "Anual"
     },
     "profile": {
       "title": "Tu perfil",
