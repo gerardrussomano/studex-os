@@ -1,0 +1,32 @@
+# Decisions and assumptions (Phase 1)
+
+PROMPT.md asks for questions whose answers change the data model. Phase 1 ran without a round-trip, so these are the assumptions taken, each designed to be cheap to change. **Please confirm or correct them before Phase 2.**
+
+## Data model
+
+1. **Legal form is a setting, not a constant.** `company.legal_form` is `eenmanszaak` (default) or `vof`. Phase 1 assumes the two founders run one eenmanszaak; if it is a VOF, profit split and per-partner tax screens change in Phase 4 but the tables don't. `users.is_partner` marks who counts as an owner.
+2. **One company, two trade names.** `company` is a single row (id = 1, enforced by a check). Studex and Faro are rows in `trade_names`, each with its own brand key, document language, sender address, payment terms, footer, email templates and number series. The IBAN and KvK are shared (company level).
+3. **Customer = contact OR organisation** (exactly one, enforced by check constraints on quotes, invoices and projects). The **payer** (parent, sponsor, company) is a separate contact/organisation referenced from the student, so invoices can go to the payer while the project stays with the student.
+4. **Numbering:** one gapless series per trade name × document kind (invoice, credit note, quote) × year, e.g. `STX-2027-0001`, `STX-CN-2027-0001`, `FARO-2027-0001`. Numbers are taken inside the transaction that issues the document (row lock via upsert), so a rollback never leaves a gap. The next number can be edited in Settings **only until the first document of that year is issued**.
+5. **Credit notes, not edits.** Issued invoices are immutable at database level (triggers); corrections are credit notes referencing the original.
+6. **EUR only.** All money is integer cents; no currency column.
+7. **Tax values are data, not code.** Tax rules (deadlines, reminders) live in `tax_rules` with yearly overrides; thresholds and rates that PROMPT.md says not to invent (the KOR threshold, the mileage rate per km) are seeded as **empty** settings and shown as "Por rellenar" in Settings → Fiscal until you fill them in.
+8. **Expenses, expense files and the audit log can't be deleted** (triggers), to keep the 7-year retention trail. User-facing records use soft deletes (`deleted_at`).
+9. **Students are contacts** with student fields (programme, intake, language certificates) rather than a separate table, so a student who becomes a paying client keeps one record.
+
+## Application
+
+10. **Two-email allow-list** is enforced in three places: the Auth.js `signIn` callback, `getCurrentUser()` on every server render/action (a session for a removed email stops working), and `ALLOWED_EMAILS` validation (max two) at boot.
+11. **JWT sessions** (not database sessions) so the proxy can check auth without a DB round-trip; the user row is still re-read per request.
+12. **Test sign-in:** a Credentials provider gated by `E2E_AUTH_SECRET` lets Playwright sign in. It only accepts allow-listed emails, compares the secret in constant time, and the app refuses to start if the variable is set on a Vercel production deployment.
+13. **No locale in URLs.** The interface language (es/ca/en) is a per-user preference stored on the user and in a cookie; documents have their own language per trade name/customer (es/en/nl).
+14. **`cacheComponents` is off** for now: every page is per-user and dynamic. Revisit in Phase 6.
+15. **shadcn-style primitives were written by hand** in `components/ui` from the brand component specs (the shadcn registry isn't reachable from the build environment). They use the same CSS variable names, so the shadcn CLI can be added later.
+16. **Native `<select>`** is used for selects (accessible on mobile, no custom popover) until a module needs search-as-you-type.
+17. **Status extension tokens.** The brand palette has no warning/overdue/info colours or tinted backgrounds, which the calendar layers and invoice states need. They were added to `brand/studex/tokens.json` marked `"extension": true`, all meeting AA on white. Status is never shown by colour alone (always text + icon).
+
+## Open items
+
+- **Logos**: `brand/*/logos` contains no files yet; placeholders render instead. Drop the SVGs in and run `pnpm tokens`.
+- **Vercel preview deploy** was not done: no Vercel/Neon credentials in the build environment. See README → Deploying.
+- **Seed data** (company name, KvK, addresses, the two users) is fictional; edit it in Settings.

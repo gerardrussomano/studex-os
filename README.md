@@ -1,36 +1,96 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Studex OS
 
-## Getting Started
+Internal operating system for Studex (and its second trade name, Faro): CRM, projects, tasks, calendar, time, books, invoices and documents, for a two-person eenmanszaak in the Netherlands.
 
-First, run the development server:
+**Status: Phase 1 (foundation + design system).** The other modules show placeholders. See `PROMPT.md` for the full plan, `docs/DECISIONS.md` for the assumptions made, and `docs/ER.md` for the data model.
+
+## Stack
+
+Next.js 16 (App Router, `proxy.ts`) · TypeScript strict · Tailwind v4 (generated from `brand/*/tokens.json`) · Drizzle ORM + Postgres (Neon in production) · Auth.js v5 (Google + Resend magic link, two-email allow-list) · next-intl (es / ca / en) · Zod · Vitest · Playwright.
+
+## Local setup
+
+Requirements: Node 22+, pnpm 10+, Postgres 16.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .env.example .env          # then fill in the values below
+createdb studex_dev            # and studex_test for the DB tests
+pnpm db:migrate               # applies db/migrations
+pnpm db:seed                  # idempotent: users, company, trade names, settings, tax rules
+pnpm dev                      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Minimum `.env` for local work:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable                               | Notes                                                                                                                                      |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                         | `postgres://user:pass@localhost:5432/studex_dev`                                                                                           |
+| `AUTH_SECRET`                          | at least 32 characters (`openssl rand -base64 32`)                                                                                         |
+| `ALLOWED_EMAILS`                       | comma-separated, **maximum two**. Nobody else can sign in.                                                                                 |
+| `RESEND_API_KEY`, `EMAIL_FROM`         | optional locally: without a key, emails (including magic links) are printed to the server console                                          |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | optional; Google sign-in button works once set                                                                                             |
+| `E2E_AUTH_SECRET`                      | **local/CI only.** Enables a test-only sign-in used by Playwright. The app refuses to boot if it is set on a Vercel production deployment. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Every variable is documented in `.env.example`.
 
-## Learn More
+## Design tokens
 
-To learn more about Next.js, take a look at the following resources:
+`brand/studex/tokens.json` and `brand/faro/tokens.json` are the single source of truth. `pnpm tokens` (run automatically before `dev` and `build`) generates:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `styles/tokens.css`: CSS variables, the shadcn variable mapping, the Tailwind `@theme` and `type-*` utilities;
+- `lib/brand/tokens.generated.ts`: resolved themes for emails and PDFs;
+- `public/brand/<brand>/`: logos copied from `brand/*/logos` (placeholders are used while the files are missing).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**No hex/rgb/hsl literals are allowed outside the generated files.** `pnpm lint:hex` checks this and runs before every build, so a hardcoded colour fails the build. The living style guide is at `/design`.
 
-## Deploy on Vercel
+## Database
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Schema: `db/schema/*.ts`. Overview: `docs/ER.md`.
+- Create a migration after a schema change: `pnpm db:generate`, review the SQL, then `pnpm db:migrate`.
+- `db/migrations/0001_invoice_lock.sql` is hand-written: triggers that make issued invoices and their lines immutable, and block deletes on expenses, expense files and the audit log.
+- Money is stored as integer cents; times as `timestamptz` and shown in Europe/Amsterdam.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Tests
+
+```bash
+pnpm test        # Vitest: unit + DB tests (DB tests use TEST_DATABASE_URL, default postgres://studex:studex@localhost:5432/studex_test, and reset its schema)
+pnpm test:e2e    # Playwright, desktop + Pixel 7; builds must exist (pnpm build). Needs E2E_AUTH_SECRET.
+pnpm check       # typecheck + lint (incl. hex lint) + format check + tests
+```
+
+In environments with a preinstalled Chromium, set `PW_CHROMIUM=/path/to/chrome`.
+
+## Deploying to Vercel + Neon
+
+1. Import the repository in Vercel (framework: Next.js; install command `pnpm install`).
+2. Add **Neon** from the Vercel Marketplace; it sets `DATABASE_URL` for each environment. Use the pooled connection string.
+3. Set the environment variables from `.env.example` (Production and Preview). Use a different `AUTH_SECRET` per environment. **Do not set `E2E_AUTH_SECRET` in production.**
+4. Run migrations against the target database from your machine or a CI step: `DATABASE_URL=... pnpm db:migrate`, then `pnpm db:seed` once (production needs `SEED_PRODUCTION=yes`; edit the seeded company data in Settings afterwards).
+5. Google OAuth: add `https://<domain>/api/auth/callback/google` as a redirect URI.
+6. Resend: verify the sending domain and set `EMAIL_FROM`.
+7. Cron jobs (from Phase 2) live under `/api/cron/*`, are declared in `vercel.json`, and require `Authorization: Bearer $CRON_SECRET`.
+
+### Backups and restore (Neon)
+
+Neon keeps a point-in-time restore window (7 days on the free plan, longer on paid plans). To restore:
+
+1. Neon console → project → **Branches** → **Restore** (or create a branch from a timestamp to inspect first).
+2. Choose the timestamp just before the incident; restore to a new branch if you want to compare.
+3. Point `DATABASE_URL` in Vercel at the restored branch (or restore in place) and redeploy.
+
+Invoices, expenses and the audit log cannot be deleted at the database level, so restores should rarely be needed for those.
+
+## Project structure
+
+```
+app/                 routes (app/(app) is the signed-in shell, app/login is public)
+components/ui        primitives (button, field, input, card, table, chip, status, dialog, tabs…)
+components/brand     brand components (arrow, eyebrow, stat number, deadline card, empty state, logo)
+components/layout    sidebar, mobile nav, quick add, brand filter
+lib/{db,auth,invoices,vat,tax-calendar,time,email,pdf,…}
+db/schema, db/migrations, db/seed
+messages/{es,ca,en}.json
+brand/               source brand files (tokens, README, logos)
+docs/                decisions and ER overview
+```
