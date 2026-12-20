@@ -1,26 +1,98 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Studex OS base layer. Every value comes from styles/tokens.css
+ * (generated from brand/studex/tokens.json). No raw colours here:
+ * `pnpm lint:hex` fails the build if one appears.
+ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 1rem;
+  }
+  body {
+    background: var(--paper);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--navy-ink);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  strong {
+    font-weight: 600;
+    color: var(--navy-ink);
+  }
+  ::selection {
+    background: var(--sky);
+    color: var(--white);
+  }
+  /* Focus: solid 2px sky-ink outline, offset 3px. Fields override this below. */
+  :focus-visible {
+    outline: 2px solid var(--sky-ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--placeholder);
+  }
+  /* Interface glyphs: lucide restyled to 1.6px stroke, round caps, currentColor. */
+  svg.lucide {
+    stroke-width: 1.6px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke: currentColor;
+    flex: 0 0 auto;
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /* Tabular lining numerals for tables, timers, counters and money. */
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  /* Field focus: sky-ink border plus the focus glow (instead of the outline). */
+  .field-focus:focus-visible,
+  .field-focus:focus {
+    outline: none;
+    border-color: var(--sky-ink);
+    box-shadow: var(--shadow-focus);
+  }
+  .transition-brand {
+    transition-timing-function: var(--ease);
+    transition-duration: 200ms;
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }
