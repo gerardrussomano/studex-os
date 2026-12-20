@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { asc } from "drizzle-orm";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -11,6 +11,7 @@ import { formatNumber } from "@/lib/format";
 /** True when a value still has a field to fill in (null) or is empty text. */
 function needsInput(v: unknown): boolean {
   if (v === null || v === undefined) return true;
+  if (typeof v === "string") return v.trim() === "";
   if (Array.isArray(v)) return false;
   if (typeof v === "object") {
     const entries = Object.values(v as Record<string, unknown>);
@@ -32,6 +33,7 @@ export default async function TaxSettingsPage() {
   await requireUser();
   const t = await getTranslations("settings.tax");
   const tc = await getTranslations("common");
+  const locale = await getLocale();
   const [rows, rules] = await Promise.all([
     db.select().from(settings),
     db.select().from(taxRules).orderBy(asc(taxRules.code)),
@@ -40,7 +42,9 @@ export default async function TaxSettingsPage() {
   const keys = Object.keys(settingsDefaults) as SettingKey[];
 
   const ruleName = (code: string) => (t.has(`ruleNames.${code}`) ? t(`ruleNames.${code}`) : code);
-  const sortedRules = [...rules].sort((a, b) => ruleName(a.code).localeCompare(ruleName(b.code)));
+  const sortedRules = [...rules].sort((a, b) =>
+    ruleName(a.code).localeCompare(ruleName(b.code), locale),
+  );
 
   /** Short, human-readable summary of a setting; objects just say "configured". */
   function summary(key: SettingKey, v: unknown): string {
@@ -51,6 +55,10 @@ export default async function TaxSettingsPage() {
     if (key === "vat.filingFrequency" && typeof v === "string") return t(`freq_${v}`);
     if (key === "vat.kor" && v && typeof v === "object")
       return (v as { enabled: boolean }).enabled ? tc("yes") : tc("no");
+    if (key === "mileage.rate" && v && typeof v === "object") {
+      const cents = (v as { centsPerKm: number | null }).centsPerKm;
+      return cents === null ? "—" : formatNumber(cents);
+    }
     if (typeof v === "boolean") return v ? tc("yes") : tc("no");
     if (typeof v === "number") return formatNumber(v);
     if (Array.isArray(v)) return v.map((n) => formatNumber(Number(n))).join(" · ");

@@ -5,17 +5,17 @@ import { Camera, Plus, SquareCheckBig, Timer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
-/**
- * Quick-add: keyboard `N` on desktop (unless switched off in Perfil), floating button (shadow-float, the only
- * floating element) on phones. Phase 1 wires the entry points; each action
- * lands with its module (tasks → 2, hours → 3, receipts → 4).
- */
 /** Opens quick add from anywhere (e.g. the sidebar button). */
 export const QUICK_ADD_EVENT = "studex:quick-add";
 export function openQuickAdd() {
   window.dispatchEvent(new Event(QUICK_ADD_EVENT));
 }
 
+/**
+ * Quick-add: keyboard `N` on desktop (unless switched off in Perfil), floating button (shadow-float, the only
+ * floating element) on phones. Phase 1 wires the entry points; each action
+ * lands with its module (tasks → 2, hours → 3, receipts → 4).
+ */
 export function QuickAdd({ shortcutEnabled }: { shortcutEnabled: boolean }) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);

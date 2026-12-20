@@ -16,7 +16,7 @@ import { settingsDefaults } from "../../lib/settings/schema";
 import { DEFAULT_TAX_RULES } from "../../lib/tax-calendar/default-rules";
 import { parseAllowList } from "../../lib/auth/allow-list";
 
-const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
+const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
 if (process.env.VERCEL_ENV === "production" && process.env.SEED_PRODUCTION !== "yes") {
   throw new Error(
