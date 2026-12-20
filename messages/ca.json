@@ -1,0 +1,244 @@
+{
+  "meta": {
+    "appName": "Studex OS",
+    "tagline": "El sistema intern de Studex Academic Consulting"
+  },
+  "common": {
+    "save": "Desar els canvis",
+    "saving": "Desant…",
+    "saved": "Canvis desats.",
+    "cancel": "Cancel·lar",
+    "edit": "Editar",
+    "back": "Tornar",
+    "close": "Tancar",
+    "search": "Cercar",
+    "optional": "opcional",
+    "required": "Aquest camp és obligatori.",
+    "viewAll": "Veure-ho tot",
+    "all": "Totes",
+    "yes": "Sí",
+    "no": "No",
+    "signOut": "Tancar la sessió",
+    "skipToContent": "Saltar al contingut",
+    "menu": "Menú",
+    "more": "Més",
+    "errorGeneric": "No hem pogut desar els canvis. Revisa els camps marcats i torna-ho a provar.",
+    "invalidField": "Revisa aquest camp.",
+    "comingInPhase": "Arriba a la fase {phase}.",
+    "placeholderLogo": "Logo provisional"
+  },
+  "nav": {
+    "primary": "Navegació principal",
+    "dashboard": "Inici",
+    "contacts": "Contactes",
+    "projects": "Projectes",
+    "tasks": "Tasques",
+    "calendar": "Calendari",
+    "time": "Hores",
+    "book": "Llibre i tiquets",
+    "invoices": "Factures",
+    "documents": "Documents",
+    "settings": "Configuració",
+    "account": "El teu compte",
+    "quickAdd": "Afegir ràpid"
+  },
+  "brandFilter": {
+    "label": "Marca comercial",
+    "all": "Totes",
+    "studex": "Studex",
+    "faro": "Faro"
+  },
+  "languages": {
+    "es": "Español",
+    "ca": "Català",
+    "en": "English",
+    "nl": "Nederlands"
+  },
+  "auth": {
+    "title": "Entra a Studex OS.",
+    "subtitle": "Només per a l'equip fundador de Studex. Entra amb Google o t'enviem un enllaç d'accés per correu.",
+    "google": "Entrar amb Google",
+    "or": "o",
+    "emailLabel": "Correu electrònic",
+    "emailPlaceholder": "nom@studexconsulting.eu",
+    "sendLink": "Enviar l'enllaç d'accés",
+    "sending": "Enviant…",
+    "checkTitle": "Revisa el correu.",
+    "checkBody": "Si l'adreça té accés, t'hem enviat un enllaç. Caduca en 15 minuts i només funciona una vegada.",
+    "backToLogin": "Tornar a l'inici de sessió",
+    "errors": {
+      "AccessDenied": "Aquesta adreça no té accés a Studex OS. Entra amb el compte de l'equip fundador.",
+      "Verification": "L'enllaç ha caducat o ja s'ha fet servir. Demana'n un de nou.",
+      "RateLimited": "Has demanat massa enllaços. Espera uns minuts i torna-ho a provar.",
+      "InvalidEmail": "Escriu una adreça de correu vàlida.",
+      "Default": "No hem pogut iniciar la sessió. Torna-ho a provar."
+    },
+    "metaTitle": "Entrar"
+  },
+  "dashboard": {
+    "eyebrow": "Resum",
+    "title": "Hola, {name}.",
+    "titleNoName": "Hola.",
+    "nextDeadline": "Proper termini",
+    "daysLeft": "{count, plural, =0 {És avui} one {Falta <strong>#</strong> dia} other {Falten <strong>#</strong> dies}}",
+    "noDeadlineTitle": "Encara no hi ha terminis.",
+    "noDeadlineBody": "Quan activem el calendari fiscal i les sol·licituds, aquí veuràs el termini més proper.",
+    "sections": {
+      "tasks": "Les meves tasques",
+      "money": "Diners",
+      "hours": "Hores",
+      "pipeline": "Pipeline"
+    },
+    "empty": {
+      "tasks": "Les tasques i la delegació arriben a la fase 2.",
+      "money": "La facturació, les despeses i l'IVA estimat arriben a les fases 4 i 5.",
+      "hours": "El registre d'hores i l'urencriterium arriben a la fase 3.",
+      "pipeline": "El pipeline de clients arriba a la fase 2."
+    },
+    "setupTitle": "Completa les dades de l'empresa.",
+    "setupBody": "Les factures necessiten el número de KvK, el BTW-id, l'adreça i l'IBAN.",
+    "setupAction": "Completar les dades"
+  },
+  "placeholder": {
+    "eyebrow": "En construcció",
+    "title": "{module}",
+    "body": "Aquest mòdul arriba a la fase {phase}. La base de dades ja està preparada."
+  },
+  "settings": {
+    "eyebrow": "Configuració",
+    "title": "Configuració",
+    "nav": {
+      "label": "Seccions de configuració",
+      "company": "Empresa",
+      "tradeNames": "Marques comercials",
+      "tax": "Impostos",
+      "profile": "El teu perfil"
+    },
+    "company": {
+      "title": "Dades de l'empresa",
+      "intro": "Una sola empresa a la KvK amb dues marques comercials. Aquestes dades surten a totes les factures.",
+      "legalName": "Nom legal",
+      "legalForm": "Forma jurídica",
+      "legalFormHelp": "Si sou una vof, cada soci presenta la seva pròpia declaració de la renda.",
+      "soleProprietor": "Titular de l'eenmanszaak",
+      "soleProprietorHelp": "Qui presenta la declaració de la renda de l'empresa.",
+      "kvkNumber": "Número de KvK",
+      "kvkHelp": "8 xifres.",
+      "vatNumber": "BTW-id",
+      "vatHelp": "Format NL000000000B00.",
+      "address": "Adreça",
+      "addressLine1": "Carrer i número",
+      "addressLine2": "Línia 2",
+      "postalCode": "Codi postal",
+      "city": "Ciutat",
+      "country": "País",
+      "bank": "Banc",
+      "iban": "IBAN",
+      "bic": "BIC",
+      "contact": "Contacte",
+      "email": "Correu electrònic",
+      "phone": "Telèfon",
+      "website": "Web",
+      "startDate": "Data d'inici",
+      "startDateHelp": "Inici a la KvK. El primer període d'IVA comença aquí.",
+      "missingForInvoices": "Falten dades obligatòries per facturar: {fields}.",
+      "complete": "Dades completes per facturar."
+    },
+    "legalForms": {
+      "eenmanszaak": "Eenmanszaak (autònom)",
+      "vof": "Vof (societat de dos socis)"
+    },
+    "tradeNames": {
+      "title": "Marques comercials",
+      "intro": "Cada marca té el seu logo, els seus colors, la seva sèrie de factures i la seva plantilla. Totes comparteixen la comptabilitat, l'IVA i el número de KvK.",
+      "columns": {
+        "name": "Marca",
+        "brand": "Disseny",
+        "series": "Sèrie",
+        "language": "Idioma",
+        "terms": "Termini de pagament"
+      },
+      "edit": "Editar la marca",
+      "editTitle": "Editar {name}",
+      "name": "Nom comercial",
+      "brand": "Sistema de disseny dels seus documents",
+      "brandStudex": "Studex",
+      "brandFaro": "Faro",
+      "invoicePrefix": "Prefix de factures",
+      "invoicePrefixHelp": "Exemple: {example}. Majúscules, xifres i guions.",
+      "creditNotePrefix": "Prefix d'abonaments",
+      "quotePrefix": "Prefix de pressupostos",
+      "nextNumber": "Proper número de factura ({year})",
+      "nextNumberHelp": "Només es pot canviar abans d'emetre la primera factura de l'any, per exemple per continuar una numeració anterior.",
+      "nextNumberLocked": "Ja hi ha factures emeses aquest any en aquesta sèrie: el número el controla el sistema perquè no hi hagi forats ni duplicats.",
+      "senderName": "Nom del remitent",
+      "senderEmail": "Correu del remitent",
+      "replyToEmail": "Respondre a",
+      "defaultLanguage": "Idioma per defecte de factures i correus",
+      "paymentTermsDays": "Termini de pagament",
+      "days": "{count} dies",
+      "website": "Web",
+      "footer": "Peu de factura",
+      "footerHelp": "Un text per idioma. Surt al peu de factures i pressupostos.",
+      "logo": "Logo",
+      "logoHelp": "S'usa el logo del sistema de disseny de la marca. La pujada de logos propis arriba amb els fitxers (fase 4).",
+      "active": "Activa",
+      "inactive": "Inactiva",
+      "preview": "Propera factura: {number}"
+    },
+    "tax": {
+      "title": "Impostos",
+      "intro": "Tipus d'IVA, KOR, freqüència de la declaració, calendari fiscal, conservació de documents i objectiu d'hores.",
+      "advisorNote": "Confirma el tractament de l'IVA amb el teu assessor.",
+      "comingSoon": "L'edició d'aquesta configuració arriba amb el calendari fiscal (fase 2). Els valors per defecte ja estan desats.",
+      "settingKey": "Configuració",
+      "settingValue": "Valor",
+      "toFill": "Per omplir",
+      "rules": "Regles del calendari fiscal",
+      "ruleCode": "Regla",
+      "ruleState": "Activa",
+      "ruleParams": "Paràmetres",
+      "ruleReminders": "Avisos (dies abans)"
+    },
+    "profile": {
+      "title": "El teu perfil",
+      "name": "Nom",
+      "initials": "Inicials",
+      "locale": "Idioma de l'aplicació",
+      "localeHelp": "Les factures i els correus als clients fan servir l'idioma de cada client."
+    }
+  },
+  "validation": {
+    "kvk": "El número de KvK té 8 xifres.",
+    "vat": "El BTW-id té el format NL000000000B00.",
+    "iban": "Revisa l'IBAN: el dígit de control no quadra.",
+    "bic": "El BIC té 8 o 11 caràcters.",
+    "email": "Escriu una adreça de correu vàlida.",
+    "url": "Escriu una adreça web completa (https://…).",
+    "prefix": "Fes servir de 2 a 12 majúscules, xifres o guions.",
+    "prefixUnique": "Aquest prefix ja el fa servir una altra sèrie.",
+    "nextNumberDown": "Ja hi ha factures emeses aquest any en aquesta sèrie: el número el controla el sistema perquè no hi hagi forats ni duplicats.",
+    "terms": "Entre 0 i 120 dies.",
+    "date": "Escriu una data vàlida.",
+    "soleProprietorRequired": "Tria qui és el titular de l'eenmanszaak."
+  },
+  "status": {
+    "ok": "Al dia",
+    "info": "Programat",
+    "warning": "Venç aviat",
+    "overdue": "Vençuda",
+    "error": "Error"
+  },
+  "design": {
+    "eyebrow": "Sistema de disseny",
+    "title": "Studex OS, d'un cop d'ull.",
+    "intro": "Pàgina oculta per revisar tokens, tipografia i components. Tot surt de brand/studex/tokens.json."
+  },
+  "quickAdd": {
+    "title": "Afegir ràpid",
+    "hint": "Drecera: tecla N.",
+    "task": "Crear una tasca",
+    "hours": "Registrar hores",
+    "receipt": "Pujar un tiquet"
+  }
+}

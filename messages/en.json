@@ -1,0 +1,244 @@
+{
+  "meta": {
+    "appName": "Studex OS",
+    "tagline": "The internal system of Studex Academic Consulting"
+  },
+  "common": {
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Changes saved.",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "back": "Back",
+    "close": "Close",
+    "search": "Search",
+    "optional": "optional",
+    "required": "This field is required.",
+    "viewAll": "View all",
+    "all": "All",
+    "yes": "Yes",
+    "no": "No",
+    "signOut": "Sign out",
+    "skipToContent": "Skip to content",
+    "menu": "Menu",
+    "more": "More",
+    "errorGeneric": "We couldn't save your changes. Check the highlighted fields and try again.",
+    "invalidField": "Check this field.",
+    "comingInPhase": "Coming in phase {phase}.",
+    "placeholderLogo": "Placeholder logo"
+  },
+  "nav": {
+    "primary": "Main navigation",
+    "dashboard": "Home",
+    "contacts": "Contacts",
+    "projects": "Projects",
+    "tasks": "Tasks",
+    "calendar": "Calendar",
+    "time": "Hours",
+    "book": "Books and receipts",
+    "invoices": "Invoices",
+    "documents": "Documents",
+    "settings": "Settings",
+    "account": "Your account",
+    "quickAdd": "Quick add"
+  },
+  "brandFilter": {
+    "label": "Trade name",
+    "all": "All",
+    "studex": "Studex",
+    "faro": "Faro"
+  },
+  "languages": {
+    "es": "Español",
+    "ca": "Català",
+    "en": "English",
+    "nl": "Nederlands"
+  },
+  "auth": {
+    "title": "Sign in to Studex OS.",
+    "subtitle": "For the Studex founding team only. Sign in with Google or we'll email you a sign-in link.",
+    "google": "Sign in with Google",
+    "or": "or",
+    "emailLabel": "Email",
+    "emailPlaceholder": "name@studexconsulting.eu",
+    "sendLink": "Send sign-in link",
+    "sending": "Sending…",
+    "checkTitle": "Check your email.",
+    "checkBody": "If this address has access, we've sent you a link. It expires in 15 minutes and works once.",
+    "backToLogin": "Back to sign in",
+    "errors": {
+      "AccessDenied": "This address doesn't have access to Studex OS. Sign in with a founding-team account.",
+      "Verification": "The link has expired or was already used. Ask for a new one.",
+      "RateLimited": "You've asked for too many links. Wait a few minutes and try again.",
+      "InvalidEmail": "Enter a valid email address.",
+      "Default": "We couldn't sign you in. Try again."
+    },
+    "metaTitle": "Sign in"
+  },
+  "dashboard": {
+    "eyebrow": "Overview",
+    "title": "Hello, {name}.",
+    "titleNoName": "Hello.",
+    "nextDeadline": "Next deadline",
+    "daysLeft": "{count, plural, =0 {It's today} one {<strong>#</strong> day left} other {<strong>#</strong> days left}}",
+    "noDeadlineTitle": "No deadlines yet.",
+    "noDeadlineBody": "Once the tax calendar and applications are on, the closest deadline shows here.",
+    "sections": {
+      "tasks": "My tasks",
+      "money": "Money",
+      "hours": "Hours",
+      "pipeline": "Pipeline"
+    },
+    "empty": {
+      "tasks": "Tasks and delegation arrive in phase 2.",
+      "money": "Invoicing, expenses and estimated VAT arrive in phases 4 and 5.",
+      "hours": "Time tracking and the hours criterion arrive in phase 3.",
+      "pipeline": "The customer pipeline arrives in phase 2."
+    },
+    "setupTitle": "Complete the company details.",
+    "setupBody": "Invoices need the KvK number, the BTW-id, the address and the IBAN.",
+    "setupAction": "Complete details"
+  },
+  "placeholder": {
+    "eyebrow": "Under construction",
+    "title": "{module}",
+    "body": "This module arrives in phase {phase}. The database is already ready for it."
+  },
+  "settings": {
+    "eyebrow": "Settings",
+    "title": "Settings",
+    "nav": {
+      "label": "Settings sections",
+      "company": "Company",
+      "tradeNames": "Trade names",
+      "tax": "Tax",
+      "profile": "Your profile"
+    },
+    "company": {
+      "title": "Company details",
+      "intro": "One company at the KvK with two trade names. These details appear on every invoice.",
+      "legalName": "Legal name",
+      "legalForm": "Legal form",
+      "legalFormHelp": "If you are a vof, each partner files their own income-tax return.",
+      "soleProprietor": "Owner of the eenmanszaak",
+      "soleProprietorHelp": "Who files the company's income-tax return.",
+      "kvkNumber": "KvK number",
+      "kvkHelp": "8 digits.",
+      "vatNumber": "BTW-id",
+      "vatHelp": "Format NL000000000B00.",
+      "address": "Address",
+      "addressLine1": "Street and number",
+      "addressLine2": "Line 2",
+      "postalCode": "Postcode",
+      "city": "City",
+      "country": "Country",
+      "bank": "Bank",
+      "iban": "IBAN",
+      "bic": "BIC",
+      "contact": "Contact",
+      "email": "Email",
+      "phone": "Phone",
+      "website": "Website",
+      "startDate": "Start date",
+      "startDateHelp": "Registration date at the KvK. The first VAT period starts here.",
+      "missingForInvoices": "Required invoice details are missing: {fields}.",
+      "complete": "All details needed for invoicing are in."
+    },
+    "legalForms": {
+      "eenmanszaak": "Eenmanszaak (sole trader)",
+      "vof": "Vof (two-partner firm)"
+    },
+    "tradeNames": {
+      "title": "Trade names",
+      "intro": "Each trade name has its own logo, colours, invoice series and template. They all share one set of books, one VAT position and one KvK number.",
+      "columns": {
+        "name": "Trade name",
+        "brand": "Design",
+        "series": "Series",
+        "language": "Language",
+        "terms": "Payment terms"
+      },
+      "edit": "Edit trade name",
+      "editTitle": "Edit {name}",
+      "name": "Trade name",
+      "brand": "Design system for its documents",
+      "brandStudex": "Studex",
+      "brandFaro": "Faro",
+      "invoicePrefix": "Invoice prefix",
+      "invoicePrefixHelp": "Example: {example}. Capitals, digits and hyphens.",
+      "creditNotePrefix": "Credit note prefix",
+      "quotePrefix": "Quote prefix",
+      "nextNumber": "Next invoice number ({year})",
+      "nextNumberHelp": "Can only be changed before the year's first invoice is issued, e.g. to continue an earlier numbering.",
+      "nextNumberLocked": "Invoices were already issued in this series this year: the system controls the number so there are no gaps or duplicates.",
+      "senderName": "Sender name",
+      "senderEmail": "Sender email",
+      "replyToEmail": "Reply-to",
+      "defaultLanguage": "Default language for invoices and emails",
+      "paymentTermsDays": "Payment terms",
+      "days": "{count} days",
+      "website": "Website",
+      "footer": "Invoice footer",
+      "footerHelp": "One text per language. Printed at the foot of invoices and quotes.",
+      "logo": "Logo",
+      "logoHelp": "The logo from the brand's design system is used. Uploading your own logo arrives with files (phase 4).",
+      "active": "Active",
+      "inactive": "Inactive",
+      "preview": "Next invoice: {number}"
+    },
+    "tax": {
+      "title": "Tax",
+      "intro": "VAT rates, KOR, filing frequency, tax calendar, document retention and hours target.",
+      "advisorNote": "Confirm the VAT treatment with your accountant.",
+      "comingSoon": "Editing these settings arrives with the tax calendar (phase 2). The defaults are already stored.",
+      "settingKey": "Setting",
+      "settingValue": "Value",
+      "toFill": "To fill in",
+      "rules": "Tax calendar rules",
+      "ruleCode": "Rule",
+      "ruleState": "On",
+      "ruleParams": "Parameters",
+      "ruleReminders": "Reminders (days before)"
+    },
+    "profile": {
+      "title": "Your profile",
+      "name": "Name",
+      "initials": "Initials",
+      "locale": "App language",
+      "localeHelp": "Invoices and customer emails use each customer's language."
+    }
+  },
+  "validation": {
+    "kvk": "A KvK number has 8 digits.",
+    "vat": "A BTW-id looks like NL000000000B00.",
+    "iban": "Check the IBAN: the check digits don't match.",
+    "bic": "A BIC has 8 or 11 characters.",
+    "email": "Enter a valid email address.",
+    "url": "Enter a full web address (https://…).",
+    "prefix": "Use 2 to 12 capitals, digits or hyphens.",
+    "prefixUnique": "Another series already uses that prefix.",
+    "nextNumberDown": "Invoices were already issued in this series this year: the system controls the number so there are no gaps or duplicates.",
+    "terms": "Between 0 and 120 days.",
+    "date": "Enter a valid date.",
+    "soleProprietorRequired": "Choose the owner of the eenmanszaak."
+  },
+  "status": {
+    "ok": "Up to date",
+    "info": "Scheduled",
+    "warning": "Due soon",
+    "overdue": "Overdue",
+    "error": "Error"
+  },
+  "design": {
+    "eyebrow": "Design system",
+    "title": "Studex OS at a glance.",
+    "intro": "Hidden page to check tokens, type and components. Everything comes from brand/studex/tokens.json."
+  },
+  "quickAdd": {
+    "title": "Quick add",
+    "hint": "Shortcut: press N.",
+    "task": "Create task",
+    "hours": "Log hours",
+    "receipt": "Upload receipt"
+  }
+}

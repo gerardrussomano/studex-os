@@ -1,0 +1,244 @@
+{
+  "meta": {
+    "appName": "Studex OS",
+    "tagline": "El sistema interno de Studex Academic Consulting"
+  },
+  "common": {
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "saved": "Cambios guardados.",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "back": "Volver",
+    "close": "Cerrar",
+    "search": "Buscar",
+    "optional": "opcional",
+    "required": "Este campo es obligatorio.",
+    "viewAll": "Ver todo",
+    "all": "Todas",
+    "yes": "Sí",
+    "no": "No",
+    "signOut": "Cerrar sesión",
+    "skipToContent": "Saltar al contenido",
+    "menu": "Menú",
+    "more": "Más",
+    "errorGeneric": "No hemos podido guardar los cambios. Revisa los campos marcados e inténtalo de nuevo.",
+    "invalidField": "Revisa este campo.",
+    "comingInPhase": "Llega en la fase {phase}.",
+    "placeholderLogo": "Logo provisional"
+  },
+  "nav": {
+    "primary": "Navegación principal",
+    "dashboard": "Inicio",
+    "contacts": "Contactos",
+    "projects": "Proyectos",
+    "tasks": "Tareas",
+    "calendar": "Calendario",
+    "time": "Horas",
+    "book": "Libro y tickets",
+    "invoices": "Facturas",
+    "documents": "Documentos",
+    "settings": "Ajustes",
+    "account": "Tu cuenta",
+    "quickAdd": "Añadir rápido"
+  },
+  "brandFilter": {
+    "label": "Marca comercial",
+    "all": "Todas",
+    "studex": "Studex",
+    "faro": "Faro"
+  },
+  "languages": {
+    "es": "Español",
+    "ca": "Català",
+    "en": "English",
+    "nl": "Nederlands"
+  },
+  "auth": {
+    "title": "Entra en Studex OS.",
+    "subtitle": "Solo para el equipo fundador de Studex. Entra con Google o te enviamos un enlace de acceso por correo.",
+    "google": "Entrar con Google",
+    "or": "o",
+    "emailLabel": "Correo electrónico",
+    "emailPlaceholder": "nombre@studexconsulting.eu",
+    "sendLink": "Enviar enlace de acceso",
+    "sending": "Enviando…",
+    "checkTitle": "Revisa tu correo.",
+    "checkBody": "Si la dirección tiene acceso, te hemos enviado un enlace. Caduca en 15 minutos y solo funciona una vez.",
+    "backToLogin": "Volver al inicio de sesión",
+    "errors": {
+      "AccessDenied": "Esta dirección no tiene acceso a Studex OS. Entra con la cuenta del equipo fundador.",
+      "Verification": "El enlace ha caducado o ya se ha usado. Pide uno nuevo.",
+      "RateLimited": "Has pedido demasiados enlaces. Espera unos minutos y vuelve a intentarlo.",
+      "InvalidEmail": "Escribe una dirección de correo válida.",
+      "Default": "No hemos podido iniciar sesión. Inténtalo de nuevo."
+    },
+    "metaTitle": "Entrar"
+  },
+  "dashboard": {
+    "eyebrow": "Resumen",
+    "title": "Hola, {name}.",
+    "titleNoName": "Hola.",
+    "nextDeadline": "Próximo plazo",
+    "daysLeft": "{count, plural, =0 {Es hoy} one {Falta <strong>#</strong> día} other {Faltan <strong>#</strong> días}}",
+    "noDeadlineTitle": "Aún no hay plazos.",
+    "noDeadlineBody": "Cuando activemos el calendario fiscal y las solicitudes, aquí verás el plazo más cercano.",
+    "sections": {
+      "tasks": "Mis tareas",
+      "money": "Dinero",
+      "hours": "Horas",
+      "pipeline": "Pipeline"
+    },
+    "empty": {
+      "tasks": "Las tareas y la delegación llegan en la fase 2.",
+      "money": "Facturación, gastos e IVA estimado llegan en las fases 4 y 5.",
+      "hours": "El registro de horas y el urencriterium llegan en la fase 3.",
+      "pipeline": "El pipeline de clientes llega en la fase 2."
+    },
+    "setupTitle": "Completa los datos de la empresa.",
+    "setupBody": "Las facturas necesitan el número de KvK, el BTW-id, la dirección y el IBAN.",
+    "setupAction": "Completar datos"
+  },
+  "placeholder": {
+    "eyebrow": "En construcción",
+    "title": "{module}",
+    "body": "Este módulo llega en la fase {phase}. La base de datos ya está preparada para él."
+  },
+  "settings": {
+    "eyebrow": "Ajustes",
+    "title": "Ajustes",
+    "nav": {
+      "label": "Secciones de ajustes",
+      "company": "Empresa",
+      "tradeNames": "Marcas comerciales",
+      "tax": "Impuestos",
+      "profile": "Tu perfil"
+    },
+    "company": {
+      "title": "Datos de la empresa",
+      "intro": "Una sola empresa en la KvK con dos marcas comerciales. Estos datos aparecen en todas las facturas.",
+      "legalName": "Nombre legal",
+      "legalForm": "Forma jurídica",
+      "legalFormHelp": "Si sois una vof, cada socio presenta su propia declaración de la renta.",
+      "soleProprietor": "Titular de la eenmanszaak",
+      "soleProprietorHelp": "Quien presenta la declaración de la renta de la empresa.",
+      "kvkNumber": "Número de KvK",
+      "kvkHelp": "8 cifras.",
+      "vatNumber": "BTW-id",
+      "vatHelp": "Formato NL000000000B00.",
+      "address": "Dirección",
+      "addressLine1": "Calle y número",
+      "addressLine2": "Línea 2",
+      "postalCode": "Código postal",
+      "city": "Ciudad",
+      "country": "País",
+      "bank": "Banco",
+      "iban": "IBAN",
+      "bic": "BIC",
+      "contact": "Contacto",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "website": "Web",
+      "startDate": "Fecha de inicio",
+      "startDateHelp": "Inicio en la KvK. El primer periodo de IVA empieza aquí.",
+      "missingForInvoices": "Faltan datos obligatorios para facturar: {fields}.",
+      "complete": "Datos completos para facturar."
+    },
+    "legalForms": {
+      "eenmanszaak": "Eenmanszaak (autónomo)",
+      "vof": "Vof (sociedad de dos socios)"
+    },
+    "tradeNames": {
+      "title": "Marcas comerciales",
+      "intro": "Cada marca tiene su logo, sus colores, su serie de facturas y su plantilla. Todas comparten la contabilidad, el IVA y el número de KvK.",
+      "columns": {
+        "name": "Marca",
+        "brand": "Diseño",
+        "series": "Serie",
+        "language": "Idioma",
+        "terms": "Plazo de pago"
+      },
+      "edit": "Editar marca",
+      "editTitle": "Editar {name}",
+      "name": "Nombre comercial",
+      "brand": "Sistema de diseño de sus documentos",
+      "brandStudex": "Studex",
+      "brandFaro": "Faro",
+      "invoicePrefix": "Prefijo de facturas",
+      "invoicePrefixHelp": "Ejemplo: {example}. Mayúsculas, cifras y guiones.",
+      "creditNotePrefix": "Prefijo de abonos",
+      "quotePrefix": "Prefijo de presupuestos",
+      "nextNumber": "Próximo número de factura ({year})",
+      "nextNumberHelp": "Solo se puede cambiar antes de emitir la primera factura del año, por ejemplo para continuar una numeración anterior.",
+      "nextNumberLocked": "Ya hay facturas emitidas este año en esta serie: el número lo controla el sistema para que no haya huecos ni duplicados.",
+      "senderName": "Nombre del remitente",
+      "senderEmail": "Correo del remitente",
+      "replyToEmail": "Responder a",
+      "defaultLanguage": "Idioma por defecto de facturas y correos",
+      "paymentTermsDays": "Plazo de pago",
+      "days": "{count} días",
+      "website": "Web",
+      "footer": "Pie de factura",
+      "footerHelp": "Un texto por idioma. Aparece al pie de facturas y presupuestos.",
+      "logo": "Logo",
+      "logoHelp": "Se usa el logo del sistema de diseño de la marca. La subida de logos propios llega con los archivos (fase 4).",
+      "active": "Activa",
+      "inactive": "Inactiva",
+      "preview": "Siguiente factura: {number}"
+    },
+    "tax": {
+      "title": "Impuestos",
+      "intro": "Tipos de IVA, KOR, frecuencia de la declaración, calendario fiscal, conservación de documentos y objetivo de horas.",
+      "advisorNote": "Confirma el tratamiento del IVA con tu asesor.",
+      "comingSoon": "La edición de estos ajustes llega con el calendario fiscal (fase 2). Los valores por defecto ya están guardados.",
+      "settingKey": "Ajuste",
+      "settingValue": "Valor",
+      "toFill": "Por rellenar",
+      "rules": "Reglas del calendario fiscal",
+      "ruleCode": "Regla",
+      "ruleState": "Activa",
+      "ruleParams": "Parámetros",
+      "ruleReminders": "Avisos (días antes)"
+    },
+    "profile": {
+      "title": "Tu perfil",
+      "name": "Nombre",
+      "initials": "Iniciales",
+      "locale": "Idioma de la aplicación",
+      "localeHelp": "Las facturas y los correos a clientes usan el idioma de cada cliente."
+    }
+  },
+  "validation": {
+    "kvk": "El número de KvK tiene 8 cifras.",
+    "vat": "El BTW-id tiene el formato NL000000000B00.",
+    "iban": "Revisa el IBAN: el dígito de control no cuadra.",
+    "bic": "El BIC tiene 8 u 11 caracteres.",
+    "email": "Escribe una dirección de correo válida.",
+    "url": "Escribe una dirección web completa (https://…).",
+    "prefix": "Usa de 2 a 12 mayúsculas, cifras o guiones.",
+    "prefixUnique": "Ese prefijo ya lo usa otra serie.",
+    "nextNumberDown": "Ya hay facturas emitidas este año en esta serie: el número lo controla el sistema para que no haya huecos ni duplicados.",
+    "terms": "Entre 0 y 120 días.",
+    "date": "Escribe una fecha válida.",
+    "soleProprietorRequired": "Elige quién es el titular de la eenmanszaak."
+  },
+  "status": {
+    "ok": "Al día",
+    "info": "Programado",
+    "warning": "Vence pronto",
+    "overdue": "Vencida",
+    "error": "Error"
+  },
+  "design": {
+    "eyebrow": "Sistema de diseño",
+    "title": "Studex OS, de un vistazo.",
+    "intro": "Página oculta para revisar tokens, tipografía y componentes. Todo sale de brand/studex/tokens.json."
+  },
+  "quickAdd": {
+    "title": "Añadir rápido",
+    "hint": "Atajo: tecla N.",
+    "task": "Crear tarea",
+    "hours": "Registrar horas",
+    "receipt": "Subir ticket"
+  }
+}
