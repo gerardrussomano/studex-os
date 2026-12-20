@@ -14,7 +14,12 @@ export default async function ProfilePage() {
     <div className="grid gap-6">
       <h2 className="type-subtitle text-navy-ink">{t("title")}</h2>
       <ProfileForm
-        defaults={{ name: user.name ?? "", initials: user.initials, locale: user.locale }}
+        defaults={{
+          name: user.name ?? "",
+          initials: user.initials,
+          locale: user.locale,
+          keyboardShortcuts: user.keyboardShortcuts,
+        }}
         email={user.email}
       />
     </div>

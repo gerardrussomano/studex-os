@@ -74,7 +74,10 @@ export function SheetContent({
       >
         <div className="mb-3 flex items-center justify-between">
           <D.Title className="type-eyebrow text-on-dark-muted">{title}</D.Title>
-          <D.Close className="-m-2 rounded-md p-2 text-white" aria-label={closeLabel}>
+          <D.Close
+            className="-m-2 rounded-md p-2 text-white focus-visible:outline-sky"
+            aria-label={closeLabel}
+          >
             <X className="size-5" />
           </D.Close>
         </div>

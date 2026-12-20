@@ -60,6 +60,9 @@ export const quotes = pgTable(
     tradeNameId: uuid("trade_name_id")
       .notNull()
       .references(() => tradeNames.id),
+    /** Series year and number, set when the quote is sent (like invoices). */
+    seriesYear: integer("series_year"),
+    sequenceNumber: integer("sequence_number"),
     number: text("number").unique(),
     status: quoteStatus("status").notNull().default("draft"),
     customerContactId: uuid("customer_contact_id").references(() => contacts.id),
@@ -87,6 +90,7 @@ export const quotes = pgTable(
     deletedAt: deletedAt(),
   },
   (t) => [
+    unique("quotes_series_unique").on(t.tradeNameId, t.seriesYear, t.sequenceNumber),
     check(
       "quotes_one_customer",
       sql`(${t.customerContactId} IS NULL) <> (${t.customerOrganisationId} IS NULL)`,

@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { tradeNames } from "@/db/schema";
 import { highestUsedNumber, peekNextNumber } from "@/lib/invoices/numbering";
-import { todayInAmsterdam } from "@/lib/format";
+import { numberingYear } from "@/lib/company";
 import { TradeNameForm } from "./trade-name-form";
 
 export default async function TradeNamePage({ params }: { params: Promise<{ id: string }> }) {
@@ -16,7 +16,7 @@ export default async function TradeNamePage({ params }: { params: Promise<{ id: 
   const [row] = await db.select().from(tradeNames).where(eq(tradeNames.id, id));
   if (!row) notFound();
   const t = await getTranslations("settings.tradeNames");
-  const year = Number(todayInAmsterdam().slice(0, 4));
+  const year = await numberingYear();
   const [next, used] = await Promise.all([
     peekNextNumber(db, id, "invoice", year),
     highestUsedNumber(db, id, "invoice", year),

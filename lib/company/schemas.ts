@@ -30,7 +30,9 @@ export const companySchema = z
       .uuid()
       .nullable()
       .or(z.literal("").transform(() => null)),
-    kvkNumber: optionalText(20).refine((v) => v === null || isValidKvk(v), "validation.kvk"),
+    kvkNumber: optionalText(20)
+      .transform((v) => (v ? v.replace(/\s/g, "") : v))
+      .refine((v) => v === null || isValidKvk(v), "validation.kvk"),
     vatNumber: optionalText(20)
       .transform((v) => (v ? normaliseVatNumber(v) : v))
       .refine((v) => v === null || isValidNlVatNumber(v), "validation.vat"),
@@ -133,6 +135,7 @@ export const profileSchema = z.object({
     .toUpperCase()
     .regex(/^[A-ZÀ-Ý]{1,3}$/, "common.invalidField"),
   locale: z.enum(["es", "ca", "en"]),
+  keyboardShortcuts: z.boolean(),
 });
 export type ProfileInput = z.input<typeof profileSchema>;
 

@@ -71,7 +71,8 @@
       "Verification": "El enlace ha caducado o ya se ha usado. Pide uno nuevo.",
       "RateLimited": "Has pedido demasiados enlaces. Espera unos minutos y vuelve a intentarlo.",
       "InvalidEmail": "Escribe una dirección de correo válida.",
-      "Default": "No hemos podido iniciar sesión. Inténtalo de nuevo."
+      "Default": "No hemos podido iniciar sesión. Inténtalo de nuevo.",
+      "SessionExpired": "Tu sesión ya no es válida. Vuelve a entrar."
     },
     "metaTitle": "Entrar"
   },
@@ -205,7 +206,9 @@
       "name": "Nombre",
       "initials": "Iniciales",
       "locale": "Idioma de la aplicación",
-      "localeHelp": "Las facturas y los correos a clientes usan el idioma de cada cliente."
+      "localeHelp": "Las facturas y los correos a clientes usan el idioma de cada cliente.",
+      "shortcuts": "Atajos de teclado",
+      "shortcutsHelp": "Pulsa N en cualquier pantalla para añadir rápido. Desactívalo si usas un lector de pantalla o control por voz."
     }
   },
   "validation": {
@@ -240,5 +243,14 @@
     "task": "Crear tarea",
     "hours": "Registrar horas",
     "receipt": "Subir ticket"
+  },
+  "email": {
+    "magicLink": {
+      "subject": "Tu enlace para entrar en Studex OS",
+      "greeting": "Hola:",
+      "body": "Usa este enlace para entrar en Studex OS. Caduca en 15 minutos y solo funciona una vez.",
+      "cta": "Entrar en Studex OS",
+      "footnote": "Si no lo has pedido tú, ignora este correo. Nadie más puede entrar con tu dirección."
+    }
   }
 }

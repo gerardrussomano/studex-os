@@ -8,13 +8,14 @@ import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Checkbox, Input, Select, Textarea } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { tradeNameSchema, type TradeNameValues } from "@/lib/company/schemas";
+import { tradeNameSchema, type TradeNameInput, type TradeNameValues } from "@/lib/company/schemas";
 import { formatDocumentNumber } from "@/lib/invoices/format-number";
 import { PREFIX_RE } from "@/lib/invoices/prefix";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { updateTradeNameAction } from "../../actions";
 
 type FormValues = TradeNameValues;
+type FormInput = TradeNameInput;
 const LANGS = ["es", "ca", "en", "nl"] as const;
 
 export function TradeNameForm({
@@ -31,8 +32,8 @@ export function TradeNameForm({
   const t = useTranslations("settings.tradeNames");
   const tc = useTranslations("common");
   const tl = useTranslations("languages");
-  const form = useForm<FormValues>({
-    resolver: zodResolver(tradeNameSchema) as never,
+  const form = useForm<FormInput, unknown, FormValues>({
+    resolver: zodResolver(tradeNameSchema),
     defaultValues: defaults,
     mode: "onBlur",
   });
@@ -135,36 +136,16 @@ export function TradeNameForm({
 
       <Card>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field
-            label={t("senderName")}
-            error={err("senderName")}
-            optional
-            optionalLabel={tc("optional")}
-          >
+          <Field label={t("senderName")} error={err("senderName")} optional>
             {(p) => <Input {...p} {...form.register("senderName")} />}
           </Field>
-          <Field
-            label={t("senderEmail")}
-            error={err("senderEmail")}
-            optional
-            optionalLabel={tc("optional")}
-          >
+          <Field label={t("senderEmail")} error={err("senderEmail")} optional>
             {(p) => <Input {...p} {...form.register("senderEmail")} type="email" />}
           </Field>
-          <Field
-            label={t("replyToEmail")}
-            error={err("replyToEmail")}
-            optional
-            optionalLabel={tc("optional")}
-          >
+          <Field label={t("replyToEmail")} error={err("replyToEmail")} optional>
             {(p) => <Input {...p} {...form.register("replyToEmail")} type="email" />}
           </Field>
-          <Field
-            label={t("website")}
-            error={err("website")}
-            optional
-            optionalLabel={tc("optional")}
-          >
+          <Field label={t("website")} error={err("website")} optional>
             {(p) => (
               <Input {...p} {...form.register("website")} type="url" placeholder="https://" />
             )}
@@ -201,7 +182,7 @@ export function TradeNameForm({
         <p className="mt-1 mb-4 text-sm text-muted">{t("footerHelp")}</p>
         <div className="grid gap-5 sm:grid-cols-2">
           {LANGS.map((l) => (
-            <Field key={l} label={tl(l)} optional optionalLabel={tc("optional")}>
+            <Field key={l} label={tl(l)} optional>
               {(p) => (
                 <Textarea
                   {...p}

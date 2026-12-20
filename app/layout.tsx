@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   title: { default: "Studex OS", template: "%s · Studex OS" },
   description: "Studex Academic Consulting · sistema interno",
   robots: { index: false, follow: false },
-  icons: { icon: "/icon.svg" },
+  icons: { icon: "/brand/studex/icon.svg" },
 };
 
 export const viewport: Viewport = {

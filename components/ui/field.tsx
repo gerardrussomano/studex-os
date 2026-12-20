@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type ReactNode, useId } from "react";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +11,7 @@ import { cn } from "@/lib/utils";
 export function Field({
   label,
   optional,
-  optionalLabel = "opcional",
+  optionalLabel,
   help,
   error,
   className,
@@ -28,6 +29,7 @@ export function Field({
     "aria-invalid"?: boolean;
   }) => ReactNode;
 }) {
+  const t = useTranslations("common");
   const id = useId();
   const helpId = help ? `${id}-help` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -36,7 +38,9 @@ export function Field({
     <div className={cn("grid gap-[7px]", className)}>
       <label htmlFor={id} className="type-label text-navy-ink">
         {label}
-        {optional ? <span className="ml-1 font-normal text-muted">({optionalLabel})</span> : null}
+        {optional ? (
+          <span className="ml-1 font-normal text-muted">({optionalLabel ?? t("optional")})</span>
+        ) : null}
       </label>
       {children({ id, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined })}
       {help ? (

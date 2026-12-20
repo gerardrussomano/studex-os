@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
-import { Input, Select } from "@/components/ui/input";
+import { Checkbox, Input, Select } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { profileSchema, type ProfileInput } from "@/lib/company/schemas";
 import { useActionForm } from "@/components/forms/use-action-form";
@@ -57,6 +57,13 @@ export function ProfileForm({ defaults, email }: { defaults: ProfileInput; email
               </Select>
             )}
           </Field>
+          <label className="flex items-start gap-3 text-[0.95rem] text-text sm:col-span-2">
+            <Checkbox {...form.register("keyboardShortcuts")} className="mt-0.5" />
+            <span>
+              {t("shortcuts")}
+              <span className="block text-sm text-muted">{t("shortcutsHelp")}</span>
+            </span>
+          </label>
         </div>
       </Card>
       <div className="flex justify-end">

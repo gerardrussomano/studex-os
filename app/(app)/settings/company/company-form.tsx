@@ -11,29 +11,25 @@ import { companySchema, type CompanyInput, type CompanyValues } from "@/lib/comp
 import { useActionForm } from "@/components/forms/use-action-form";
 import { updateCompanyAction } from "../actions";
 
-type FormValues = { [K in keyof CompanyInput]: string };
-
 export function CompanyForm({
   defaults,
   team,
 }: {
-  defaults: FormValues;
+  defaults: CompanyInput;
   team: { id: string; label: string }[];
 }) {
   const t = useTranslations("settings");
   const tc = useTranslations("common");
-  const form = useForm<FormValues, unknown, CompanyValues>({
-    resolver: zodResolver(companySchema) as never,
+  const form = useForm<CompanyInput, unknown, CompanyValues>({
+    resolver: zodResolver(companySchema),
     defaultValues: defaults,
     mode: "onBlur",
   });
-  const { onSubmit, pending, errorText } = useActionForm(form as never, (v) =>
-    updateCompanyAction(v),
-  );
+  const { onSubmit, pending, errorText } = useActionForm(form, (v) => updateCompanyAction(v));
   const legalForm = useWatch({ control: form.control, name: "legalForm" });
   const e = form.formState.errors;
-  const reg = (name: keyof FormValues) => form.register(name);
-  const err = (name: keyof FormValues) => errorText(e[name]?.message as string | undefined);
+  const reg = (name: keyof CompanyInput) => form.register(name);
+  const err = (name: keyof CompanyInput) => errorText(e[name]?.message as string | undefined);
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-6">
@@ -79,7 +75,6 @@ export function CompanyForm({
             help={t("company.kvkHelp")}
             error={err("kvkNumber")}
             optional
-            optionalLabel={tc("optional")}
           >
             {(p) => <Input {...p} {...reg("kvkNumber")} inputMode="numeric" className="num" />}
           </Field>
@@ -88,7 +83,6 @@ export function CompanyForm({
             help={t("company.vatHelp")}
             error={err("vatNumber")}
             optional
-            optionalLabel={tc("optional")}
           >
             {(p) => (
               <Input
@@ -104,7 +98,6 @@ export function CompanyForm({
             help={t("company.startDateHelp")}
             error={err("startDate")}
             optional
-            optionalLabel={tc("optional")}
           >
             {(p) => <Input {...p} {...reg("startDate")} type="date" />}
           </Field>
@@ -125,7 +118,7 @@ export function CompanyForm({
             label={t("company.addressLine2")}
             error={err("addressLine2")}
             optional
-            optionalLabel={tc("optional")}
+
             className="sm:col-span-2"
           >
             {(p) => <Input {...p} {...reg("addressLine2")} autoComplete="address-line2" />}
@@ -163,12 +156,7 @@ export function CompanyForm({
               />
             )}
           </Field>
-          <Field
-            label={t("company.bic")}
-            error={err("bic")}
-            optional
-            optionalLabel={tc("optional")}
-          >
+          <Field label={t("company.bic")} error={err("bic")} optional>
             {(p) => (
               <Input {...p} {...reg("bic")} className="uppercase" autoCapitalize="characters" />
             )}
@@ -179,27 +167,17 @@ export function CompanyForm({
       <Card>
         <h3 className="mb-4 type-heading-sans text-navy-ink">{t("company.contact")}</h3>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field
-            label={t("company.email")}
-            error={err("email")}
-            optional
-            optionalLabel={tc("optional")}
-          >
+          <Field label={t("company.email")} error={err("email")} optional>
             {(p) => <Input {...p} {...reg("email")} type="email" autoComplete="email" />}
           </Field>
-          <Field
-            label={t("company.phone")}
-            error={err("phone")}
-            optional
-            optionalLabel={tc("optional")}
-          >
+          <Field label={t("company.phone")} error={err("phone")} optional>
             {(p) => <Input {...p} {...reg("phone")} type="tel" autoComplete="tel" />}
           </Field>
           <Field
             label={t("company.website")}
             error={err("website")}
             optional
-            optionalLabel={tc("optional")}
+
             className="sm:col-span-2"
           >
             {(p) => <Input {...p} {...reg("website")} type="url" placeholder="https://" />}

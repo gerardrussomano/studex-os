@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 import { authConfig } from "@/auth.config";
+import { isAllowedEmail, parseAllowList } from "@/lib/auth/allow-list";
 
 const { auth } = NextAuth(authConfig);
 
@@ -22,7 +23,8 @@ function buildCsp(nonce: string, https: boolean): string {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     // React/Radix set inline style attributes; styles carry no script risk here.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data: https://*.public.blob.vercel-storage.com https://lh3.googleusercontent.com",
+    // Files are private Blob objects served through our own routes, never public Blob URLs.
+    "img-src 'self' blob: data: https://lh3.googleusercontent.com",
     "font-src 'self' data:",
     "connect-src 'self'",
     "object-src 'none'",
@@ -40,7 +42,11 @@ export default auth((req) => {
   const isPublic = PUBLIC_PREFIXES.some(
     (p) => pathname === p || pathname.startsWith(p.endsWith("/") ? p : `${p}/`),
   );
-  const signedIn = Boolean(req.auth?.user);
+  // A token alone isn't enough: the address must still be on the allow-list.
+  const signedIn = isAllowedEmail(
+    req.auth?.user?.email,
+    parseAllowList(process.env.ALLOWED_EMAILS),
+  );
 
   if (!isPublic && !signedIn) {
     if (pathname.startsWith("/api/")) {
@@ -50,7 +56,9 @@ export default auth((req) => {
     if (pathname !== "/") url.searchParams.set("next", `${pathname}${search}`);
     return NextResponse.redirect(url);
   }
-  if (signedIn && pathname === "/login") {
+  // /login?error=… is always served, so a session the app rejects (user row
+  // gone, address removed) can't bounce between /login and / forever.
+  if (signedIn && pathname === "/login" && !req.nextUrl.searchParams.has("error")) {
     return NextResponse.redirect(new URL("/", req.nextUrl.origin));
   }
 
@@ -64,14 +72,8 @@ export default auth((req) => {
   return res;
 });
 
+// Prefetches go through the proxy too: skipping them by header would let any
+// request with "Purpose: prefetch" past the auth gate.
 export const config = {
-  matcher: [
-    {
-      source: "/((?!_next/static|_next/image|favicon.ico|icon.svg|brand/|fonts/|robots.txt).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
-    },
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|brand/|fonts/|robots.txt).*)"],
 };

@@ -14,6 +14,7 @@ export interface CurrentUser {
   name: string | null;
   initials: string;
   locale: "es" | "ca" | "en";
+  keyboardShortcuts: boolean;
 }
 
 export function initialsOf(name: string | null | undefined, email: string): string {
@@ -36,13 +37,15 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     name: row.name,
     initials: row.initials ?? initialsOf(row.name, row.email),
     locale: row.locale,
+    keyboardShortcuts: row.keyboardShortcuts,
   };
 });
 
 /** Use at the top of every page, server action and route handler. */
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  // The error flag makes the proxy serve /login even though a (rejected) token exists.
+  if (!user) redirect("/login?error=SessionExpired");
   return user;
 }
 

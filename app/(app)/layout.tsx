@@ -29,6 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             />
           </Link>
           <span
+            role="img"
             aria-label={user.name ?? user.email}
             className="grid size-9 place-items-center rounded-full bg-navy text-[0.8rem] font-semibold text-white"
           >
@@ -44,7 +45,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </main>
       </div>
       <MobileNav />
-      <QuickAdd />
+      <QuickAdd shortcutEnabled={user.keyboardShortcuts} />
     </div>
   );
 }

@@ -18,12 +18,13 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 
 10. **Two-email allow-list** is enforced in three places: the Auth.js `signIn` callback, `getCurrentUser()` on every server render/action (a session for a removed email stops working), and `ALLOWED_EMAILS` validation (max two) at boot.
 11. **JWT sessions** (not database sessions) so the proxy can check auth without a DB round-trip; the user row is still re-read per request.
-12. **Test sign-in:** a Credentials provider gated by `E2E_AUTH_SECRET` lets Playwright sign in. It only accepts allow-listed emails, compares the secret in constant time, and the app refuses to start if the variable is set on a Vercel production deployment.
-13. **No locale in URLs.** The interface language (es/ca/en) is a per-user preference stored on the user and in a cookie; documents have their own language per trade name/customer (es/en/nl).
+12. **Test sign-in:** a Credentials provider gated by `E2E_AUTH_SECRET` lets Playwright sign in. It only accepts allow-listed emails, needs a secret of at least 32 characters compared in constant time, and the app refuses to start if the variable is set on any Vercel deployment (previews included).
+13. **No locale in URLs.** The interface language (es/ca/en) is a per-user preference stored on the user, so it follows them to every device (a cookie covers the signed-out login page); documents have their own language per trade name/customer (es/en/nl).
 14. **`cacheComponents` is off** for now: every page is per-user and dynamic. Revisit in Phase 6.
 15. **shadcn-style primitives were written by hand** in `components/ui` from the brand component specs (the shadcn registry isn't reachable from the build environment). They use the same CSS variable names, so the shadcn CLI can be added later.
 16. **Native `<select>`** is used for selects (accessible on mobile, no custom popover) until a module needs search-as-you-type.
-17. **Status extension tokens.** The brand palette has no warning/overdue/info colours or tinted backgrounds, which the calendar layers and invoice states need. They were added to `brand/studex/tokens.json` marked `"extension": true`, all meeting AA on white. Status is never shown by colour alone (always text + icon).
+17. **Single-key shortcut.** `N` opens quick add; each user can switch single-key shortcuts off in Perfil (WCAG 2.1.4).
+18. **Status extension tokens.** The brand palette has no warning/overdue/info colours or tinted backgrounds, which the calendar layers and invoice states need. They were added to `brand/studex/tokens.json` marked `"extension": true`, all meeting AA on white. Status is never shown by colour alone (always text + icon).
 
 ## Open items
 

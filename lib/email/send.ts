@@ -20,7 +20,8 @@ export interface OutgoingEmail {
 
 /**
  * Sends through Resend and records it in email_log. Without RESEND_API_KEY
- * (local development) the email is printed to the server console instead.
+ * (local development only: lib/env refuses a missing key on Vercel) the
+ * email is printed to the server console instead.
  */
 export async function sendEmail(msg: OutgoingEmail): Promise<{ ok: boolean; id?: string }> {
   const { RESEND_API_KEY, EMAIL_FROM } = env();

@@ -17,7 +17,7 @@ import {
 import { peekNextNumber, setNextNumber } from "@/lib/invoices/numbering";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { z } from "zod";
-import { todayInAmsterdam } from "@/lib/format";
+import { numberingYear } from "@/lib/company";
 
 export async function updateCompanyAction(input: unknown): Promise<ActionResult> {
   const user = await requireUser();
@@ -67,22 +67,25 @@ export async function updateTradeNameAction(id: string, input: unknown): Promise
   const parsed = tradeNameSchema.safeParse(input);
   if (!parsed.success) return { ok: false, fieldErrors: zodFieldErrors(parsed.error) };
   const { nextInvoiceNumber, ...v } = parsed.data;
-  const year = Number(todayInAmsterdam().slice(0, 4));
-
-  // Prefixes are unique across all trade names and kinds.
-  const others = (await db.select().from(tradeNames)).filter((t) => t.id !== id);
-  const taken = new Set(
-    others.flatMap((t) => [t.invoicePrefix, t.creditNotePrefix, t.quotePrefix]),
-  );
-  const fieldErrors: Record<string, string> = {};
-  for (const k of ["invoicePrefix", "creditNotePrefix", "quotePrefix"] as const) {
-    if (taken.has(v[k])) fieldErrors[k] = "validation.prefixUnique";
-  }
-  if (Object.keys(fieldErrors).length) return { ok: false, fieldErrors };
+  const year = await numberingYear();
 
   const result = await db.transaction(async (tx) => {
-    const [before] = await tx.select().from(tradeNames).where(eq(tradeNames.id, id));
+    // Lock every trade name so two concurrent saves can't both claim a prefix.
+    const all = await tx.select().from(tradeNames).for("update");
+    const before = all.find((t) => t.id === id);
     if (!before) return { ok: false as const, formError: "common.errorGeneric" };
+    // Prefixes are unique across all trade names and kinds.
+    const taken = new Set(
+      all
+        .filter((t) => t.id !== id)
+        .flatMap((t) => [t.invoicePrefix, t.creditNotePrefix, t.quotePrefix]),
+    );
+    const fieldErrors: Record<string, string> = {};
+    for (const k of ["invoicePrefix", "creditNotePrefix", "quotePrefix"] as const) {
+      if (taken.has(v[k])) fieldErrors[k] = "validation.prefixUnique";
+    }
+    if (Object.keys(fieldErrors).length) return { ok: false as const, fieldErrors };
+
     const currentNext = await peekNextNumber(tx, id, "invoice", year);
     if (nextInvoiceNumber !== currentNext) {
       const r = await setNextNumber(tx, id, "invoice", year, nextInvoiceNumber);

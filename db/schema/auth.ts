@@ -23,6 +23,8 @@ export const users = pgTable("users", {
   locale: uiLocale("locale").notNull().default("es"),
   /** Short label used in "mine / other / both" filters and on avatars. */
   initials: text("initials"),
+  /** Single-key shortcuts (N = quick add). Can be switched off (WCAG 2.1.4). */
+  keyboardShortcuts: boolean("keyboard_shortcuts").notNull().default(true),
   /** Yearly hours target (urencriterium). Null = use the company setting. */
   hoursTargetOverride: integer("hours_target_override"),
   /** Per-user notification switches, e.g. { "task.delegated": { email: true, inApp: true } } */

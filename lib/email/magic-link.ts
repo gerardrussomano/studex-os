@@ -1,20 +1,35 @@
 import "server-only";
+import { eq } from "drizzle-orm";
+import { createTranslator } from "next-intl";
+import { db } from "@/lib/db";
+import { users } from "@/db/schema";
+import { defaultLocale, type Locale } from "@/i18n/config";
 import { sendEmail } from "./send";
 import { renderEmailShell } from "./layout";
 
-/** Magic-link sign-in email, in the Studex design system. */
+async function localeFor(email: string): Promise<Locale> {
+  const [row] = await db
+    .select({ locale: users.locale })
+    .from(users)
+    .where(eq(users.email, email.toLowerCase()));
+  return row?.locale ?? defaultLocale;
+}
+
+/** Magic-link sign-in email, in the Studex design system and the user's language. */
 export async function sendMagicLinkEmail({ to, url }: { to: string; url: string }) {
-  const heading = "Tu enlace para entrar en Studex OS";
-  const text = `Hola:\n\nUsa este enlace para entrar en Studex OS. Caduca en 15 minutos y solo funciona una vez.\n\n${url}\n\nSi no lo has pedido tú, ignora este correo.`;
+  const locale = await localeFor(to);
+  const messages = (await import(`../../messages/${locale}.json`)).default;
+  const t = createTranslator({ locale, messages, namespace: "email.magicLink" });
+  const heading = t("subject");
+  const text = `${t("greeting")}\n\n${t("body")}\n\n${url}\n\n${t("footnote")}`;
   const html = renderEmailShell({
     brand: "studex",
-    lang: "es",
+    lang: locale,
     eyebrow: "Studex OS",
     heading,
-    paragraphs: ["Usa este enlace para entrar. Caduca en 15 minutos y solo funciona una vez."],
-    cta: { label: "Entrar en Studex OS", url },
-    footnote:
-      "Si no lo has pedido tú, ignora este correo. Nadie más puede entrar con tu dirección.",
+    paragraphs: [t("body")],
+    cta: { label: t("cta"), url },
+    footnote: t("footnote"),
   });
   await sendEmail({ to, subject: heading, html, text, templateKey: "auth.magic_link" });
 }

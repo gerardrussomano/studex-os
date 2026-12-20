@@ -1,9 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth/session";
-import { listTradeNames } from "@/lib/company";
+import { listTradeNames, numberingYear } from "@/lib/company";
 import { db } from "@/lib/db";
 import { formatDocumentNumber, peekNextNumber } from "@/lib/invoices/numbering";
-import { todayInAmsterdam } from "@/lib/format";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/table";
 import { StatusBadge } from "@/components/ui/status";
 import { ArrowLink } from "@/components/brand/arrow-link";
@@ -18,7 +17,7 @@ export default async function TradeNamesPage() {
   const t = await getTranslations("settings.tradeNames");
   const tl = await getTranslations("languages");
   const rows = await listTradeNames();
-  const year = Number(todayInAmsterdam().slice(0, 4));
+  const year = await numberingYear();
   const next = await Promise.all(rows.map((r) => peekNextNumber(db, r.id, "invoice", year)));
   return (
     <div className="grid gap-6">
@@ -58,11 +57,9 @@ export default async function TradeNamesPage() {
                   {t("days", { count: r.paymentTermsDays })}
                 </Td>
                 <Td className="text-right">
-                  <ArrowLink
-                    href={`/settings/trade-names/${r.id}`}
-                    aria-label={t("editTitle", { name: r.name })}
-                  >
+                  <ArrowLink href={`/settings/trade-names/${r.id}`}>
                     {t("edit")}
+                    <span className="sr-only"> {r.name}</span>
                   </ArrowLink>
                 </Td>
               </Tr>

@@ -70,14 +70,9 @@ export async function highestUsedNumber(
 ) {
   if (kind === "quote") {
     const [row] = await db
-      .select({ n: sql<number>`count(*)` })
+      .select({ n: max(quotes.sequenceNumber) })
       .from(quotes)
-      .where(
-        and(
-          eq(quotes.tradeNameId, tradeNameId),
-          sql`extract(year from ${quotes.issueDate}) = ${year}`,
-        ),
-      );
+      .where(and(eq(quotes.tradeNameId, tradeNameId), eq(quotes.seriesYear, year)));
     return Number(row?.n ?? 0);
   }
   const [row] = await db
@@ -108,14 +103,34 @@ export async function setNextNumber(
 ) {
   if (!Number.isInteger(next) || next < 1)
     return { ok: false as const, reason: "invalid" as const };
+  // Lock the sequence row first. takeNextNumber locks the same row, so no number
+  // can be issued between the check below and the update.
+  await tx
+    .insert(numberSequences)
+    .values({ tradeNameId, kind, year, nextNumber: 1 })
+    .onConflictDoNothing();
+  await tx
+    .select({ id: numberSequences.id })
+    .from(numberSequences)
+    .where(
+      and(
+        eq(numberSequences.tradeNameId, tradeNameId),
+        eq(numberSequences.kind, kind),
+        eq(numberSequences.year, year),
+      ),
+    )
+    .for("update");
   const used = await highestUsedNumber(tx, tradeNameId, kind, year);
   if (used > 0) return { ok: false as const, reason: "locked" as const, used };
   await tx
-    .insert(numberSequences)
-    .values({ tradeNameId, kind, year, nextNumber: next })
-    .onConflictDoUpdate({
-      target: [numberSequences.tradeNameId, numberSequences.kind, numberSequences.year],
-      set: { nextNumber: next },
-    });
+    .update(numberSequences)
+    .set({ nextNumber: next })
+    .where(
+      and(
+        eq(numberSequences.tradeNameId, tradeNameId),
+        eq(numberSequences.kind, kind),
+        eq(numberSequences.year, year),
+      ),
+    );
   return { ok: true as const };
 }

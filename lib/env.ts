@@ -29,8 +29,8 @@ const schema = z.object({
   MOLLIE_API_KEY: z.string().optional(),
   CRON_SECRET: z.string().optional(),
   APP_URL: z.string().url().default("http://localhost:3000"),
-  /** Test-only sign-in (Playwright). Refused in production. */
-  E2E_AUTH_SECRET: z.string().optional(),
+  /** Test-only sign-in (Playwright). Refused on any Vercel deployment. */
+  E2E_AUTH_SECRET: z.string().min(32, "E2E_AUTH_SECRET must be at least 32 characters").optional(),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -43,8 +43,13 @@ export function env(): Env {
     const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
     throw new Error(`Invalid environment: ${issues}`);
   }
-  if (parsed.data.E2E_AUTH_SECRET && process.env.VERCEL_ENV === "production") {
-    throw new Error("E2E_AUTH_SECRET must never be set in production");
+  const onVercel = Boolean(process.env.VERCEL);
+  if (parsed.data.E2E_AUTH_SECRET && onVercel) {
+    throw new Error("E2E_AUTH_SECRET must never be set on a Vercel deployment");
+  }
+  // Without a key, emails (magic links included) would be written to the logs.
+  if (!parsed.data.RESEND_API_KEY && onVercel) {
+    throw new Error("RESEND_API_KEY is required on Vercel deployments");
   }
   cached = parsed.data;
   return cached;

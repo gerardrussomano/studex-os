@@ -44,3 +44,18 @@ test("signed-in co-founder sees the dashboard, and pages carry a CSP", async ({ 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Hola/);
   await expect(page.getByRole("group", { name: "Marca comercial" })).toBeVisible();
 });
+
+test("a prefetch header does not bypass the auth gate", async ({ request }) => {
+  const res = await request.get("/api/anything", {
+    headers: { Purpose: "prefetch", "Next-Router-Prefetch": "1" },
+    maxRedirects: 0,
+  });
+  expect(res.status()).toBe(401);
+});
+
+test("a rejected session lands on the login page instead of looping", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/login?error=SessionExpired");
+  await expect(page).toHaveURL(/\/login\?error=SessionExpired/);
+  await expect(page.getByText("Tu sesión ya no es válida.")).toBeVisible();
+});

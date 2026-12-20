@@ -79,6 +79,37 @@ describe("gapless invoice numbering", () => {
   });
 });
 
+describe("setting the next number races safely with issuing", () => {
+  it("a concurrent issue and a reset never leave a gap or a duplicate", async () => {
+    for (let round = 0; round < 5; round++) {
+      const year = 2040 + round;
+      const issue = ctx.db.transaction(async (tx) => {
+        const n = await takeNextNumber(tx, tradeNameId, "invoice", year);
+        await tx.insert(schema.invoices).values({
+          tradeNameId,
+          customerContactId: contactId,
+          status: "issued",
+          seriesYear: year,
+          sequenceNumber: n,
+          number: formatDocumentNumber("STX", year, n),
+          issueDate: `${year}-01-02`,
+        });
+        return n;
+      });
+      const reset = ctx.db.transaction((tx) =>
+        setNextNumber(tx, tradeNameId, "invoice", year, 500),
+      );
+      const [n, r] = await Promise.all([issue, reset]);
+      const next = await ctx.db.transaction((tx) =>
+        takeNextNumber(tx, tradeNameId, "invoice", year),
+      );
+      // Either the reset won (issue got 500, next 501) or the issue won (reset refused, next n + 1).
+      if (r.ok) expect([n, next]).toEqual([500, 501]);
+      else expect(next).toBe(n + 1);
+    }
+  });
+});
+
 describe("issued invoices are locked by the database", () => {
   it("refuses edits, deletes and line changes once issued; allows lifecycle updates", async () => {
     const [inv] = await ctx.db
@@ -124,6 +155,12 @@ describe("issued invoices are locked by the database", () => {
     await expect(
       ctx.db.update(schema.invoices).set({ status: "draft" }).where(eq(schema.invoices.id, inv.id)),
     ).rejects.toThrow();
+    await expect(
+      ctx.db
+        .update(schema.invoices)
+        .set({ instalmentLabel: "Plazo 2 de 3" })
+        .where(eq(schema.invoices.id, inv.id)),
+    ).rejects.toThrow();
     // lifecycle columns are still allowed
     await ctx.db
       .update(schema.invoices)
@@ -137,6 +174,14 @@ describe("issued invoices are locked by the database", () => {
       .values({ tradeNameId, customerContactId: contactId })
       .returning();
     await ctx.db.delete(schema.invoices).where(eq(schema.invoices.id, d.id));
+  });
+
+  it("tables with a retention trail can't be truncated", async () => {
+    for (const table of ["invoices", "invoice_lines", "expenses", "expense_files", "audit_log"]) {
+      await expect(ctx.sql.unsafe(`TRUNCATE ${table} CASCADE`)).rejects.toThrow(
+        /cannot be truncated/,
+      );
+    }
   });
 
   it("expenses and the audit log can't be deleted", async () => {

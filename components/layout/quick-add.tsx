@@ -6,15 +6,16 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 /**
- * Quick-add: keyboard `N` on desktop, floating button (shadow-float, the only
+ * Quick-add: keyboard `N` on desktop (unless switched off in Perfil), floating button (shadow-float, the only
  * floating element) on phones. Phase 1 wires the entry points; each action
  * lands with its module (tasks → 2, hours → 3, receipts → 4).
  */
-export function QuickAdd() {
+export function QuickAdd({ shortcutEnabled }: { shortcutEnabled: boolean }) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    if (!shortcutEnabled) return;
     function onKey(e: KeyboardEvent) {
       if (e.key !== "n" && e.key !== "N") return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -26,7 +27,7 @@ export function QuickAdd() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [shortcutEnabled]);
 
   const items = [
     { icon: SquareCheckBig, label: t("quickAdd.task"), phase: 2 },

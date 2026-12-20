@@ -15,6 +15,34 @@
       "when": 1797802981456,
       "tag": "0001_invoice_lock",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797804635450,
+      "tag": "0002_quote_series",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797804636322,
+      "tag": "0003_lock_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797804651791,
+      "tag": "0004_quote_series_unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797804740854,
+      "tag": "0005_keyboard_shortcuts",
+      "breakpoints": true
     }
   ]
 }

@@ -71,7 +71,8 @@
       "Verification": "L'enllaç ha caducat o ja s'ha fet servir. Demana'n un de nou.",
       "RateLimited": "Has demanat massa enllaços. Espera uns minuts i torna-ho a provar.",
       "InvalidEmail": "Escriu una adreça de correu vàlida.",
-      "Default": "No hem pogut iniciar la sessió. Torna-ho a provar."
+      "Default": "No hem pogut iniciar la sessió. Torna-ho a provar.",
+      "SessionExpired": "La teva sessió ja no és vàlida. Torna a entrar."
     },
     "metaTitle": "Entrar"
   },
@@ -205,7 +206,9 @@
       "name": "Nom",
       "initials": "Inicials",
       "locale": "Idioma de l'aplicació",
-      "localeHelp": "Les factures i els correus als clients fan servir l'idioma de cada client."
+      "localeHelp": "Les factures i els correus als clients fan servir l'idioma de cada client.",
+      "shortcuts": "Dreceres de teclat",
+      "shortcutsHelp": "Prem N a qualsevol pantalla per afegir ràpid. Desactiva-ho si fas servir un lector de pantalla o control per veu."
     }
   },
   "validation": {
@@ -240,5 +243,14 @@
     "task": "Crear una tasca",
     "hours": "Registrar hores",
     "receipt": "Pujar un tiquet"
+  },
+  "email": {
+    "magicLink": {
+      "subject": "El teu enllaç per entrar a Studex OS",
+      "greeting": "Hola:",
+      "body": "Fes servir aquest enllaç per entrar a Studex OS. Caduca en 15 minuts i només funciona una vegada.",
+      "cta": "Entra a Studex OS",
+      "footnote": "Si no l'has demanat tu, ignora aquest correu. Ningú més pot entrar amb la teva adreça."
+    }
   }
 }

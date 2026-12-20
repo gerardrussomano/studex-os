@@ -23,7 +23,7 @@ test("trade names: list both series and edit one", async ({ page }) => {
   await page.goto("/settings/trade-names");
   await expect(page.getByText(/STX-\d{4}-\d{4}/)).toBeVisible();
   await expect(page.getByText(/FARO-\d{4}-\d{4}/)).toBeVisible();
-  await page.getByRole("link", { name: /Editar Faro/ }).click();
+  await page.getByRole("link", { name: /Editar marca Faro/ }).click();
   await page.getByLabel("Plazo de pago").fill("21");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText("Cambios guardados.")).toBeVisible();
@@ -34,7 +34,7 @@ test("trade names: list both series and edit one", async ({ page }) => {
 
 test("a prefix already used by another trade name is refused", async ({ page }) => {
   await page.goto("/settings/trade-names");
-  await page.getByRole("link", { name: /Editar Faro/ }).click();
+  await page.getByRole("link", { name: /Editar marca Faro/ }).click();
   await page.getByLabel("Prefijo de facturas").fill("STX");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText("Ese prefijo ya lo usa otra serie.")).toBeVisible();

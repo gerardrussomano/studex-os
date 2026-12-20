@@ -71,7 +71,8 @@
       "Verification": "The link has expired or was already used. Ask for a new one.",
       "RateLimited": "You've asked for too many links. Wait a few minutes and try again.",
       "InvalidEmail": "Enter a valid email address.",
-      "Default": "We couldn't sign you in. Try again."
+      "Default": "We couldn't sign you in. Try again.",
+      "SessionExpired": "Your session is no longer valid. Please sign in again."
     },
     "metaTitle": "Sign in"
   },
@@ -205,7 +206,9 @@
       "name": "Name",
       "initials": "Initials",
       "locale": "App language",
-      "localeHelp": "Invoices and customer emails use each customer's language."
+      "localeHelp": "Invoices and customer emails use each customer's language.",
+      "shortcuts": "Keyboard shortcuts",
+      "shortcutsHelp": "Press N on any screen for quick add. Switch it off if you use a screen reader or voice control."
     }
   },
   "validation": {
@@ -240,5 +243,14 @@
     "task": "Create task",
     "hours": "Log hours",
     "receipt": "Upload receipt"
+  },
+  "email": {
+    "magicLink": {
+      "subject": "Your sign-in link for Studex OS",
+      "greeting": "Hi,",
+      "body": "Use this link to sign in to Studex OS. It expires in 15 minutes and works only once.",
+      "cta": "Sign in to Studex OS",
+      "footnote": "If you didn't ask for it, ignore this email. Nobody else can sign in with your address."
+    }
   }
 }

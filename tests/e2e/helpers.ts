@@ -1,7 +1,7 @@
 import { type Page, expect } from "@playwright/test";
 
 export const USER = process.env.E2E_EMAIL ?? "ana@studex.test";
-export const SECRET = process.env.E2E_AUTH_SECRET ?? "local-e2e-secret";
+export const SECRET = process.env.E2E_AUTH_SECRET ?? "local-e2e-secret-only-for-playwright-runs";
 
 /** Signs in through the test-only Auth.js credentials provider. */
 export async function signIn(page: Page, email = USER) {

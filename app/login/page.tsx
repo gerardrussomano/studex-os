@@ -10,7 +10,13 @@ export async function generateMetadata() {
   return { title: t("metaTitle") };
 }
 
-const ERRORS = ["AccessDenied", "Verification", "RateLimited", "InvalidEmail"] as const;
+const ERRORS = [
+  "AccessDenied",
+  "Verification",
+  "RateLimited",
+  "InvalidEmail",
+  "SessionExpired",
+] as const;
 
 export default async function LoginPage({
   searchParams,

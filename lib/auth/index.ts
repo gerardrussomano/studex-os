@@ -11,6 +11,7 @@ import { accounts, sessions, users, verificationTokens } from "@/db/schema";
 import { env } from "@/lib/env";
 import { isAllowedEmail, normaliseEmail } from "./allow-list";
 import { sendMagicLinkEmail } from "@/lib/email/magic-link";
+import { rateLimit } from "@/lib/rate-limit";
 
 function safeEqual(a: string, b: string): boolean {
   const ab = Buffer.from(a);
@@ -60,6 +61,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       from: env().EMAIL_FROM,
       maxAge: 15 * 60,
       async sendVerificationRequest({ identifier, url }) {
+        // Last line of defence, whichever entry point asked for the link: at most
+        // 5 emails per address per hour. Over the limit nothing is sent (silently,
+        // so the response doesn't reveal anything).
+        if (!(await rateLimit(`auth:send:${identifier.toLowerCase()}`, 5, 60 * 60))) return;
         await sendMagicLinkEmail({ to: identifier, url });
       },
     }),

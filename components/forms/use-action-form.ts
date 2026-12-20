@@ -10,9 +10,9 @@ import type { ActionResult } from "@/lib/company/schemas";
  * Submits a react-hook-form through a server action. The action re-validates
  * with the same Zod schema; its field errors (i18n keys) are mapped back.
  */
-export function useActionForm<T extends FieldValues>(
-  form: UseFormReturn<T>,
-  action: (values: T) => Promise<ActionResult>,
+export function useActionForm<TInput extends FieldValues, TOutput extends FieldValues = TInput>(
+  form: UseFormReturn<TInput, unknown, TOutput>,
+  action: (values: TOutput) => Promise<ActionResult>,
 ) {
   const t = useTranslations();
   const [pending, startTransition] = useTransition();
@@ -21,11 +21,12 @@ export function useActionForm<T extends FieldValues>(
       const res = await action(values);
       if (res.ok) {
         toast.success(t("common.saved"));
-        form.reset(values);
+        // Keep what the user typed (the form's input shape) as the new baseline.
+        form.reset(form.getValues());
         return;
       }
       for (const [name, key] of Object.entries(res.fieldErrors ?? {})) {
-        form.setError(name as Path<T>, { type: "server", message: key });
+        form.setError(name as Path<TInput>, { type: "server", message: key });
       }
       toast.error(t(res.formError ?? "common.errorGeneric"));
     }),
