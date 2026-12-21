@@ -8,7 +8,7 @@ import { timingSafeEqual } from "node:crypto";
 import { authConfig } from "@/auth.config";
 import { db } from "@/lib/db";
 import { accounts, sessions, users, verificationTokens } from "@/db/schema";
-import { env } from "@/lib/env";
+import { authMethods, env } from "@/lib/env";
 import { isAllowedEmail, normaliseEmail } from "./allow-list";
 import { sendMagicLinkEmail } from "@/lib/email/magic-link";
 import { rateLimit } from "@/lib/rate-limit";
@@ -47,6 +47,23 @@ const e2eProvider = env().E2E_AUTH_SECRET
     ]
   : [];
 
+/** Magic link through Resend, only when authMethods() says it's on. */
+const magicLinkProvider = authMethods(env()).magicLink
+  ? [
+      Resend({
+        from: env().EMAIL_FROM,
+        maxAge: 15 * 60,
+        async sendVerificationRequest({ identifier, url }) {
+          // Last line of defence, whichever entry point asked for the link: at most
+          // 5 emails per address per hour. Over the limit nothing is sent (silently,
+          // so the response doesn't reveal anything).
+          if (!(await rateLimit(`auth:send:${identifier.toLowerCase()}`, 5, 60 * 60))) return;
+          await sendMagicLinkEmail({ to: identifier, url });
+        },
+      }),
+    ]
+  : [];
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   adapter: DrizzleAdapter(db, {
@@ -55,19 +72,5 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     sessionsTable: sessions,
     verificationTokensTable: verificationTokens,
   }),
-  providers: [
-    ...authConfig.providers,
-    Resend({
-      from: env().EMAIL_FROM,
-      maxAge: 15 * 60,
-      async sendVerificationRequest({ identifier, url }) {
-        // Last line of defence, whichever entry point asked for the link: at most
-        // 5 emails per address per hour. Over the limit nothing is sent (silently,
-        // so the response doesn't reveal anything).
-        if (!(await rateLimit(`auth:send:${identifier.toLowerCase()}`, 5, 60 * 60))) return;
-        await sendMagicLinkEmail({ to: identifier, url });
-      },
-    }),
-    ...e2eProvider,
-  ],
+  providers: [...authConfig.providers, ...magicLinkProvider, ...e2eProvider],
 });

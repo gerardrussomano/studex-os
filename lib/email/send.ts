@@ -20,8 +20,8 @@ export interface OutgoingEmail {
 
 /**
  * Sends through Resend and records it in email_log. Without RESEND_API_KEY
- * (local development only: lib/env refuses a missing key on Vercel) the
- * email is printed to the server console instead.
+ * the email is printed to the server console, but only locally: on Vercel
+ * sending fails instead (and the magic-link sign-in is switched off).
  */
 export async function sendEmail(msg: OutgoingEmail): Promise<{ ok: boolean; id?: string }> {
   const { RESEND_API_KEY, EMAIL_FROM } = env();
@@ -36,6 +36,10 @@ export async function sendEmail(msg: OutgoingEmail): Promise<{ ok: boolean; id?:
     })
     .returning({ id: emailLog.id });
 
+  if (!RESEND_API_KEY && process.env.VERCEL) {
+    // Never print emails (they may hold sign-in links) to deployment logs.
+    throw new Error("Email is not configured: set RESEND_API_KEY");
+  }
   if (!RESEND_API_KEY) {
     console.info(`[email:dev] to=${msg.to} subject="${msg.subject}"\n${msg.text}`);
     await db.update(emailLog).set({ status: "sent" }).where(eqId(log.id));

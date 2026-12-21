@@ -74,7 +74,8 @@
       "Default": "No hem pogut iniciar la sessió. Torna-ho a provar.",
       "SessionExpired": "La teva sessió ja no és vàlida. Torna a entrar."
     },
-    "metaTitle": "Entrar"
+    "metaTitle": "Entrar",
+    "noMethods": "L'inici de sessió encara no està configurat. Afegeix el client OAuth de Google o una clau de Resend a les variables d'entorn."
   },
   "dashboard": {
     "eyebrow": "Resum",

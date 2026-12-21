@@ -74,7 +74,8 @@
       "Default": "No hemos podido iniciar sesión. Inténtalo de nuevo.",
       "SessionExpired": "Tu sesión ya no es válida. Vuelve a entrar."
     },
-    "metaTitle": "Entrar"
+    "metaTitle": "Entrar",
+    "noMethods": "El inicio de sesión aún no está configurado. Añade el cliente OAuth de Google o una clave de Resend en las variables de entorno."
   },
   "dashboard": {
     "eyebrow": "Resumen",

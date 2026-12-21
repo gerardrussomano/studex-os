@@ -6,7 +6,7 @@ import { AuthError } from "next-auth";
 import { z } from "zod";
 import { signIn } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
-import { env } from "@/lib/env";
+import { authMethods, env } from "@/lib/env";
 import { isAllowedEmail, normaliseEmail } from "@/lib/auth/allow-list";
 
 function safeNext(next: unknown): string {
@@ -19,6 +19,7 @@ async function clientIp(): Promise<string> {
 }
 
 export async function signInWithGoogleAction(formData: FormData) {
+  if (!authMethods(env()).google) redirect("/login?error=Default");
   const ip = await clientIp();
   if (!(await rateLimit(`auth:google:${ip}`, 20, 15 * 60))) redirect("/login?error=RateLimited");
   await signIn("google", { redirectTo: safeNext(formData.get("next")) });
@@ -30,6 +31,7 @@ export async function signInWithGoogleAction(formData: FormData) {
  * Auth.js's signIn callback refuses non-allowed addresses before any email.
  */
 export async function signInWithEmailAction(formData: FormData) {
+  if (!authMethods(env()).magicLink) redirect("/login?error=Default");
   const parsed = z.string().trim().email().max(254).safeParse(formData.get("email"));
   if (!parsed.success) redirect("/login?error=InvalidEmail");
   const email = normaliseEmail(parsed.data)!;

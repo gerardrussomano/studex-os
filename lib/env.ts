@@ -54,11 +54,20 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   if (parsed.data.E2E_AUTH_SECRET && onVercel) {
     throw new Error("E2E_AUTH_SECRET must never be set on a Vercel deployment");
   }
-  // Without a key, emails (magic links included) would be written to the logs.
-  if (!parsed.data.RESEND_API_KEY && onVercel) {
-    throw new Error("RESEND_API_KEY is required on Vercel deployments");
-  }
   return parsed.data;
+}
+
+/**
+ * Which sign-in methods are switched on. The magic link needs Resend on any
+ * Vercel deployment: without a key the email (and its sign-in link) would
+ * only be printed to the logs, so the method is off instead. Google needs its
+ * OAuth client.
+ */
+export function authMethods(e: Env, onVercel = Boolean(process.env.VERCEL)) {
+  return {
+    magicLink: Boolean(e.RESEND_API_KEY) || !onVercel,
+    google: Boolean(e.AUTH_GOOGLE_ID && e.AUTH_GOOGLE_SECRET),
+  };
 }
 
 export function env(): Env {

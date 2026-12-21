@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseEnv } from "@/lib/env";
+import { authMethods, parseEnv } from "@/lib/env";
 
 function exampleEnv(): Record<string, string> {
   const out: Record<string, string> = {};
@@ -26,11 +26,24 @@ describe("environment", () => {
     ).toThrow(/ALLOWED_EMAILS/);
   });
 
-  it("refuses the e2e sign-in and a missing Resend key on Vercel", () => {
-    const base = { ...exampleEnv(), AUTH_SECRET: secret, VERCEL: "1", RESEND_API_KEY: "re_x" };
+  it("refuses the e2e sign-in on Vercel", () => {
+    const base = { ...exampleEnv(), AUTH_SECRET: secret, VERCEL: "1" };
     expect(() => parseEnv({ ...base, E2E_AUTH_SECRET: secret })).toThrow(/E2E_AUTH_SECRET/);
-    expect(() => parseEnv({ ...base, RESEND_API_KEY: "" })).toThrow(/RESEND_API_KEY/);
-    expect(parseEnv(base).RESEND_API_KEY).toBe("re_x");
+    expect(parseEnv(base).E2E_AUTH_SECRET).toBeUndefined();
+  });
+
+  it("switches the magic link off on Vercel without a Resend key", () => {
+    const e = parseEnv({ ...exampleEnv(), AUTH_SECRET: secret });
+    expect(authMethods(e, true)).toEqual({ magicLink: false, google: false });
+    expect(authMethods(e, false).magicLink).toBe(true);
+    const withKeys = parseEnv({
+      ...exampleEnv(),
+      AUTH_SECRET: secret,
+      RESEND_API_KEY: "re_x",
+      AUTH_GOOGLE_ID: "id",
+      AUTH_GOOGLE_SECRET: "s",
+    });
+    expect(authMethods(withKeys, true)).toEqual({ magicLink: true, google: true });
   });
 
   it("requires a long e2e secret when set", () => {

@@ -5,7 +5,11 @@ test("unauthenticated visitors are sent to the sign-in page", async ({ page }) =
   await page.goto("/settings/company");
   await expect(page).toHaveURL(/\/login\?next=%2Fsettings%2Fcompany/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Entra en Studex OS.");
-  await expect(page.getByRole("button", { name: /Entrar con Google/ })).toBeVisible();
+  // Locally: magic link on (no Resend key, links go to the console), Google off (no OAuth client).
+  await expect(page.getByRole("button", { name: "Enviar enlace de acceso" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Entrar con Google/ })).toHaveCount(
+    process.env.AUTH_GOOGLE_ID ? 1 : 0,
+  );
 });
 
 test("API routes answer 401 without a session", async ({ request }) => {

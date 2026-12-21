@@ -23,14 +23,14 @@ pnpm dev                      # http://localhost:3000
 
 Minimum `.env` for local work:
 
-| Variable                               | Notes                                                                                                                                                       |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                         | `postgres://user:pass@localhost:5432/studex_dev`                                                                                                            |
-| `AUTH_SECRET`                          | at least 32 characters (`openssl rand -base64 32`)                                                                                                          |
-| `ALLOWED_EMAILS`                       | comma-separated, **maximum two**. Nobody else can sign in.                                                                                                  |
-| `RESEND_API_KEY`, `EMAIL_FROM`         | optional locally: without a key, emails (including magic links) are printed to the server console. Required on Vercel (the app refuses to boot without it). |
-| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | optional; Google sign-in button works once set                                                                                                              |
-| `E2E_AUTH_SECRET`                      | **local/CI only**, at least 32 characters. Enables a test-only sign-in used by Playwright. The app refuses to boot if it is set on any Vercel deployment.   |
+| Variable                               | Notes                                                                                                                                                                                      |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                         | `postgres://user:pass@localhost:5432/studex_dev`                                                                                                                                           |
+| `AUTH_SECRET`                          | at least 32 characters (`openssl rand -base64 32`)                                                                                                                                         |
+| `ALLOWED_EMAILS`                       | comma-separated, **maximum two**. Nobody else can sign in.                                                                                                                                 |
+| `RESEND_API_KEY`, `EMAIL_FROM`         | optional. Locally, without a key, emails (including magic links) are printed to the server console. On Vercel, without a key the magic-link sign-in is switched off and nothing is logged. |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | optional; Google sign-in button works once set                                                                                                                                             |
+| `E2E_AUTH_SECRET`                      | **local/CI only**, at least 32 characters. Enables a test-only sign-in used by Playwright. The app refuses to boot if it is set on any Vercel deployment.                                  |
 
 Every variable is documented in `.env.example`.
 
@@ -66,10 +66,9 @@ In environments with a preinstalled Chromium, set `PW_CHROMIUM=/path/to/chrome`.
 1. Import the repository in Vercel (framework: Next.js; install command `pnpm install`).
 2. Add **Neon** from the Vercel Marketplace; it sets `DATABASE_URL` for each environment. Use the pooled connection string.
 3. Set the environment variables from `.env.example` (Production and Preview). Use a different `AUTH_SECRET` per environment. **Do not set `E2E_AUTH_SECRET` on Vercel** (the app refuses to start).
-4. Run migrations against the target database from your machine or a CI step: `DATABASE_URL=... pnpm db:migrate`, then `pnpm db:seed` once (production needs `SEED_PRODUCTION=yes`; edit the seeded company data in Settings afterwards).
-5. Google OAuth: add `https://<domain>/api/auth/callback/google` as a redirect URI.
-6. Resend: verify the sending domain and set `EMAIL_FROM`.
-7. Cron jobs (from Phase 2) live under `/api/cron/*`, are declared in `vercel.json`, and require `Authorization: Bearer $CRON_SECRET`.
+4. Deploy. Vercel runs `pnpm vercel-build`, which applies the migrations, seeds the foundation rows on preview deployments (idempotent; production is never seeded automatically, run `SEED_PRODUCTION=yes pnpm db:seed` once by hand) and builds. Edit the seeded company data in Settings afterwards.
+5. Sign-in: the login page shows only the methods that are configured. **Google** needs `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, with `https://<domain>/api/auth/callback/google` as an authorised redirect URI. **Magic link** needs `RESEND_API_KEY` (verify the sending domain and set `EMAIL_FROM`).
+6. Cron jobs (from Phase 2) live under `/api/cron/*`, are declared in `vercel.json`, and require `Authorization: Bearer $CRON_SECRET`.
 
 ### Backups and restore (Neon)
 

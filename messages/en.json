@@ -74,7 +74,8 @@
       "Default": "We couldn't sign you in. Try again.",
       "SessionExpired": "Your session is no longer valid. Please sign in again."
     },
-    "metaTitle": "Sign in"
+    "metaTitle": "Sign in",
+    "noMethods": "Sign-in isn't configured yet. Add the Google OAuth client or a Resend key to the environment variables."
   },
   "dashboard": {
     "eyebrow": "Overview",
