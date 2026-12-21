@@ -1,8 +1,13 @@
 /**
  * Seed: idempotent (safe to run twice). Phase 1 seeds the foundation:
- * both co-founders (from ALLOWED_EMAILS), the company, both trade names and
- * their 2027 series, default settings, tax-calendar rules, expense
- * categories and the free first-call service. Later phases extend this file
+ * both trade names and their 2027 series, default settings, tax-calendar
+ * rules, expense categories and the free first-call service.
+ *
+ * Locally it also creates the two co-founders (from ALLOWED_EMAILS) with
+ * fictional names and a fictional but well-formed company, for development.
+ * On a deployment (VERCEL_ENV set) it seeds the foundation rows only: the
+ * real accounts are created at first sign-in and the real company data is
+ * entered in Ajustes, so nothing fictional can reach an invoice. Later phases extend this file
  * (students, applications, tasks, hours, expenses, invoices in every status).
  *
  *   pnpm db:seed
@@ -18,20 +23,16 @@ import { parseAllowList } from "../../lib/auth/allow-list";
 
 const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
-if (process.env.VERCEL_ENV === "production" && process.env.SEED_PRODUCTION !== "yes") {
-  throw new Error(
-    "Refusing to seed production. Set SEED_PRODUCTION=yes to seed only the foundation rows on purpose.",
-  );
-}
+const foundationOnly = Boolean(process.env.VERCEL_ENV);
 const sql = postgres(url, { max: 1, onnotice: () => {} });
 const db = drizzle(sql, { schema, casing: "snake_case" });
 
 const FAKE_NAMES = ["Ana Martín", "Marc Puig"];
 
 async function main() {
-  // 1. Users (the two co-founders)
-  const emails = parseAllowList(process.env.ALLOWED_EMAILS);
-  if (emails.length === 0) throw new Error("ALLOWED_EMAILS is empty");
+  // 1. Users (the two co-founders) — local development only
+  const emails = foundationOnly ? [] : parseAllowList(process.env.ALLOWED_EMAILS);
+  if (!foundationOnly && emails.length === 0) throw new Error("ALLOWED_EMAILS is empty");
   const userIds: string[] = [];
   for (const [i, email] of emails.entries()) {
     const [existing] = await db.select().from(schema.users).where(eq(schema.users.email, email));
@@ -56,27 +57,28 @@ async function main() {
     userIds.push(u.id);
   }
 
-  // 2. Company (fake but well-formed data for local development)
-  await db
-    .insert(schema.company)
-    .values({
-      id: 1,
-      legalName: "Studex Academic Consulting",
-      legalForm: "eenmanszaak",
-      soleProprietorUserId: userIds[0],
-      kvkNumber: "12345678",
-      vatNumber: "NL000099998B57",
-      addressLine1: "Oudegracht 1",
-      postalCode: "3511 AA",
-      city: "Utrecht",
-      country: "NL",
-      iban: "NL91ABNA0417164300",
-      bic: "ABNANL2A",
-      email: "hola@studexconsulting.eu",
-      website: "https://studexconsulting.eu",
-      startDate: "2027-01-11",
-    })
-    .onConflictDoNothing();
+  // 2. Company (fake but well-formed data) — local development only
+  if (!foundationOnly)
+    await db
+      .insert(schema.company)
+      .values({
+        id: 1,
+        legalName: "Studex Academic Consulting",
+        legalForm: "eenmanszaak",
+        soleProprietorUserId: userIds[0],
+        kvkNumber: "12345678",
+        vatNumber: "NL000099998B57",
+        addressLine1: "Oudegracht 1",
+        postalCode: "3511 AA",
+        city: "Utrecht",
+        country: "NL",
+        iban: "NL91ABNA0417164300",
+        bic: "ABNANL2A",
+        email: "hola@studexconsulting.eu",
+        website: "https://studexconsulting.eu",
+        startDate: "2027-01-11",
+      })
+      .onConflictDoNothing();
 
   // 3. Trade names
   const tradeNameRows = [
@@ -186,7 +188,9 @@ async function main() {
     })
     .onConflictDoNothing();
 
-  console.log(`seed: ok (${userIds.length} users, ${tns.length} trade names)`);
+  console.log(
+    `seed: ok${foundationOnly ? " (foundation only)" : ""} (${userIds.length} users, ${tns.length} trade names)`,
+  );
 }
 
 main()

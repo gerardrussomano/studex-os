@@ -66,7 +66,7 @@ In environments with a preinstalled Chromium, set `PW_CHROMIUM=/path/to/chrome`.
 1. Import the repository in Vercel (framework: Next.js; install command `pnpm install`).
 2. Add **Neon** from the Vercel Marketplace; it sets `DATABASE_URL` for each environment. Use the pooled connection string.
 3. Set the environment variables from `.env.example` (Production and Preview). Use a different `AUTH_SECRET` per environment. **Do not set `E2E_AUTH_SECRET` on Vercel** (the app refuses to start).
-4. Deploy. Vercel runs `pnpm vercel-build`, which applies the migrations, seeds the foundation rows on preview deployments (idempotent; production is never seeded automatically, run `SEED_PRODUCTION=yes pnpm db:seed` once by hand) and builds. Edit the seeded company data in Settings afterwards.
+4. Deploy. Vercel runs `pnpm vercel-build`, which applies the migrations, seeds the foundation rows (idempotent: trade names, numbering, settings, tax rules, categories; on a deployment no fictional users or company data) and builds. The two accounts are created at first sign-in. Edit the seeded company data in Settings afterwards.
 5. Sign-in: the login page shows only the methods that are configured. **Google** needs `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, with `https://<domain>/api/auth/callback/google` as an authorised redirect URI. **Magic link** needs `RESEND_API_KEY` (verify the sending domain and set `EMAIL_FROM`).
 6. Cron jobs (from Phase 2) live under `/api/cron/*`, are declared in `vercel.json`, and require `Authorization: Bearer $CRON_SECRET`.
 
