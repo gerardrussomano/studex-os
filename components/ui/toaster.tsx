@@ -2,13 +2,13 @@
 
 import { Toaster as Sonner } from "sonner";
 
-/** Toasts: white panel, line border, radius-lg, status text colour. Flat. */
+/** Top centre, clear of the save button and the phone navigation. Toasts: white panel, line border, radius-lg, status text colour. Flat. */
 export function Toaster() {
   return (
     <Sonner
-      position="bottom-right"
+      position="top-center"
       offset={24}
-      mobileOffset={{ bottom: 96 }}
+      mobileOffset={{ top: 72 }}
       toastOptions={{
         unstyled: true,
         classNames: {

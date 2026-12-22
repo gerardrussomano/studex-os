@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Clock, Plus, SquareCheckBig } from "lucide-react";
+import { Clock, Plus, Receipt, SquareCheckBig } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { quickTaskAction } from "@/app/(app)/tasks/actions";
 import { saveEntryAction } from "@/app/(app)/time/actions";
@@ -40,6 +41,7 @@ export function QuickAdd({
   const t = useTranslations();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<View>("menu");
+  const router = useRouter();
   const close = () => {
     setOpen(false);
     setView("menu");
@@ -105,6 +107,19 @@ export function QuickAdd({
                   </button>
                 </li>
               ))}
+              <li className="border-b border-line">
+                <button
+                  type="button"
+                  onClick={() => {
+                    close();
+                    router.push("/book/expenses/new");
+                  }}
+                  className="flex w-full items-center gap-4 py-4 text-left font-medium text-navy-ink hover:underline"
+                >
+                  <Receipt className="size-5 text-sky-ink" aria-hidden="true" />
+                  {t("quickAdd.receipt")}
+                </button>
+              </li>
             </ul>
           ) : view === "task" ? (
             <EntityForm

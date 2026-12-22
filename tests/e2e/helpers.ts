@@ -18,6 +18,13 @@ export async function signInFresh(page: Page, email = USER) {
 }
 
 export async function signIn(page: Page, email = USER) {
+  // As for a person: a form can be used once the page's scripts have run.
+  const goto = page.goto.bind(page);
+  page.goto = async (...args) => {
+    const res = await goto(...args);
+    await page.waitForFunction(() => !document.querySelector("form[inert]"));
+    return res;
+  };
   const known = sessions.get(email);
   if (known) return page.context().addCookies(known);
   await signInFresh(page, email);

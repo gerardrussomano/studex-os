@@ -47,6 +47,16 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 32. **An entry with a project takes its customer from the project.** Hours on an invoice can't be changed or deleted.
 33. **Timesheet cells** can be typed over when they hold one plain entry. Several entries, or one with start and end times, are edited in the list.
 34. **The hours projection** is the average pace since 1 January (or the company's start date, if later) and is shown after 14 days. It is labelled as an estimate to check with the accountant.
+35. **Company book, two views of the same money.** Results (P&L) count income on the day it is received and costs by the date of the receipt, excluding VAT. The VAT return counts sales by invoice date, paid or not, and purchases by receipt date. Confirm with the accountant which system the company uses.
+36. **Partial payments** are split into net and VAT in proportion to the invoice, with a running total so the parts always add up to the invoice.
+37. **Under the KOR** costs count including VAT and no input VAT is deducted.
+38. **Costs without a trade name are shared** and get their own column in the results instead of being divided between Studex and Faro.
+39. **VAT boxes the app fills:** 1a, 1b, 1e, 3b and 4b, plus 5a and 5b. The rest show a dash and are filled in by hand. Purchases with EU reverse charge appear in 4b at the standard rate and are deducted in 5b. Exempt sales go in no box and are reported separately with a warning about partial deduction.
+40. **Expenses are never deleted, only archived.** Registered receipts are kept for the retention period (7 years after the end of the year). A receipt that was uploaded and never registered can be removed. A likely duplicate is a warning, not an error.
+41. **Mileage** keeps the rate of the day it was logged. No rate is preset: the app asks for it. It is a cost in the results, separate from reimbursements.
+42. **Receipt reading** only fills empty fields, is always confirmed by a person and is limited to 40 readings an hour per person. Without `ANTHROPIC_API_KEY` the button doesn't appear.
+43. **Bank import** recognises ING, Rabobank, ABN AMRO, bunq and Revolut Business CSVs and maps any other by column name. Transactions are deduplicated, so overlapping files are safe. A link is automatic only when amount and name (or invoice number) agree and no other candidate is within 14 days. "Set aside" is for transfers, tax payments and private money.
+44. **Accountant export:** one ZIP per period with CSVs, receipts and invoice PDFs, named so each row in the expenses CSV points to its files.
 
 ## Open items
 

@@ -35,7 +35,7 @@ export function Field({
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [helpId, errorId].filter(Boolean).join(" ") || undefined;
   return (
-    <div className={cn("grid gap-[7px]", className)}>
+    <div className={cn("grid content-start gap-[7px]", className)}>
       <label htmlFor={id} className="type-label text-navy-ink">
         {label}
         {optional ? (

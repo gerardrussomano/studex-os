@@ -1,9 +1,10 @@
 "use client";
 
+import { useHydrated } from "@/components/forms/use-hydrated";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useTransition } from "react";
+import { type ReactNode, useEffect, useTransition } from "react";
 import {
   type Control,
   Controller,
@@ -283,6 +284,7 @@ export function EntityForm({
   resetOnSuccess,
   children,
   submitVariant = "primary",
+  fill,
 }: {
   sections: FormSection[];
   defaults?: Values;
@@ -297,12 +299,19 @@ export function EntityForm({
   resetOnSuccess?: boolean;
   children?: ReactNode;
   submitVariant?: "primary" | "ghost";
+  /** Values read from somewhere else (a receipt). They never replace what was typed. */
+  fill?: Values | null;
 }) {
   const t = useTranslations();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const hydrated = useHydrated();
   const form = useForm<Values>({ defaultValues: defaults ?? {} });
   const values = useWatch({ control: form.control }) as Values;
+  const { setValue, getFieldState } = form;
+  useEffect(() => {
+    for (const [k, v] of Object.entries(fill ?? {})) if (!getFieldState(k).isDirty) setValue(k, v);
+  }, [fill, setValue, getFieldState]);
   const errorText = (key?: string) =>
     key ? (t.has(key) ? t(key) : t("common.invalidField")) : undefined;
 
@@ -338,7 +347,7 @@ export function EntityForm({
   };
   const Wrap = variant === "page" ? Card : "div";
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-6">
+    <form onSubmit={onSubmit} inert={!hydrated} noValidate className="grid gap-6">
       {sections.map((s, i) => (
         <Wrap key={s.title ?? i}>
           {s.title ? <CardTitle className="mb-1">{s.title}</CardTitle> : null}

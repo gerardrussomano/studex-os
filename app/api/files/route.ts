@@ -44,8 +44,8 @@ export async function POST(req: Request) {
       return jsonError("common.invalidField", 400);
     const row = await saveUpload({
       ...base,
-      entityType: m.entityType,
-      entityId: m.entityId,
+      entityType: m.purpose === "receipt" ? "expense" : m.entityType,
+      entityId: m.purpose === "receipt" ? undefined : m.entityId,
       folderId: m.folderId,
       allowed: m.purpose === "receipt" ? RECEIPT_TYPES : undefined,
     });

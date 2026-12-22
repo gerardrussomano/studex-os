@@ -24,6 +24,7 @@ test("timer: start, follow it across pages, correct the start, stop", async ({ p
   await dialog.getByLabel("Fecha").fill("2020-01-01");
   await dialog.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(dialog).toBeHidden();
+  await expect(bar).toContainText(/\d{5}:\d\d:\d\d/);
   await bar.getByRole("button", { name: "Parar" }).click();
   await expect(page.getByText(/más de 24 horas/)).toBeVisible();
   await page.getByRole("button", { name: "Corregir el inicio" }).click();
@@ -32,6 +33,8 @@ test("timer: start, follow it across pages, correct the start, stop", async ({ p
   await dialog.getByLabel("Hora").fill("00:00");
   await dialog.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(dialog).toBeHidden();
+  // The bar shows the corrected start before it is stopped.
+  await expect(bar).toContainText(/\b\d{1,2}:\d\d:\d\d/);
   await bar.getByRole("button", { name: "Parar" }).click();
   await expect(page.getByText("Horas guardadas.")).toBeVisible();
   await expect(bar).toBeHidden();

@@ -27,6 +27,7 @@
     "vercel-build": "pnpm db:migrate && pnpm db:seed && pnpm tokens && pnpm lint:hex && next build"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@auth/drizzle-adapter": "^1.11.3",
     "@fontsource/familjen-grotesk": "^5.3.1",
     "@fontsource/hanken-grotesk": "^5.3.1",

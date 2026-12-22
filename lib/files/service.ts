@@ -93,7 +93,10 @@ export async function addVersion(
   return db.transaction(async (tx) => {
     const [f] = await tx.select().from(files).where(eq(files.id, fileId)).for("update");
     if (!f || f.deletedAt) throw new UserError("common.notFound");
-    if (f.retainUntil || f.entityType === "invoice" || f.entityType === "quote")
+    if (
+      f.retainUntil ||
+      ["expense", "invoice", "quote", "bank_import"].includes(f.entityType ?? "")
+    )
       throw new UserError("files.locked");
     const version = f.currentVersion + 1;
     const values = {
@@ -151,7 +154,10 @@ export async function listEntityFiles(entityType: FileEntity, entityIds: string 
 export async function removeFile(fileId: string) {
   const [f] = await db.select().from(files).where(eq(files.id, fileId));
   if (!f) throw new UserError("common.notFound");
-  if (f.retainUntil || ["expense", "invoice", "quote"].includes(f.entityType ?? ""))
-    throw new UserError("files.locked");
+  // A receipt no expense uses yet may go; a registered one never does.
+  const kept =
+    ["invoice", "quote", "bank_import"].includes(f.entityType ?? "") ||
+    (f.entityType === "expense" && f.entityId);
+  if (f.retainUntil || kept) throw new UserError("files.locked");
   await db.update(files).set({ deletedAt: new Date() }).where(eq(files.id, fileId));
 }

@@ -3,11 +3,13 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { users } from "@/db/schema";
 import { calendarItems, nextDeadline, overdueDeadlines } from "@/lib/calendar/service";
-import { addDays } from "@/lib/dates";
+import { type ProfitAndLoss, profitAndLoss, receivables } from "@/lib/book/reports";
+import { addDays, addMonths, startOfMonth } from "@/lib/dates";
 import { env } from "@/lib/env";
-import { formatDateLong, formatDateShort } from "@/lib/format";
+import { formatDateLong, formatDateShort, formatMoney } from "@/lib/format";
 import { translatorFor } from "@/lib/i18n/translator";
 import { channelPrefs } from "@/lib/notifications/service";
+import { resolvePeriod } from "@/lib/period";
 import { remindersForToday } from "@/lib/reminders/service";
 import { listTasks } from "@/lib/tasks/service";
 import { renderEmailShell } from "./layout";
@@ -119,6 +121,38 @@ export async function sendWeeklyDigest(userId: string, today: string) {
         },
       ],
     });
+  const month = resolvePeriod(
+    { period: addMonths(startOfMonth(today), -1).slice(0, 7) },
+    today,
+    "month",
+  );
+  const [soFar, last, owed] = await Promise.all([
+    profitAndLoss({ from: startOfMonth(today), to: today }),
+    profitAndLoss(month),
+    receivables(today),
+  ]);
+  const result = (key: string, p: ProfitAndLoss) => ({
+    text: `${t(key)}: ${formatMoney(p.total.result)}`,
+    detail: t("digest.incomeAndCosts", {
+      income: formatMoney(p.total.income),
+      costs: formatMoney(p.total.costs),
+    }),
+    url: `${env().APP_URL}/book/reports`,
+  });
+  sections.unshift({
+    title: t("digest.finance"),
+    rows: [
+      result("digest.monthSoFar", soFar),
+      result("digest.lastMonth", last),
+      {
+        text: `${t("digest.receivable")}: ${formatMoney(owed.openCents)}`,
+        detail: owed.lateCount
+          ? t("digest.late", { count: owed.lateCount, amount: formatMoney(owed.lateCents) })
+          : undefined,
+        url: `${env().APP_URL}/invoices`,
+      },
+    ],
+  });
   const heading = t("digest.weeklyTitle", { date: formatDateLong(today, user.locale) });
   const intro = t("digest.weeklyIntro");
   const res = await sendEmail({

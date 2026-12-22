@@ -1,5 +1,6 @@
 "use client";
 
+import { useHydrated } from "@/components/forms/use-hydrated";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -19,6 +20,7 @@ export function CompanyForm({
   team: { id: string; label: string }[];
 }) {
   const t = useTranslations("settings");
+  const hydrated = useHydrated();
   const tc = useTranslations("common");
   const form = useForm<CompanyInput, unknown, CompanyValues>({
     resolver: zodResolver(companySchema),
@@ -32,7 +34,7 @@ export function CompanyForm({
   const err = (name: keyof CompanyInput) => errorText(e[name]?.message as string | undefined);
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-6">
+    <form onSubmit={onSubmit} inert={!hydrated} noValidate className="grid gap-6">
       <Card>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label={t("company.legalName")} error={err("legalName")} className="sm:col-span-2">

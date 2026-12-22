@@ -1,5 +1,6 @@
 "use client";
 
+import { useHydrated } from "@/components/forms/use-hydrated";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -14,6 +15,7 @@ import { updateProfileAction } from "../actions";
 
 export function ProfileForm({ defaults, email }: { defaults: ProfileInput; email: string }) {
   const t = useTranslations("settings.profile");
+  const hydrated = useHydrated();
   const tc = useTranslations("common");
   const tl = useTranslations("languages");
   const router = useRouter();
@@ -29,7 +31,7 @@ export function ProfileForm({ defaults, email }: { defaults: ProfileInput; email
   });
   const e = form.formState.errors;
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-6">
+    <form onSubmit={onSubmit} inert={!hydrated} noValidate className="grid gap-6">
       <Card>
         <p className="mb-5 text-[0.95rem] text-muted">{email}</p>
         <div className="grid gap-5 sm:grid-cols-2">

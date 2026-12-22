@@ -1,5 +1,6 @@
 "use client";
 
+import { useHydrated } from "@/components/forms/use-hydrated";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -30,6 +31,7 @@ export function TradeNameForm({
   defaults: FormValues;
 }) {
   const t = useTranslations("settings.tradeNames");
+  const hydrated = useHydrated();
   const tc = useTranslations("common");
   const tl = useTranslations("languages");
   const form = useForm<FormInput, unknown, FormValues>({
@@ -50,7 +52,7 @@ export function TradeNameForm({
       : null;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-6">
+    <form onSubmit={onSubmit} inert={!hydrated} noValidate className="grid gap-6">
       <Card>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label={t("name")} error={err("name")}>
