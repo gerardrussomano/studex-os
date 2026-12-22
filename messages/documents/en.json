@@ -71,7 +71,8 @@
     "name": "Enter your full name.",
     "confirm": "Tick the box to accept.",
     "busy": "Too many attempts. Wait a few minutes.",
-    "unexpected": "Something went wrong. Try again."
+    "unexpected": "Something went wrong. Try again.",
+    "retry": "Try again"
   },
   "emails": {
     "cta": {

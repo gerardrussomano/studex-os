@@ -18,7 +18,7 @@ import { resolvePeriod } from "@/lib/period";
 import { periodTitle } from "@/lib/period-title";
 import { projectOptions } from "@/lib/projects/service";
 import { getSetting } from "@/lib/settings";
-import { type Params, teamOptions } from "@/lib/ui/options";
+import { type Params, teamOptions, readParams } from "@/lib/ui/options";
 import { isUuid } from "@/lib/utils";
 import { deleteMileageAction, saveMileageAction } from "../actions";
 import { BookTabs } from "../book-tabs";
@@ -28,7 +28,7 @@ type Trip = Awaited<ReturnType<typeof listMileage>>[number];
 
 export default async function MileagePage({ searchParams }: { searchParams: Promise<Params> }) {
   const user = await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t, locale }, team, projects, rate] = await Promise.all([
     i18n(),
     getTeam(),

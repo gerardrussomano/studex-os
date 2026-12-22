@@ -22,6 +22,8 @@ self.addEventListener("activate", (e) => {
   );
 });
 self.addEventListener("fetch", (e) => {
+  // Customers' pages are left alone.
+  if (/^\/(q|pay|legal)\//.test(new URL(e.request.url).pathname)) return;
   if (e.request.mode === "navigate")
     e.respondWith(fetch(e.request).catch(() => caches.match(PAGE)));
 });

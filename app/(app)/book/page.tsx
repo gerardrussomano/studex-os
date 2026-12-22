@@ -24,7 +24,7 @@ import { localText } from "@/lib/i18n/local-text";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { resolvePeriod } from "@/lib/period";
 import { periodTitle } from "@/lib/period-title";
-import { nameOf, pageParam, type Params } from "@/lib/ui/options";
+import { nameOf, pageParam, type Params, readParams } from "@/lib/ui/options";
 import { isUuid } from "@/lib/utils";
 import { reimburseAction } from "./actions";
 import { BookTabs } from "./book-tabs";
@@ -35,7 +35,7 @@ const SHOW = ["all", "owed", "noReceipt", "archived"] as const;
 
 export default async function ExpensesPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t, locale }, brand, categories, owed, waiting, team] = await Promise.all([
     i18n(),
     getBrandFilter(),

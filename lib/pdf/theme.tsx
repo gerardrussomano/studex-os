@@ -205,3 +205,25 @@ export function PdfLogo({ theme }: { theme: PdfTheme }) {
     </View>
   );
 }
+
+/** Characters of a text that none of the brand's fonts can print. */
+export async function unprintable(brand: PdfBrand, text: string): Promise<string[]> {
+  registerFonts();
+  const { sans, title } = build(brand);
+  const has = await Promise.all(
+    [sans, title.fontFamily].map(async (families) => {
+      const fonts = await Promise.all(
+        families.map(async (fontFamily) => {
+          const wanted = { fontFamily, fontWeight: 400 };
+          await Font.load(wanted);
+          return Font.getFont(wanted)?.data as
+            { hasGlyphForCodePoint(code: number): boolean } | undefined;
+        }),
+      );
+      return (code: number) => fonts.some((f) => f?.hasGlyphForCodePoint(code));
+    }),
+  );
+  return [...new Set(text.normalize("NFC"))].filter(
+    (c) => !/\s/.test(c) && !has.every((h) => h(c.codePointAt(0)!)),
+  );
+}

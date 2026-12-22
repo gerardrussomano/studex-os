@@ -9,7 +9,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getBrandFilter } from "@/lib/brand-filter";
 import { listOrganisations } from "@/lib/crm/service";
 import { i18n, pageTitle } from "@/lib/i18n/server";
-import { pageParam, type Params } from "@/lib/ui/options";
+import { pageParam, type Params, readParams } from "@/lib/ui/options";
 import { CrmTabs } from "../crm-tabs";
 
 export const generateMetadata = pageTitle("crm.tabs.organisations");
@@ -20,7 +20,7 @@ export default async function OrganisationsPage({
   searchParams: Promise<Params>;
 }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t }, brand] = await Promise.all([i18n(), getBrandFilter()]);
   const { rows, page, pages } = await listOrganisations({ q: p.q, brand, page: pageParam(p.page) });
   return (

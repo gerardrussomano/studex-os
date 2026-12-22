@@ -15,7 +15,7 @@ import {
 } from "@/lib/documents/service";
 import { formatDateShort } from "@/lib/format";
 import { i18n, pageTitle } from "@/lib/i18n/server";
-import { pageParam, type Params } from "@/lib/ui/options";
+import { pageParam, type Params, readParams } from "@/lib/ui/options";
 import { isUuid } from "@/lib/utils";
 import { DocumentTabs } from "./document-tabs";
 import { FolderView } from "./folder-view";
@@ -24,12 +24,12 @@ export const generateMetadata = pageTitle("nav.documents");
 
 export default async function DocumentsPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const { t } = await i18n();
   if (p.in) {
     const place = parsePlace(p.in);
     if (!place || (p.folder && !isUuid(p.folder))) notFound();
-    return <FolderView place={place} folderId={p.folder ?? null} />;
+    return <FolderView place={place} folderId={p.folder ?? null} page={pageParam(p.page)} />;
   }
   const page = pageParam(p.page);
   const searching = Boolean(p.q?.trim() || p.tag);

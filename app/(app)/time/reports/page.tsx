@@ -14,14 +14,14 @@ import { REPORT_GROUPS } from "@/lib/time/constants";
 import { groupLabel } from "@/lib/time/export";
 import { timeFilters } from "@/lib/time/filters";
 import { report } from "@/lib/time/service";
-import type { Params } from "@/lib/ui/options";
+import { type Params, readParams } from "@/lib/ui/options";
 import { TimeTabs } from "../time-tabs";
 
 export const generateMetadata = pageTitle("time.tabs.reports");
 
 export default async function TimeReportsPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t }, brand] = await Promise.all([i18n(), getBrandFilter()]);
   const value = timeFilters(p, todayInAmsterdam());
   const { group } = value;

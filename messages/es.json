@@ -1999,7 +1999,8 @@
     "errors": {
       "unknownField": "Hay un campo que no existe. Compáralo con la lista de campos disponibles.",
       "openField": "Aún queda un campo sin rellenar entre llaves. Escribe el dato o bórralo.",
-      "noSigning": "La firma electrónica no está configurada."
+      "noSigning": "La firma electrónica no está configurada.",
+      "characters": "No podemos imprimir estos caracteres: {list}. Cámbialos o bórralos."
     }
   },
   "subprocessors": {

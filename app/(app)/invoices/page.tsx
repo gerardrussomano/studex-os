@@ -15,14 +15,14 @@ import { i18n, pageTitle } from "@/lib/i18n/server";
 import { openBalances } from "@/lib/invoices/balances";
 import { INVOICE_FILTERS, issuedPeriods, listInvoices } from "@/lib/invoices/service";
 import { periodLabel } from "@/lib/tax-calendar/titles";
-import { pageParam, type Params } from "@/lib/ui/options";
+import { pageParam, type Params, readParams } from "@/lib/ui/options";
 import { InvoiceTabs } from "./invoice-tabs";
 
 export const generateMetadata = pageTitle("nav.invoices");
 
 export default async function InvoicesPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t }, brand, names, balances, periods] = await Promise.all([
     i18n(),
     getBrandFilter(),

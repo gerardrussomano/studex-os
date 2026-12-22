@@ -9,8 +9,12 @@ import { teamOptions } from "@/lib/ui/options";
 import { TimerBar, TimerProvider } from "@/components/time/timer";
 import { getTimer } from "@/lib/time/service";
 import { QuickAdd } from "@/components/layout/quick-add";
+import { ServiceWorker } from "@/components/layout/service-worker";
+import { installable } from "@/lib/ui/installable";
 import { StudexLogo } from "@/components/brand/logo";
 import Link from "next/link";
+
+export const metadata = installable;
 
 /** Authenticated shell: navy-900 sidebar on desktop, top bar + bottom nav on phones. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -79,6 +83,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </main>
         </div>
         <MobileNav />
+        <ServiceWorker />
         <QuickAdd
           shortcutEnabled={user.keyboardShortcuts}
           userId={user.id}

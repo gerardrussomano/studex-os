@@ -23,7 +23,7 @@ import {
 import { surePairs } from "@/lib/bank/pairs";
 import { formatDateShort, formatMoney } from "@/lib/format";
 import { i18n, pageTitle } from "@/lib/i18n/server";
-import { enumOptions, pageParam, type Params } from "@/lib/ui/options";
+import { enumOptions, pageParam, type Params, readParams } from "@/lib/ui/options";
 import { isUuid } from "@/lib/utils";
 import { matchAction, matchSureAction, saveAccountAction, undoImportAction } from "../actions";
 import { BookTabs } from "../book-tabs";
@@ -34,7 +34,7 @@ const STATES = ["open", "matched", "ignored", "all"] as const;
 
 export default async function BankPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t, locale }, accounts] = await Promise.all([i18n(), listAccounts()]);
   const state = STATES.find((s) => s === p.state) ?? "open";
   const filters = {

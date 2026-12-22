@@ -50,15 +50,14 @@ export function zipStream(entries: Entry[], missing: string): ReadableStream<Uin
         });
       },
       async pull() {
-        const e = entries[next++];
-        if (e) {
+        // Until something was added: the browser only asks again after it gets a piece.
+        for (let e; (e = entries[next++]);) {
           const data = await e.data().catch((err) => {
             console.error("export: file not read", err instanceof Error ? err.message : err);
             return null;
           });
-          if (data) put(e, data);
-          else lost.push(e.path);
-          return;
+          if (data) return put(e, data);
+          lost.push(e.path);
         }
         if (lost.length) put(textEntry(missing, ""), new TextEncoder().encode(lost.join("\n")));
         zip.end();
@@ -71,9 +70,9 @@ export const textEntry = (path: string, text: string): Entry => ({
   path,
   data: async () => new TextEncoder().encode(text),
 });
-export const fileEntry = (path: string, fileId: string): Entry => ({
+export const fileEntry = (path: string, fileId: string, version?: number): Entry => ({
   path,
-  data: async () => (await readFileContent(fileId))?.data ?? null,
+  data: async () => (await readFileContent(fileId, version))?.data ?? null,
 });
 
 const isFilled = (b: string) => (FILLED_BOXES as readonly string[]).includes(b);

@@ -10,7 +10,7 @@ import { requireUser } from "@/lib/auth/session";
 import { fillContract, listContractTemplates } from "@/lib/contracts/service";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { getProject } from "@/lib/projects/service";
-import type { Params } from "@/lib/ui/options";
+import { type Params, readParams } from "@/lib/ui/options";
 import { isUuid } from "@/lib/utils";
 import { createContractAction } from "../../actions";
 
@@ -19,7 +19,7 @@ export const generateMetadata = pageTitle("contracts.new");
 /** The template filled in for a project: read it, change it, make the PDF. */
 export default async function NewContractPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const project = isUuid(p.project ?? "") ? await getProject(p.project!) : null;
   if (!project) notFound();
   const [{ t }, all] = await Promise.all([i18n(), listContractTemplates()]);

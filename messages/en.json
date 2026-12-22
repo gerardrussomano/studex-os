@@ -1999,7 +1999,8 @@
     "errors": {
       "unknownField": "One of the fields doesn't exist. Compare it with the list of available fields.",
       "openField": "A field in braces is still empty. Type the value or remove it.",
-      "noSigning": "E-signing isn't set up."
+      "noSigning": "E-signing isn't set up.",
+      "characters": "We can't print these characters: {list}. Change or delete them."
     }
   },
   "subprocessors": {

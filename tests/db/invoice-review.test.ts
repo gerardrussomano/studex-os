@@ -183,7 +183,8 @@ describe("recurring invoices", () => {
     await Promise.all([runRecurring(today), runRecurring(today)]);
     expect(await read(cut)).toMatchObject({ status: "sent", autoDueAt: null });
     const mails = await db.select().from(s.emailLog).where(eq(s.emailLog.entityId, cut));
-    expect(mails).toHaveLength(1);
+    // One to the customer; the one that tells us is a notification.
+    expect(mails.filter((m) => m.templateKey === "invoice_sent")).toHaveLength(1);
     await setRecurringState(id, "ended", ana);
   });
 });

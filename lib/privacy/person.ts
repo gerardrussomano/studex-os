@@ -3,14 +3,17 @@ import { and, asc, eq, inArray, or } from "drizzle-orm";
 import {
   activities,
   contactTags,
-  emailLog,
   invoiceLines,
   invoices,
   languageCertificates,
   leadStageHistory,
+  fileVersions,
+  mileageEntries,
   payments,
   quoteLines,
   quotes,
+  recurringInvoices,
+  reminders,
   tags,
   taskChecklistItems,
   taskComments,
@@ -20,7 +23,8 @@ import { fileEntry, textEntry, zipStream } from "@/lib/book/export";
 import { db } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import type { AnyTranslator } from "@/lib/i18n/translator";
-import { among, idsOf, notDeleted, personScope } from "./scope";
+import { scrubber } from "./scrub";
+import { among, emailsAbout, idsOf, notDeleted, personScope } from "./scope";
 
 /** Everything the app holds about one person: one JSON document and their files (GDPR art. 15, 20). */
 export async function personData(contactId: string) {
@@ -28,7 +32,7 @@ export async function personData(contactId: string) {
   if (!scope) throw new UserError("common.notFound");
   const { contact } = scope;
   const taskIds = idsOf(scope.tasks);
-  const [certificates, tagRows, stages, notes, invoiceRows, quoteRows, emails, comments, items] =
+  const [certificates, tagRows, stages, notes, invoiceRows, quoteRows, comments, items] =
     await Promise.all([
       db.select().from(languageCertificates).where(eq(languageCertificates.contactId, contactId)),
       db
@@ -44,7 +48,6 @@ export async function personData(contactId: string) {
         .orderBy(asc(activities.occurredAt)),
       db.select().from(invoices).where(eq(invoices.customerContactId, contactId)),
       db.select().from(quotes).where(eq(quotes.customerContactId, contactId)),
-      contact.email ? db.select().from(emailLog).where(eq(emailLog.to, contact.email)) : [],
       taskIds.length
         ? db.select().from(taskComments).where(inArray(taskComments.taskId, taskIds))
         : [],
@@ -52,6 +55,31 @@ export async function personData(contactId: string) {
         ? db.select().from(taskChecklistItems).where(inArray(taskChecklistItems.taskId, taskIds))
         : [],
     ]);
+  const projectIds = idsOf(scope.projects);
+  const subjects = [
+    contactId,
+    ...scope.own,
+    ...taskIds,
+    ...idsOf(scope.applications),
+    ...idsOf(scope.deadlines),
+    ...idsOf(scope.documents),
+    ...idsOf(invoiceRows),
+    ...idsOf(quoteRows),
+  ];
+  const [emails, remindersAbout, trips, recurring, versions] = await Promise.all([
+    emailsAbout(db, contact, subjects, scrubber(contact, "").hits),
+    db.select().from(reminders).where(inArray(reminders.entityId, subjects)),
+    projectIds.length
+      ? db.select().from(mileageEntries).where(inArray(mileageEntries.projectId, projectIds))
+      : [],
+    db.select().from(recurringInvoices).where(eq(recurringInvoices.customerContactId, contactId)),
+    scope.files.length
+      ? db
+          .select()
+          .from(fileVersions)
+          .where(inArray(fileVersions.fileId, idsOf(scope.files)))
+      : [],
+  ]);
   const [lines, paid, offered] = await Promise.all([
     invoiceRows.length
       ? db
@@ -106,6 +134,9 @@ export async function personData(contactId: string) {
       payments: notDeleted(paid).filter((p) => p.invoiceId === i.id),
     })),
     emails,
+    reminders: remindersAbout,
+    trips: notDeleted(trips),
+    recurringInvoices: recurring,
     files: files.map((f) => ({
       name: f.originalName,
       type: f.contentType,
@@ -113,7 +144,20 @@ export async function personData(contactId: string) {
       createdAt: f.createdAt,
     })),
   };
-  return { data, files: [...files.map((f) => ({ id: f.id, name: f.originalName })), ...pdfs] };
+  const older = versions.flatMap((v) => {
+    const f = files.find((x) => x.id === v.fileId);
+    return f && v.version !== f.currentVersion
+      ? [{ id: f.id, name: `v${v.version}-${f.originalName}`, version: v.version }]
+      : [];
+  });
+  return {
+    data,
+    files: [...files.map((f) => ({ id: f.id, name: f.originalName })), ...older, ...pdfs] as {
+      id: string;
+      name: string;
+      version?: number;
+    }[],
+  };
 }
 
 export async function personExport(t: AnyTranslator, contactId: string, userId: string) {
@@ -122,7 +166,7 @@ export async function personExport(t: AnyTranslator, contactId: string, userId: 
   return zipStream(
     [
       textEntry(`${t("privacy.files.data")}.json`, JSON.stringify(data, null, 2)),
-      ...files.map((f) => fileEntry(`${t("privacy.files.folder")}/${f.name}`, f.id)),
+      ...files.map((f) => fileEntry(`${t("privacy.files.folder")}/${f.name}`, f.id, f.version)),
     ],
     `${t("privacy.files.missing")}.txt`,
   );

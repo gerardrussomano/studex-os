@@ -2,7 +2,15 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db, type Tx } from "@/lib/db";
-import { files, fileVersions } from "@/db/schema";
+import {
+  contacts,
+  files,
+  fileVersions,
+  organisations,
+  projects,
+  studentDocuments,
+  tasks,
+} from "@/db/schema";
 import { UserError } from "@/lib/errors";
 import { acceptedType, MAX_UPLOAD_BYTES, safeFileName, UPLOAD_TYPES } from "./types";
 import { storage } from "./storage";
@@ -61,6 +69,32 @@ export async function saveFile(input: SaveInput, tx: Tx | typeof db = db) {
   return row;
 }
 
+const OWNERS = { contact: contacts, organisation: organisations, project: projects, task: tasks };
+/** The record something is added to must exist, and not be deleted or anonymised. */
+export async function assertRecord(type: keyof typeof OWNERS | "student_document", id: string) {
+  let owner = { type, id };
+  if (type === "student_document") {
+    const [d] = await db
+      .select({ contactId: studentDocuments.contactId })
+      .from(studentDocuments)
+      .where(eq(studentDocuments.id, id));
+    if (!d) throw new UserError("common.notFound");
+    owner = { type: "contact", id: d.contactId };
+  }
+  const table = OWNERS[owner.type as keyof typeof OWNERS];
+  const [row] = await db
+    .select({ id: table.id })
+    .from(table)
+    .where(
+      and(
+        eq(table.id, owner.id),
+        isNull(table.deletedAt),
+        owner.type === "contact" ? isNull(contacts.anonymisedAt) : undefined,
+      ),
+    );
+  if (!row) throw new UserError("common.notFound");
+}
+
 /** Validates an upload from the browser (size, real type), then stores it. */
 export async function saveUpload(
   input: Omit<SaveInput, "contentType"> & { declaredType: string; allowed?: readonly string[] },
@@ -90,7 +124,7 @@ export async function addVersion(
   const contentType = checkUpload(input);
   const blobPathname = newPath(contentType);
   await storage().put(blobPathname, input.data, contentType);
-  return db.transaction(async (tx) => {
+  const saved = db.transaction(async (tx) => {
     const [f] = await tx.select().from(files).where(eq(files.id, fileId)).for("update");
     if (!f || f.deletedAt) throw new UserError("common.notFound");
     if (
@@ -120,6 +154,14 @@ export async function addVersion(
       .returning();
     return row;
   });
+  // Refused after all: don't leave a stored file nothing points to.
+  await saved.catch(async (e) => {
+    if (e instanceof UserError)
+      await storage()
+        .remove([blobPathname])
+        .catch(() => {});
+  });
+  return saved;
 }
 
 export async function readFileContent(fileId: string, version?: number) {

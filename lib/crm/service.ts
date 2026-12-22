@@ -39,6 +39,7 @@ import { recordAudit } from "@/lib/audit";
 import type { BrandFilter } from "@/lib/brand-filter";
 import { amsterdamToUtc } from "@/lib/dates";
 import { UserError } from "@/lib/errors";
+import { assertRecord } from "@/lib/files/service";
 import { cancelRemindersOf } from "@/lib/reminders/service";
 import { createProject, type Delegated, notifyTemplateTasks } from "@/lib/projects/service";
 import type { LeadStage } from "./constants";
@@ -317,7 +318,7 @@ export async function moveLead(
       .from(contacts)
       .where(and(eq(contacts.id, input.id), isNull(contacts.deletedAt)))
       .for("update");
-    if (!c) throw new UserError("common.notFound");
+    if (!c || c.anonymisedAt) throw new UserError("common.notFound");
     if (c.leadStage === input.stage) return {};
     const now = new Date();
     const won = input.stage === "won";
@@ -557,6 +558,7 @@ export async function addActivity(
   const { occurredOn, ...rest } = v;
   if (!rest.contactId && !rest.organisationId && !rest.projectId)
     throw new UserError("common.invalidField");
+  if (rest.contactId) await assertRecord("contact", rest.contactId);
   await db.insert(activities).values({
     ...rest,
     createdBy: userId,
@@ -740,7 +742,13 @@ export async function timeline(
     ? await db
         .select()
         .from(emailLog)
-        .where(inArray(emailLog.entityId, mailRefs))
+        .where(
+          and(
+            inArray(emailLog.entityId, mailRefs),
+            // Messages to ourselves are no contact with the customer.
+            sql`${emailLog.entityType} is distinct from 'notification'`,
+          ),
+        )
         .orderBy(desc(emailLog.createdAt))
         .limit(limit)
     : [];

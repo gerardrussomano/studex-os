@@ -135,11 +135,28 @@ test("public and installable parts work without signing in", async ({ page, cont
   const manifest = await (await page.request.get("/manifest.webmanifest")).json();
   for (const i of manifest.icons)
     expect((await page.request.get(i.src)).headers()["content-type"]).toBe("image/png");
+  await page.goto("/login");
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await context.setOffline(true);
   await page.goto("/login").catch(() => {});
   await expect(page.getByRole("heading", { name: "No hay conexión." })).toBeVisible();
   await context.setOffline(false);
+});
+
+test("customers' pages don't install our app", async ({ page }) => {
+  await page.goto("/legal/subprocessors");
+  await expect(page.locator('link[rel="manifest"]')).toHaveCount(0);
+  expect(
+    await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length),
+  ).toBe(0);
+  await page.goto("/login");
+  await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
+});
+
+test("odd addresses give a page, not an error", async ({ page }) => {
+  await signIn(page);
+  for (const q of [`in=contact:${"-".repeat(36)}`, "page=99999999999999999999", "q=a&q=b"])
+    expect((await page.goto(`/documents?${q}`))!.status(), q).toBeLessThan(500);
 });
 
 test("an address that doesn't exist says so, inside the app", async ({ page }) => {

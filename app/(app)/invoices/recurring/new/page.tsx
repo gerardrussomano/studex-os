@@ -6,7 +6,7 @@ import { addDays } from "@/lib/dates";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { newDocumentDefaults } from "@/lib/invoices/defaults";
 import { documentFormData } from "@/lib/invoices/form";
-import type { Params } from "@/lib/ui/options";
+import { type Params, readParams } from "@/lib/ui/options";
 
 export const generateMetadata = pageTitle("invoices.newRecurring");
 
@@ -16,7 +16,7 @@ export default async function NewRecurringPage({
   searchParams: Promise<Params>;
 }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t }, data, d] = await Promise.all([
     i18n(),
     documentFormData(),

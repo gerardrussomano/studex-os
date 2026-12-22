@@ -21,7 +21,7 @@ import { i18n, pageTitle } from "@/lib/i18n/server";
 import { FILING_PERIOD, resolvePeriod } from "@/lib/period";
 import { periodTitle } from "@/lib/period-title";
 import { getSetting } from "@/lib/settings";
-import type { Params } from "@/lib/ui/options";
+import { type Params, readParams } from "@/lib/ui/options";
 import { FILLED_BOXES, VAT_BOXES } from "@/lib/vat/return";
 import { BookTabs } from "../book-tabs";
 
@@ -29,7 +29,7 @@ export const generateMetadata = pageTitle("book.tabs.vat");
 
 export default async function VatPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const { t, locale } = await i18n();
   const rich = await getTranslations("dashboard");
   const today = todayInAmsterdam();

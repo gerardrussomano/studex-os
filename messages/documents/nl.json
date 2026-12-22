@@ -71,7 +71,8 @@
     "name": "Vul je voor- en achternaam in.",
     "confirm": "Vink het vakje aan om akkoord te gaan.",
     "busy": "Te veel pogingen. Wacht een paar minuten.",
-    "unexpected": "Er ging iets mis. Probeer het opnieuw."
+    "unexpected": "Er ging iets mis. Probeer het opnieuw.",
+    "retry": "Opnieuw proberen"
   },
   "emails": {
     "cta": {

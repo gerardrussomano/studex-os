@@ -12,7 +12,7 @@ import { localText } from "@/lib/i18n/local-text";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { resolvePeriod } from "@/lib/period";
 import { periodTitle } from "@/lib/period-title";
-import type { Params } from "@/lib/ui/options";
+import { type Params, readParams } from "@/lib/ui/options";
 import { cn } from "@/lib/utils";
 import { BookTabs } from "../book-tabs";
 
@@ -20,7 +20,7 @@ export const generateMetadata = pageTitle("book.tabs.reports");
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const { t, locale } = await i18n();
   const today = todayInAmsterdam();
   const period = resolvePeriod(p, today, "quarter");

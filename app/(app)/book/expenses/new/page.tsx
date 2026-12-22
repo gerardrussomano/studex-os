@@ -10,7 +10,7 @@ import { todayInAmsterdam } from "@/lib/format";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { moneyInput } from "@/lib/money";
 import { receiptReader } from "@/lib/ocr/receipt";
-import type { Params } from "@/lib/ui/options";
+import { type Params, readParams } from "@/lib/ui/options";
 import { isUuid } from "@/lib/utils";
 
 export const generateMetadata = pageTitle("book.newExpense");
@@ -18,7 +18,7 @@ export const generateMetadata = pageTitle("book.newExpense");
 /** ?file= a receipt waiting to be registered; ?transaction= a bank payment. */
 export default async function NewExpensePage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const fileIds = (p.file ?? "").split(",").filter(isUuid).slice(0, 20);
   const [{ t }, sections, found, txn] = await Promise.all([
     i18n(),

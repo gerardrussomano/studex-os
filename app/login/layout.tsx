@@ -1,11 +1,16 @@
 import { getTranslations } from "next-intl/server";
+import { ServiceWorker } from "@/components/layout/service-worker";
+import { installable } from "@/lib/ui/installable";
 import { StudexLogo } from "@/components/brand/logo";
+
+export const metadata = installable;
 
 /** Sign-in frame: navy-900 editorial panel on desktop, paper ground with the form. */
 export default async function LoginLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations();
   return (
     <div className="grid min-h-dvh lg:grid-cols-[5fr_7fr]">
+      <ServiceWorker />
       <aside className="hidden flex-col justify-between bg-navy-900 p-12 text-on-dark lg:flex">
         <StudexLogo variant="white" placeholderLabel={t("common.placeholderLogo")} />
         <div>

@@ -90,7 +90,7 @@ export default async function ContactPage({ params }: Props) {
           <Card>
             <CardHeader>
               <CardTitle>{t("crm.sections.basics")}</CardTitle>
-              {c.leadStage ? <StageControl id={id} stage={c.leadStage} /> : null}
+              {c.leadStage && !c.anonymisedAt ? <StageControl id={id} stage={c.leadStage} /> : null}
             </CardHeader>
             <Details
               items={[
@@ -225,18 +225,20 @@ export default async function ContactPage({ params }: Props) {
           <Card>
             <CardHeader>
               <CardTitle>{t("nav.documents")}</CardTitle>
-              <UploadButton
-                multiple
-                meta={{ purpose: "attach", entityType: "contact", entityId: id }}
-              >
-                {t("files.upload")}
-              </UploadButton>
+              {c.anonymisedAt ? null : (
+                <UploadButton
+                  multiple
+                  meta={{ purpose: "attach", entityType: "contact", entityId: id }}
+                >
+                  {t("files.upload")}
+                </UploadButton>
+              )}
             </CardHeader>
             <FileList items={files} />
           </Card>
           {c.anonymisedAt ? null : <PrivacyCard id={id} name={fullName(c)} />}
         </div>
-        <Timeline subject={{ contactId: id }} />
+        <Timeline subject={{ contactId: id }} readOnly={Boolean(c.anonymisedAt)} />
       </div>
     </>
   );

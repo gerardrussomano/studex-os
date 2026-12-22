@@ -3,10 +3,10 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as s from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
-import { listContacts, customerOptions } from "@/lib/crm/service";
+import { addActivity, customerOptions, listContacts, moveLead } from "@/lib/crm/service";
 import { addDays } from "@/lib/dates";
 import { db } from "@/lib/db";
-import { readFileContent, saveFile } from "@/lib/files/service";
+import { addVersion, assertRecord, readFileContent, saveFile } from "@/lib/files/service";
 import { storage } from "@/lib/files/storage";
 import { todayInAmsterdam } from "@/lib/format";
 import { translatorFor } from "@/lib/i18n/translator";
@@ -132,9 +132,25 @@ beforeAll(async () => {
     title: "Llamar a Lucía",
     href: `/tasks/${task.id}`,
   });
-  await db
-    .insert(s.emailLog)
-    .values({ to: "lucia@example.test", subject: "Hola, Lucía", status: "sent" });
+  await db.insert(s.emailLog).values([
+    { to: "Lucia@example.test", subject: "Hola, Lucía", status: "sent" },
+    // To one of us: before notifications said what they were about, and since.
+    { to: "ana@studex.test", subject: "Tarea: Lucía", templateKey: "notification.task.delegated" },
+    {
+      to: "ana@studex.test",
+      subject: "Llamar a Lucía",
+      templateKey: "notification.task.delegated",
+      entityType: "notification",
+      entityId: task.id,
+    },
+    { to: "ana@studex.test", subject: "Otra cosa", templateKey: "notification.task.delegated" },
+  ]);
+  await addVersion(passport.id, {
+    name: "pasaporte-lucia.pdf",
+    data: new TextEncoder().encode("%PDF-renovado"),
+    declaredType: "application/pdf",
+    userId: ana,
+  });
   await recordAudit({
     userId: ana,
     action: "update",
@@ -175,8 +191,10 @@ describe("a person's data", () => {
     expect(data.studentDocuments).toHaveLength(1);
     expect(data.projects[0].name).toBe("Plan completo de Lucía Ferrer");
     expect(data.tasks[0].comments).toHaveLength(1);
-    expect(data.emails).toHaveLength(1);
-    expect(text(z, "archivos/pasaporte-lucia.pdf")).toBe("%PDF-pasaporte");
+    expect(data.emails).toHaveLength(3);
+    expect(data.reminders).toHaveLength(1);
+    expect(text(z, "archivos/pasaporte-lucia.pdf")).toBe("%PDF-renovado");
+    expect(text(z, "archivos/v1-pasaporte-lucia.pdf")).toBe("%PDF-pasaporte");
     const [log] = await db.select().from(s.auditLog).where(eq(s.auditLog.action, "export"));
     expect(log).toMatchObject({ entityType: "contact", entityId: lucia, before: null });
   });
@@ -198,8 +216,7 @@ describe("the full export", () => {
     expect(text(z, "csv/contacts.csv")).toContain("lucia@example.test");
     expect(paths).toEqual(expect.arrayContaining(["json/invoices.json", "csv/time_entries.csv"]));
     const stored = paths.filter((p) => p.startsWith(`archivos/${passport.id}`));
-    expect(stored).toHaveLength(1);
-    expect(text(z, stored[0])).toBe("%PDF-pasaporte");
+    expect(stored.map((p) => text(z, p))).toContain("%PDF-renovado");
     const all = paths.filter((p) => !p.startsWith("archivos/")).map((p) => text(z, p));
     expect(all.some((x) => x.includes("secreto-"))).toBe(false);
   });
@@ -235,22 +252,36 @@ describe("anonymising a person", () => {
 
   it("leaves nothing that says who it was, except the invoices", async () => {
     await invoicePdf(invoice);
-    await db.insert(s.expenses).values({
-      date: addDays(today, -1),
-      supplier: "NS",
-      description: "Tren con Lucía",
-      amountInclCents: 1000,
-      vatCode: "standard_21",
-      vatAmountCents: 174,
-      categoryId: (
-        await db
-          .insert(s.expenseCategories)
-          .values({ code: "travel", name: { es: "Viajes" } })
-          .returning()
-      )[0].id,
-      projectId: project,
+    const [cost] = await db
+      .insert(s.expenses)
+      .values({
+        date: addDays(today, -1),
+        supplier: "NS",
+        description: "Tren con Lucía",
+        amountInclCents: 1000,
+        vatCode: "standard_21",
+        vatAmountCents: 174,
+        categoryId: (
+          await db
+            .insert(s.expenseCategories)
+            .values({ code: "travel", name: { es: "Viajes" } })
+            .returning()
+        )[0].id,
+        projectId: project,
+      })
+      .returning();
+    await recordAudit({
+      userId: ana,
+      action: "create",
+      entityType: "expense",
+      entityId: cost.id,
+      before: null,
+      after: { description: "Tren con Lucía" },
     });
     await anonymiseContact(lucia, ana);
+    const mails = await db.select().from(s.emailLog);
+    expect(mails.map((m) => m.subject)).toContain("Otra cosa");
+    expect(mails.filter((m) => m.to === "ana@studex.test")).toHaveLength(3);
     const [c] = await db.select().from(s.contacts).where(eq(s.contacts.id, lucia));
     expect(c).toMatchObject({ lastName: null, email: null, phone: null, dateOfBirth: null });
     expect(c.anonymisedAt).not.toBeNull();
@@ -288,6 +319,17 @@ describe("anonymising a person", () => {
     const list = await listContacts({ brand: "all", page: 1 } as never);
     expect(list.rows.map((r) => r.id)).not.toContain(lucia);
     expect(JSON.stringify(await customerOptions())).not.toContain(lucia);
+  });
+
+  it("takes nothing new about them", async () => {
+    await expect(assertRecord("contact", lucia)).rejects.toThrow("common.notFound");
+    await expect(moveLead({ id: lucia, stage: "won", reason: null }, ana)).rejects.toThrow(
+      "common.notFound",
+    );
+    const note = { contactId: lucia, organisationId: null, projectId: null, type: "note" as const };
+    await expect(
+      addActivity({ ...note, title: "x", body: null, occurredOn: null }, ana),
+    ).rejects.toThrow("common.notFound");
   });
 
   it("keeps the audit log append-only for everything else", async () => {

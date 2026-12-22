@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
 import { assertFolder, parsePlace } from "@/lib/documents/service";
 import { UserError } from "@/lib/errors";
-import { addVersion, saveUpload } from "@/lib/files/service";
+import { addVersion, assertRecord, saveUpload } from "@/lib/files/service";
 import { MAX_UPLOAD_BYTES, RECEIPT_TYPES } from "@/lib/files/types";
 import { jsonError, sameOrigin } from "@/lib/http";
 import { afterUpload } from "@/lib/files/after-upload";
@@ -43,6 +43,7 @@ export async function POST(req: Request) {
     }
     if (m.purpose === "attach") {
       if (!m.entityType || !m.entityId) return jsonError("common.invalidField", 400);
+      await assertRecord(m.entityType, m.entityId);
       if (m.folderId) {
         const place = parsePlace(`${m.entityType}:${m.entityId}`);
         if (!place) return jsonError("common.invalidField", 400);

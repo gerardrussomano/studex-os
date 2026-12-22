@@ -30,7 +30,8 @@ import { fullName } from "@/lib/crm/name";
 import { like } from "@/lib/crm/service";
 import { db, type Tx } from "@/lib/db";
 import { UserError } from "@/lib/errors";
-import { safeFileName } from "@/lib/files/types";
+import { typedFileName } from "@/lib/files/types";
+import { isUuid } from "@/lib/utils";
 
 export const PLACE_KINDS = ["contact", "organisation", "project"] as const;
 export interface Place {
@@ -38,11 +39,16 @@ export interface Place {
   id: string;
 }
 export const PAGE_SIZE = 25;
+/** The page asked for, or the last one there is. */
+export const pageOf = (asked: number, total: number) => {
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  return { page: Math.min(Math.max(1, asked), pages), pages };
+};
 
 /** "contact:<uuid>" as used in the address bar. */
 export function parsePlace(ref: string | undefined): Place | null {
-  const m = /^(contact|organisation|project):([0-9a-f-]{36})$/.exec(ref ?? "");
-  return m ? { kind: m[1] as Place["kind"], id: m[2] } : null;
+  const m = /^(contact|organisation|project):(.+)$/.exec(ref ?? "");
+  return m && isUuid(m[2]) ? { kind: m[1] as Place["kind"], id: m[2] } : null;
 }
 export const placeRef = (p: Place) => `${p.kind}:${p.id}`;
 
@@ -104,27 +110,29 @@ export interface PlaceRow extends Place {
 }
 /** Customers and projects with files; a search also finds the ones without. */
 export async function listPlaces(f: { q?: string; page?: number }) {
-  const page = Math.max(1, f.page ?? 1);
   const q = f.q?.trim();
-  const rows = await db.execute<PlaceRow & { total: number }>(sql`
-    with places as (
+  const list = sql`(
+    select p.kind, p.id, p.name, count(s.file_id)::int as files, max(s.created_at)::text as last
+    from (
       select 'contact' as kind, c.id, concat_ws(' ', c.first_name, c.last_name) as name
         from ${contacts} c where c.deleted_at is null and c.anonymised_at is null
       union all
       select 'organisation', o.id, o.name from ${organisations} o where o.deleted_at is null
       union all
       select 'project', p.id, p.name from ${projects} p where p.deleted_at is null
-    )
-    select p.kind, p.id, p.name, count(s.file_id)::int as files,
-           max(s.created_at)::text as last, (count(*) over ())::int as total
-    from places p left join ${shelf} s on s.kind = p.kind and s.place_id = p.id
+    ) p left join ${shelf} s on s.kind = p.kind and s.place_id = p.id
     ${q ? sql`where p.name ilike ${like(q)}` : sql``}
     group by p.kind, p.id, p.name
     ${q ? sql`` : sql`having count(s.file_id) > 0`}
-    order by max(s.created_at) desc nulls last, p.name
-    limit ${PAGE_SIZE} offset ${(page - 1) * PAGE_SIZE}`);
-  const total = rows[0]?.total ?? 0;
-  return { rows: [...rows], total, page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+  )`;
+  const [{ total }] = await db.execute<{ total: number }>(
+    sql`select count(*)::int as total from ${list} l`,
+  );
+  const at = pageOf(f.page ?? 1, total);
+  const rows = await db.execute<PlaceRow>(sql`
+    select * from ${list} l order by last desc nulls last, name
+    limit ${PAGE_SIZE} offset ${(at.page - 1) * PAGE_SIZE}`);
+  return { rows: [...rows], total, ...at };
 }
 
 export async function placeName(p: Place): Promise<string | null> {
@@ -162,7 +170,7 @@ async function withTags(rows: (typeof files.$inferSelect)[]): Promise<FileRow[]>
 }
 
 /** One folder of a customer or project: its subfolders and its files. */
-export async function openFolder(place: Place, folderId: string | null) {
+export async function openFolder(place: Place, folderId: string | null, page = 1) {
   const all = await db
     .select()
     .from(folders)
@@ -181,11 +189,18 @@ export async function openFolder(place: Place, folderId: string | null) {
     sql`exists (select 1 from ${shelf} s where s.file_id = ${files.id}
       and s.kind = ${place.kind} and s.place_id = ${place.id}::uuid)`,
   ];
+  const [{ n }] = await db
+    .select({ n: count() })
+    .from(files)
+    .where(and(...here));
+  const at = pageOf(page, n);
   const rows = await db
     .select()
     .from(files)
     .where(and(...here))
-    .orderBy(desc(files.createdAt));
+    .orderBy(desc(files.createdAt))
+    .limit(PAGE_SIZE)
+    .offset((at.page - 1) * PAGE_SIZE);
   const linked =
     place.kind === "project" || folderId
       ? []
@@ -210,6 +225,7 @@ export async function openFolder(place: Place, folderId: string | null) {
       .sort((a, b) => a.label.localeCompare(b.label)),
     projects: linked,
     files: await withTags(rows),
+    ...at,
   };
 }
 function label(id: string, all: { id: string; name: string; parentId: string | null }[]): string {
@@ -227,7 +243,6 @@ function label(id: string, all: { id: string; name: string; parentId: string | n
 
 /** Files by name or tag, wherever they are. */
 export async function searchFiles(f: { q?: string; tag?: string; page?: number }) {
-  const page = Math.max(1, f.page ?? 1);
   const where = and(
     isNull(files.deletedAt),
     f.q?.trim() ? ilike(files.originalName, like(f.q)) : undefined,
@@ -241,22 +256,16 @@ export async function searchFiles(f: { q?: string; tag?: string; page?: number }
         )
       : undefined,
   );
-  const [rows, [{ n }]] = await Promise.all([
-    db
-      .select()
-      .from(files)
-      .where(where)
-      .orderBy(desc(files.createdAt))
-      .limit(PAGE_SIZE)
-      .offset((page - 1) * PAGE_SIZE),
-    db.select({ n: count() }).from(files).where(where),
-  ]);
-  return {
-    rows: await withTags(rows),
-    total: n,
-    page,
-    pages: Math.max(1, Math.ceil(n / PAGE_SIZE)),
-  };
+  const [{ n }] = await db.select({ n: count() }).from(files).where(where);
+  const at = pageOf(f.page ?? 1, n);
+  const rows = await db
+    .select()
+    .from(files)
+    .where(where)
+    .orderBy(desc(files.createdAt))
+    .limit(PAGE_SIZE)
+    .offset((at.page - 1) * PAGE_SIZE);
+  return { rows: await withTags(rows), total: n, ...at };
 }
 export const usedFileTags = () =>
   db
@@ -376,7 +385,7 @@ export async function updateFile(v: {
     if (place) {
       if (v.folderId) await assertFolder(place, v.folderId, tx);
       const ext = /\.[a-z0-9]{2,5}$/i.exec(f.originalName)?.[0] ?? "";
-      const typed = v.name ? safeFileName(v.name) : f.originalName;
+      const typed = v.name ? typedFileName(v.name) : f.originalName;
       await tx
         .update(files)
         .set({

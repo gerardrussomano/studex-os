@@ -12,14 +12,21 @@ import { localText } from "@/lib/i18n/local-text";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { PROJECT_STATUSES } from "@/lib/projects/constants";
 import { listProjects } from "@/lib/projects/service";
-import { enumOptions, nameOf, pageParam, type Params, teamOptions } from "@/lib/ui/options";
+import {
+  enumOptions,
+  nameOf,
+  pageParam,
+  type Params,
+  teamOptions,
+  readParams,
+} from "@/lib/ui/options";
 import { ProjectsNav } from "./project-tabs";
 
 export const generateMetadata = pageTitle("nav.projects");
 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t, locale }, brand, team] = await Promise.all([i18n(), getBrandFilter(), getTeam()]);
   const status = PROJECT_STATUSES.find((s) => s === p.status);
   const owner = z.string().uuid().safeParse(p.owner).data;

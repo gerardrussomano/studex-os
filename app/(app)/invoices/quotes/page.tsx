@@ -12,14 +12,14 @@ import { getBrandFilter } from "@/lib/brand-filter";
 import { formatDateShort, formatMoney } from "@/lib/format";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { listQuotes, QUOTE_STATUSES } from "@/lib/quotes/service";
-import { pageParam, type Params } from "@/lib/ui/options";
+import { pageParam, type Params, readParams } from "@/lib/ui/options";
 import { InvoiceTabs } from "../invoice-tabs";
 
 export const generateMetadata = pageTitle("invoices.tabs.quotes");
 
 export default async function QuotesPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t, locale }, brand] = await Promise.all([i18n(), getBrandFilter()]);
   const { rows, pages, total } = await listQuotes({
     q: p.q,

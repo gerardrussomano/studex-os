@@ -15,12 +15,14 @@ import {
   getFileDetail,
   listPlaces,
   openFolder,
+  parsePlace,
   type Place,
   saveFolder,
   searchFiles,
   updateFile,
 } from "@/lib/documents/service";
 import { addVersion, readFileContent, removeFile, saveFile } from "@/lib/files/service";
+import { pageParam, readParams } from "@/lib/ui/options";
 import { freshDb } from "./setup";
 
 let ctx: Awaited<ReturnType<typeof freshDb>>;
@@ -169,6 +171,19 @@ describe("contracts", () => {
     expect((await openFolder(project, null))?.files.some((f) => f.id === fileId)).toBe(true);
   });
 
+  it("names the characters it can't print, and keeps a title with a slash whole", async () => {
+    const [tpl] = await db.select().from(s.contractTemplates).limit(1);
+    const base = { projectId: project.id, templateId: tpl.id, title: "Curso 2026/2027" };
+    await expect(createContract({ ...base, text: "Paso 1 → paso 2 ✓" }, ana)).rejects.toMatchObject(
+      {
+        message: "contracts.errors.characters",
+        values: { list: "→ ✓" },
+      },
+    );
+    const id = await createContract({ ...base, text: "Łukasz paga 10 € · col·legi" }, ana);
+    expect((await readFileContent(id))?.file.originalName).toBe("Curso 2026-2027.pdf");
+  });
+
   it("leaves a hook for signing", async () => {
     const [doc] = await db.select().from(s.generatedDocuments);
     const signer = { name: "Rosa", email: "rosa@example.test" };
@@ -182,5 +197,26 @@ describe("contracts", () => {
       .from(s.generatedDocuments)
       .where(eq(s.generatedDocuments.id, doc.id));
     expect(after).toMatchObject({ signatureStatus: "signed", signatureProvider: "prueba" });
+  });
+});
+
+describe("addresses and long lists", () => {
+  it("takes only real references, and shows the last page for one too far", async () => {
+    expect(parsePlace(`contact:${"-".repeat(36)}`)).toBeNull();
+    expect(parsePlace(`contact:${contact.id}`)).toEqual({ kind: "contact", id: contact.id });
+    for (let i = 0; i < 30; i++) await upload(contact, `serie-${i}.pdf`);
+    const first = await openFolder(contact, null, 1);
+    expect(first?.files).toHaveLength(25);
+    expect(first!.pages).toBeGreaterThan(1);
+    const far = await openFolder(contact, null, 99);
+    expect(far!.page).toBe(far!.pages);
+    expect(far!.files.length).toBeGreaterThan(0);
+    expect((await listPlaces({ page: 50 })).rows.length).toBeGreaterThan(0);
+    expect((await searchFiles({ q: "serie", page: 50 })).rows).toHaveLength(5);
+  });
+  it("reads the first of a repeated parameter", async () => {
+    const p = await readParams(Promise.resolve({ q: ["a", "b"], page: "2" } as never));
+    expect(p).toEqual({ q: "a", page: "2" });
+    expect(pageParam("99999999999999999999")).toBe(100_000);
   });
 });

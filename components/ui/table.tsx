@@ -27,7 +27,7 @@ export function Th({ className, numeric, ...props }: ComponentProps<"th"> & { nu
     <th
       scope="col"
       className={cn(
-        "border-b border-line-strong py-3 pr-4 text-left align-bottom type-eyebrow text-muted last:pr-0",
+        "border-b border-line-strong py-3 pr-4 text-left align-bottom type-eyebrow text-text last:pr-0",
         numeric && "text-right",
         className,
       )}

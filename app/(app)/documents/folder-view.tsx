@@ -6,6 +6,7 @@ import { FileRows } from "@/components/documents/file-rows";
 import { UploadButton } from "@/components/files/upload-button";
 import { ActionButton } from "@/components/forms/action-button";
 import { FormDialog } from "@/components/forms/form-dialog";
+import { Pagination } from "@/components/ui/param-controls";
 import { openFolder, type Place, placeName, placeRef } from "@/lib/documents/service";
 import { i18n } from "@/lib/i18n/server";
 import { deleteFolderAction, saveFolderAction } from "./actions";
@@ -19,11 +20,19 @@ const HOME = {
 };
 
 /** One customer or project: its folders and files, one level at a time. */
-export async function FolderView({ place, folderId }: { place: Place; folderId: string | null }) {
+export async function FolderView({
+  place,
+  folderId,
+  page,
+}: {
+  place: Place;
+  folderId: string | null;
+  page: number;
+}) {
   const [{ t }, name, d] = await Promise.all([
     i18n(),
     placeName(place),
-    openFolder(place, folderId),
+    openFolder(place, folderId, page),
   ]);
   if (!name || !d) notFound();
   const base = `/documents?in=${placeRef(place)}`;
@@ -140,6 +149,7 @@ export async function FolderView({ place, folderId }: { place: Place; folderId: 
         </ul>
       ) : null}
       {d.files.length ? <FileRows files={d.files} /> : null}
+      <Pagination page={d.page} pages={d.pages} />
       {empty ? <p>{t("documents.emptyFolder")}</p> : null}
       <p className="mt-8 text-[0.95rem]">
         <Link href={`${HOME[place.kind]}/${place.id}`} className={link}>

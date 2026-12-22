@@ -16,4 +16,10 @@ export const nameOf = (
   const u = team.find((m) => m.id === id);
   return u ? (u.name ?? u.email) : "";
 };
-export const pageParam = (v?: string) => Math.max(1, Math.trunc(Number(v)) || 1);
+export const pageParam = (v?: string) => Math.min(100_000, Math.max(1, Math.trunc(Number(v)) || 1));
+/** The address bar's parameters; of a repeated one (?q=a&q=b) only the first. */
+export async function readParams(params: Promise<Params>): Promise<Params> {
+  return Object.fromEntries(
+    Object.entries(await params).map(([k, v]) => [k, Array.isArray(v) ? (v[0] as string) : v]),
+  );
+}

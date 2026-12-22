@@ -7,7 +7,12 @@ import { UserError } from "@/lib/errors";
 
 export type FormResult =
   | { ok: true; redirectTo?: string; message?: string; data?: unknown }
-  | { ok: false; fieldErrors?: Record<string, string>; formError?: string };
+  | {
+      ok: false;
+      fieldErrors?: Record<string, string>;
+      formError?: string;
+      values?: Record<string, string>;
+    };
 
 type Success = Omit<Extract<FormResult, { ok: true }>, "ok"> | void;
 
@@ -32,7 +37,7 @@ export function action<S extends z.ZodType>(
     } catch (e) {
       if (e instanceof UserError)
         return e.field
-          ? { ok: false, fieldErrors: { [e.field]: e.message } }
+          ? { ok: false, fieldErrors: { [e.field]: e.message }, values: e.values }
           : { ok: false, formError: e.message };
       throw e;
     }

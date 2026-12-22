@@ -1999,7 +1999,8 @@
     "errors": {
       "unknownField": "Hi ha un camp que no existeix. Compara'l amb la llista de camps disponibles.",
       "openField": "Encara queda un camp sense omplir entre claus. Escriu la dada o esborra'l.",
-      "noSigning": "La signatura electrònica no està configurada."
+      "noSigning": "La signatura electrònica no està configurada.",
+      "characters": "No podem imprimir aquests caràcters: {list}. Canvia'ls o esborra'ls."
     }
   },
   "subprocessors": {

@@ -15,14 +15,14 @@ import { i18n, pageTitle } from "@/lib/i18n/server";
 import { projectOptions } from "@/lib/projects/service";
 import { ACTIVITIES } from "@/lib/time/constants";
 import { getTimer, taskOptions, timesheet } from "@/lib/time/service";
-import { enumOptions, type Params } from "@/lib/ui/options";
+import { enumOptions, type Params, readParams } from "@/lib/ui/options";
 import { TimeTabs } from "./time-tabs";
 
 export const generateMetadata = pageTitle("nav.time");
 
 export default async function TimePage({ searchParams }: { searchParams: Promise<Params> }) {
   const user = await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t, locale }, team] = await Promise.all([i18n(), getTeam()]);
   const today = todayInAmsterdam();
   const date = p.date && isIsoDate(p.date) ? p.date : today;

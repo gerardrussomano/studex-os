@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/brand/page-header";
 import { requireUser } from "@/lib/auth/session";
 import { i18n, pageTitle } from "@/lib/i18n/server";
-import type { Params } from "@/lib/ui/options";
+import { type Params, readParams } from "@/lib/ui/options";
 import { ProjectForm } from "../project-form";
 
 export const generateMetadata = pageTitle("projects.new");
@@ -12,7 +12,7 @@ export default async function NewProjectPage({ searchParams }: { searchParams: P
   return (
     <>
       <PageHeader eyebrow={t("nav.projects")} title={t("projects.new")} />
-      <ProjectForm userId={user.id} customer={(await searchParams).customer} />
+      <ProjectForm userId={user.id} customer={(await readParams(searchParams)).customer} />
     </>
   );
 }

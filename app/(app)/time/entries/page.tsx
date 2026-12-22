@@ -11,7 +11,7 @@ import { i18n, pageTitle } from "@/lib/i18n/server";
 import { formatDuration } from "@/lib/time/calc";
 import { timeFilters } from "@/lib/time/filters";
 import { listEntries } from "@/lib/time/service";
-import { pageParam, type Params } from "@/lib/ui/options";
+import { pageParam, type Params, readParams } from "@/lib/ui/options";
 import { TimeTabs } from "../time-tabs";
 
 export const generateMetadata = pageTitle("time.tabs.entries");
@@ -19,7 +19,7 @@ const PAGE = 50;
 
 export default async function EntriesPage({ searchParams }: { searchParams: Promise<Params> }) {
   const user = await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t }, brand] = await Promise.all([i18n(), getBrandFilter()]);
   const value = timeFilters(p, todayInAmsterdam());
   const entries = await listEntries({ ...value.filters, brand });

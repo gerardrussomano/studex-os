@@ -100,3 +100,7 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 
 - **Logos**: `brand/*/logos` contains no files yet; placeholders render instead. Drop the SVGs in and run `pnpm tokens`.
 - **Seed data** (company name, KvK, addresses, the two users) is fictional; edit it in Settings.
+
+76. **An anonymised contact is closed.** No new files, notes or stage changes: they would hold personal data that can't be erased again from the app.
+77. **Contracts only print characters the brand's fonts have.** Others are named when saving, instead of coming out as a different sign.
+78. **Only our own screens are installable.** Customers' links and the sub-processors page have no manifest or service worker.

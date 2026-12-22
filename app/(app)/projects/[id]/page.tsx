@@ -8,7 +8,7 @@ import { LinkTabs } from "@/components/ui/link-tabs";
 import { requireUser } from "@/lib/auth/session";
 import { i18n } from "@/lib/i18n/server";
 import { getProject } from "@/lib/projects/service";
-import type { Params } from "@/lib/ui/options";
+import { type Params, readParams } from "@/lib/ui/options";
 import { isUuid } from "@/lib/utils";
 import { deleteProjectAction } from "../actions";
 import { ApplicationsTab } from "./applications-tab";
@@ -42,7 +42,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   const { t } = await i18n();
   // University applications belong to a student; a Faro project for a company has none.
   const tabs = TABS.filter((x) => x !== "applications" || data.contact);
-  const requested = (await searchParams).tab;
+  const requested = (await readParams(searchParams)).tab;
   const tab = tabs.find((x) => x === requested) ?? "summary";
   const Tab = {
     summary: SummaryTab,

@@ -4,7 +4,7 @@ import { useHydrated } from "@/components/forms/use-hydrated";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useTransition } from "react";
+import { type ReactNode, useEffect, useState, useTransition } from "react";
 import {
   type Control,
   Controller,
@@ -338,8 +338,10 @@ export function EntityForm({
       if (!getFieldState(k).isDirty && (!getValues(k) || over?.split(",").includes(k)))
         setValue(k, v);
   }, [fill, over, setValue, getFieldState, getValues]);
+  // Values of the last answer, for messages that name what is wrong.
+  const [errorValues, setErrorValues] = useState<Record<string, string>>();
   const errorText = (key?: string) =>
-    key ? (t.has(key) ? t(key) : t("common.invalidField")) : undefined;
+    key ? (t.has(key) ? t(key, errorValues) : t("common.invalidField")) : undefined;
 
   const onSubmit = form.handleSubmit((v) =>
     startTransition(async () => {
@@ -358,6 +360,7 @@ export function EntityForm({
         if (res.redirectTo) router.push(res.redirectTo);
         return;
       }
+      setErrorValues(res.values);
       const entries = Object.entries(res.fieldErrors ?? {});
       for (const [name, message] of entries) form.setError(name, { type: "server", message });
       if (entries[0]) form.setFocus(entries[0][0]);

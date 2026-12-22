@@ -7,7 +7,7 @@ import { getBrandFilter } from "@/lib/brand-filter";
 import { fullName, pipeline } from "@/lib/crm/service";
 import { formatDateShort } from "@/lib/format";
 import { i18n, pageTitle } from "@/lib/i18n/server";
-import { type Params, teamOptions } from "@/lib/ui/options";
+import { type Params, teamOptions, readParams } from "@/lib/ui/options";
 import Link from "next/link";
 import { CrmTabs } from "../crm-tabs";
 import { PipelineBoard } from "./board";
@@ -16,7 +16,7 @@ export const generateMetadata = pageTitle("crm.tabs.pipeline");
 
 export default async function PipelinePage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t, locale }, brand, team] = await Promise.all([i18n(), getBrandFilter(), getTeam()]);
   const owner = team.find((u) => u.id === p.owner)?.id;
   const leads = await pipeline(brand, owner);

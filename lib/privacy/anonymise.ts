@@ -30,13 +30,15 @@ import {
   taskComments,
   tasks,
   timeEntries,
+  users,
 } from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
 import { db, type Tx } from "@/lib/db";
+import { PAGE_SIZE, pageOf } from "@/lib/documents/service";
 import { UserError } from "@/lib/errors";
 import { storage } from "@/lib/files/storage";
 import { balancesOf } from "@/lib/invoices/balances";
-import { among, idsOf, personScope, type PersonScope } from "./scope";
+import { among, emailsAbout, idsOf, personScope, type PersonScope } from "./scope";
 import { scrubber } from "./scrub";
 
 /** What still has to be finished before the person's data can go. */
@@ -247,19 +249,20 @@ export async function anonymiseContact(contactId: string, userId: string) {
       .where(
         sql`substring(${notifications.href} from '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}') in ${subjects}`,
       );
-    const mails = await tx
-      .select()
-      .from(emailLog)
-      .where(
-        or(
-          inArray(emailLog.entityId, subjects),
-          locked.email ? sql`lower(${emailLog.to}) = lower(${locked.email})` : undefined,
-        ),
-      );
+    const [mails, team] = [
+      await emailsAbout(tx, locked, subjects, scrub.hits),
+      new Set(
+        (await tx.select({ email: users.email }).from(users)).map((u) => u.email.toLowerCase()),
+      ),
+    ];
     for (const m of mails)
       await tx
         .update(emailLog)
-        .set({ to: alias, subject: clean(m.subject), error: m.error ? "–" : null })
+        .set({
+          to: team.has(m.to.toLowerCase()) ? m.to : alias,
+          subject: clean(m.subject),
+          error: m.error ? "–" : null,
+        })
         .where(eq(emailLog.id, m.id));
 
     // --- What the audit log remembers of all this; who did what and when stays
@@ -283,6 +286,7 @@ export async function anonymiseContact(contactId: string, userId: string) {
           ...projectIds,
           ...idsOf(scope.hours),
           ...idsOf(trips),
+          ...idsOf(costs),
           contactId,
         ]),
       );
@@ -345,9 +349,16 @@ export async function anonymiseContact(contactId: string, userId: string) {
 }
 
 /** People deleted from the lists whose data is still stored. */
-export const deletedContacts = () =>
-  db
+export async function deletedContacts(asked: number) {
+  const where = and(isNotNull(contacts.deletedAt), isNull(contacts.anonymisedAt));
+  const [{ n }] = await db.select({ n: count() }).from(contacts).where(where);
+  const at = pageOf(asked, n);
+  const rows = await db
     .select()
     .from(contacts)
-    .where(and(isNotNull(contacts.deletedAt), isNull(contacts.anonymisedAt)))
-    .orderBy(contacts.deletedAt);
+    .where(where)
+    .orderBy(contacts.deletedAt)
+    .limit(PAGE_SIZE)
+    .offset((at.page - 1) * PAGE_SIZE);
+  return { rows, ...at };
+}

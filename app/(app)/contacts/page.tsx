@@ -10,7 +10,14 @@ import { getBrandFilter } from "@/lib/brand-filter";
 import { CONTACT_KINDS, LEAD_SOURCES, LEAD_STAGES } from "@/lib/crm/constants";
 import { allTags, fullName, listContacts, tagsByContact } from "@/lib/crm/service";
 import { i18n, pageTitle } from "@/lib/i18n/server";
-import { enumOptions, nameOf, pageParam, type Params, teamOptions } from "@/lib/ui/options";
+import {
+  enumOptions,
+  nameOf,
+  pageParam,
+  type Params,
+  teamOptions,
+  readParams,
+} from "@/lib/ui/options";
 import { z } from "zod";
 import { CrmTabs } from "./crm-tabs";
 
@@ -21,7 +28,7 @@ const oneOf = <T extends string>(v: string | undefined, list: readonly T[]) =>
 
 export default async function ContactsPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t }, brand, team, tags] = await Promise.all([
     i18n(),
     getBrandFilter(),

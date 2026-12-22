@@ -71,7 +71,8 @@
     "name": "Escriu el teu nom i cognoms.",
     "confirm": "Marca la casella per acceptar.",
     "busy": "Massa intents. Espera uns minuts.",
-    "unexpected": "Alguna cosa ha fallat. Torna-ho a provar."
+    "unexpected": "Alguna cosa ha fallat. Torna-ho a provar.",
+    "retry": "Torna-ho a provar"
   },
   "emails": {
     "cta": {

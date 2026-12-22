@@ -1,10 +1,14 @@
 import type { MetadataRoute } from "next";
+import { NextResponse } from "next/server";
 import { brandThemes } from "@/lib/brand/tokens.generated";
 
 const colors = brandThemes.studex.colors;
 
-export default function manifest(): MetadataRoute.Manifest {
-  return {
+export const dynamic = "force-static";
+
+/** Not `app/manifest.ts`: that one is linked from every page, also the ones customers see. */
+export function GET() {
+  const manifest: MetadataRoute.Manifest = {
     id: "/",
     name: "Studex OS",
     short_name: "Studex OS",
@@ -24,4 +28,5 @@ export default function manifest(): MetadataRoute.Manifest {
       { name: "Nuevo gasto", url: "/book/expenses/new" },
     ],
   };
+  return NextResponse.json(manifest, { headers: { "Content-Type": "application/manifest+json" } });
 }

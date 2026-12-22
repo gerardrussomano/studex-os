@@ -15,7 +15,7 @@ import { addDays, addMonths, isIsoDate, monthGrid, startOfMonth } from "@/lib/da
 import { formatDateShort, todayInAmsterdam } from "@/lib/format";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { allLabels, listTasks, type TaskScope } from "@/lib/tasks/service";
-import type { Params } from "@/lib/ui/options";
+import { type Params, readParams } from "@/lib/ui/options";
 
 export const generateMetadata = pageTitle("nav.tasks");
 const SCOPES: TaskScope[] = ["mine", "delegated", "other", "all"];
@@ -23,7 +23,7 @@ const VIEWS = ["list", "board", "calendar"] as const;
 
 export default async function TasksPage({ searchParams }: { searchParams: Promise<Params> }) {
   const user = await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t, locale }, brand, labels, team] = await Promise.all([
     i18n(),
     getBrandFilter(),

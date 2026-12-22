@@ -57,6 +57,9 @@ export async function notify(n: {
       }),
       text: `${title}\n\n${body}\n\n${url}`,
       templateKey: `notification.${n.type}`,
+      // What it is about, so it can be found when a person's data is erased.
+      entityType: "notification",
+      entityId: /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/.exec(n.href)?.[0],
     });
     if (res.ok && id)
       await db

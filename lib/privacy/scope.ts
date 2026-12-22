@@ -1,9 +1,10 @@
 import "server-only";
-import { and, eq, inArray, or, type SQL } from "drizzle-orm";
+import { and, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 import {
   applicationDeadlines,
   applications,
   contacts,
+  emailLog,
   files,
   projects,
   studentDocuments,
@@ -101,6 +102,31 @@ export async function personScope(tx: Tx | typeof db, contactId: string) {
     /** Deleted ones too: they are still stored. */
     files: fileRows,
   };
+}
+/** Messages to the person, about their records, or to us and naming them. */
+export async function emailsAbout(
+  tx: Tx | typeof db,
+  contact: { email: string | null; firstName: string },
+  subjects: string[],
+  names: (s: string) => boolean,
+) {
+  const rows = await tx
+    .select()
+    .from(emailLog)
+    .where(
+      any(
+        among(emailLog.entityId, subjects),
+        contact.email ? sql`lower(${emailLog.to}) = lower(${contact.email})` : undefined,
+        // To one of us, about anything: only kept below if it names the person.
+        sql`${emailLog.templateKey} like 'notification.%'`,
+      ),
+    );
+  return rows.filter(
+    (r) =>
+      (r.entityId && subjects.includes(r.entityId)) ||
+      r.to.toLowerCase() === contact.email?.toLowerCase() ||
+      names(r.subject),
+  );
 }
 export type PersonScope = NonNullable<Awaited<ReturnType<typeof personScope>>>;
 export const notDeleted = <T extends { deletedAt: Date | null }>(rows: T[]) =>

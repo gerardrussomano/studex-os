@@ -71,7 +71,8 @@
     "name": "Escribe tu nombre y apellidos.",
     "confirm": "Marca la casilla para aceptar.",
     "busy": "Demasiados intentos. Espera unos minutos.",
-    "unexpected": "Algo ha fallado. Inténtalo otra vez."
+    "unexpected": "Algo ha fallado. Inténtalo otra vez.",
+    "retry": "Probar de nuevo"
   },
   "emails": {
     "cta": {

@@ -16,7 +16,9 @@ import { readFileContent, saveFile } from "@/lib/files/service";
 import { formatMoney, todayInAmsterdam } from "@/lib/format";
 import { type DocLanguage, docTranslator, formatDocDate } from "@/lib/i18n/documents";
 import { billTo, readParty, readSeller } from "@/lib/invoices/party";
+import { typedFileName } from "@/lib/files/types";
 import { renderContract } from "@/lib/pdf/contract";
+import { unprintable } from "@/lib/pdf/theme";
 import type { ContractTemplateValues, ContractValues } from "./schemas";
 import { signatureProvider } from "./signing";
 import { type ContractField, mergeText, parseBlocks } from "./text";
@@ -127,19 +129,25 @@ export async function createContract(v: ContractValues, userId: string): Promise
     .innerJoin(tradeNames, eq(tradeNames.id, projects.tradeNameId))
     .where(and(eq(projects.id, v.projectId), isNull(projects.deletedAt)));
   if (!template || !p) throw new UserError("common.notFound");
+  const text = v.text.normalize("NFC");
+  const bad = await unprintable(p.tradeName.brand, v.title + text);
+  if (bad.length)
+    throw new UserError("contracts.errors.characters", "text", {
+      list: bad.slice(0, 10).join(" "),
+    });
   const t = docTranslator(template.language);
   const data = await renderContract({
     brand: p.tradeName.brand,
     lang: template.language,
-    title: v.title,
-    blocks: parseBlocks(v.text),
+    title: v.title.normalize("NFC"),
+    blocks: parseBlocks(text),
     footer: p.tradeName.name,
     pageLabel: (page, pages) => t("page", { page, pages }),
   });
   return db.transaction(async (tx) => {
     const file = await saveFile(
       {
-        name: `${v.title}.pdf`,
+        name: typedFileName(`${v.title}.pdf`),
         data: new Uint8Array(data),
         contentType: "application/pdf",
         entityType: "contract",

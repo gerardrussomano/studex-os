@@ -11,8 +11,10 @@ import { enumOptions, nameOf } from "@/lib/ui/options";
 /** Activity timeline of a contact, organisation or project, with "Añadir nota". */
 export async function Timeline({
   subject,
+  readOnly,
 }: {
   subject: { contactId?: string; organisationId?: string; projectId?: string };
+  readOnly?: boolean;
 }) {
   const [{ t, locale }, items, team] = await Promise.all([i18n(), timeline(subject), getTeam()]);
   return (
@@ -21,29 +23,31 @@ export async function Timeline({
         <h2 id="timeline" className="type-subtitle text-navy-ink">
           {t("timeline.title")}
         </h2>
-        <FormDialog
-          trigger={t("timeline.add")}
-          title={t("timeline.add")}
-          action={addActivityAction}
-          hidden={subject}
-          resetOnSuccess
-          defaults={{ type: "note", title: "", body: "", occurredOn: "" }}
-          sections={[
-            {
-              fields: [
-                {
-                  name: "type",
-                  label: t("timeline.type"),
-                  type: "select",
-                  options: enumOptions(t, "timeline.types", ["note", "call", "meeting", "email"]),
-                },
-                { name: "occurredOn", label: t("common.date"), type: "date", optional: true },
-                { name: "title", label: t("timeline.summary"), wide: true },
-                { name: "body", label: t("timeline.detail"), type: "textarea", optional: true },
-              ],
-            },
-          ]}
-        />
+        {readOnly ? null : (
+          <FormDialog
+            trigger={t("timeline.add")}
+            title={t("timeline.add")}
+            action={addActivityAction}
+            hidden={subject}
+            resetOnSuccess
+            defaults={{ type: "note", title: "", body: "", occurredOn: "" }}
+            sections={[
+              {
+                fields: [
+                  {
+                    name: "type",
+                    label: t("timeline.type"),
+                    type: "select",
+                    options: enumOptions(t, "timeline.types", ["note", "call", "meeting", "email"]),
+                  },
+                  { name: "occurredOn", label: t("common.date"), type: "date", optional: true },
+                  { name: "title", label: t("timeline.summary"), wide: true },
+                  { name: "body", label: t("timeline.detail"), type: "textarea", optional: true },
+                ],
+              },
+            ]}
+          />
+        )}{" "}
       </div>
       {items.length ? (
         <ol className="border-l border-line pl-6">
@@ -53,7 +57,7 @@ export async function Timeline({
                 aria-hidden="true"
                 className="absolute top-[7px] -left-[28px] size-[7px] rounded-full bg-sky"
               />
-              <p className="num text-sm text-muted">
+              <p className="num text-sm text-text">
                 {formatDateShort(i.at, locale)}, {formatTime(i.at)}
                 {i.userId ? ` · ${nameOf(team, i.userId)}` : ""}
               </p>

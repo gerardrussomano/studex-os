@@ -7,14 +7,14 @@ import { listTradeNames } from "@/lib/company";
 import { DOC_LOCALES } from "@/lib/crm/constants";
 import { readTemplate, TEMPLATE_KEYS, TEMPLATE_VALUES } from "@/lib/email/templates";
 import { i18n, pageTitle } from "@/lib/i18n/server";
-import type { Params } from "@/lib/ui/options";
+import { type Params, readParams } from "@/lib/ui/options";
 import { resetTemplateAction, saveTemplateAction } from "./actions";
 
 export const generateMetadata = pageTitle("settings.nav.emails");
 
 export default async function EmailsPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
-  const p = await searchParams;
+  const p = await readParams(searchParams);
   const [{ t }, names] = await Promise.all([i18n(), listTradeNames()]);
   const key = TEMPLATE_KEYS.find((k) => k === p.text) ?? "quote_sent";
   const language = DOC_LOCALES.find((l) => l === p.lang) ?? "es";

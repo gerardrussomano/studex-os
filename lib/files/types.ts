@@ -42,6 +42,8 @@ export function acceptedType(declared: string, name: string, b: Uint8Array): str
   }
   return sniffed;
 }
+/** The same for a name somebody typed: "2026/2027" becomes "2026-2027". */
+export const typedFileName = (name: string) => safeFileName(name.replace(/\s*[\\/]+\s*/g, "-"));
 /** A safe display/download name: no paths, no control characters. */
 export function safeFileName(name: string): string {
   const base = name.split(/[\\/]/).pop() ?? "";
