@@ -32,7 +32,7 @@ export function groupLabel(
   return g.label ?? t(group === "customer" ? "time.noCustomer" : "time.noProject");
 }
 
-/** One row per entry; decimal hours, so a spreadsheet can add them up. */
+/** One row per entry. Hours are rounded for reading; the minutes add up exactly. */
 export function reportCsv(t: AnyTranslator, r: TimeReport): string {
   const f = (k: string) => t(`time.fields.${k}`);
   const time = (d: Date | null) => (d ? amsterdamParts(d).time : "");
@@ -47,11 +47,12 @@ export function reportCsv(t: AnyTranslator, r: TimeReport): string {
       f("start"),
       f("end"),
       f("hours"),
+      f("minutes"),
       f("billable"),
       f("rate"),
       f("value"),
       t("time.invoiced"),
-      f("notes"),
+      f("comment"),
     ],
     ...[...r.entries]
       .reverse()
@@ -65,6 +66,7 @@ export function reportCsv(t: AnyTranslator, r: TimeReport): string {
         time(e.startAt),
         time(e.endAt),
         formatNumber(e.durationMinutes / 60, 2),
+        e.durationMinutes,
         t(e.billable ? "common.yes" : "common.no"),
         csvMoney(e.billable ? e.rateCents : null),
         csvMoney(e.billable ? e.valueCents : null),

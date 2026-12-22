@@ -17,7 +17,7 @@ import {
   stopTimer,
   timesheet,
   unbilledHours,
-  yearMinutes,
+  minutesLogged,
 } from "@/lib/time/service";
 
 let ctx: Awaited<ReturnType<typeof freshDb>>;
@@ -237,7 +237,7 @@ describe("reports", () => {
     expect(only.total.minutes).toBe(120);
   });
   it("counts a person's year, and lists unbilled billable hours", async () => {
-    expect(await yearMinutes(marc, 2027)).toBe(180);
+    expect(await minutesLogged(marc, "2027-01-01", "2027-12-31")).toBe(180);
     const u = await unbilledHours({ projectId: project });
     expect(u.every((e) => e.billable && !e.invoiceLineId)).toBe(true);
     expect(u.length).toBeGreaterThan(0);

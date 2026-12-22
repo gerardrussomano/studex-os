@@ -29,7 +29,10 @@ export function registerFonts() {
           fontWeight,
         })),
       });
-  Font.registerHyphenationCallback((word) => [word]);
+  Font.registerHyphenationCallback((word) =>
+    // Words stay whole, except what is too long for any line (web addresses).
+    word.length > 28 ? (word.match(/.{1,14}/gu) ?? [word]) : [word],
+  );
 }
 const stack = (family: string) => [family, `${family} Ext`];
 

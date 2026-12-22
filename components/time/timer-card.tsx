@@ -69,7 +69,7 @@ export function TimerCard({
           ) : null}
           <ActionButton
             action={discardTimerAction}
-            input={{}}
+            input={{ startedAt: timer.startedAt }}
             variant="quiet"
             confirm={t("time.discardConfirm")}
           >

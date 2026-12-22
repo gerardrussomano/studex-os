@@ -457,7 +457,7 @@
     "from": "Des de",
     "to": "Fins a",
     "apply": "Aplica",
-    "range": "Del {from} al {to}"
+    "range": "{from} – {to}"
   },
   "taxEvents": {
     "vat_return": "Declaració i pagament de l'IVA, {period}",
@@ -1140,19 +1140,22 @@
       "rateHelp": "Sense IVA. Buida: la tarifa per hora del projecte.",
       "notes": "En què treballes?",
       "hours": "Hores",
-      "value": "Import"
+      "value": "Import",
+      "comment": "Notes",
+      "minutes": "Minuts"
     },
     "sheet": {
       "work": "Feina",
       "total": "Total",
       "addRow": "Afegeix una fila",
-      "help": "Escriu 1:30 o 1,5 i prem Retorn.",
-      "severalEntries": "Aquest dia té més d’un registre o un amb hores d’inici i fi. Edita’l a Registres."
+      "help": "Escriu 1:30 o 1,5 i prem Retorn. Els dies subratllats s’editen a Registres.",
+      "severalEntries": "Aquest dia té més d’un registre o un amb hores d’inici i fi. Edita’l a Registres.",
+      "seeEntries": "Mostra els registres d’aquest dia"
     },
     "report": {
       "title": "Hores, {period}",
       "file": "hores",
-      "made": "Fet el {date}",
+      "made": "Data: {date}",
       "groupBy": "Agrupa per",
       "billableHours": "Hores facturables",
       "value": "Import facturable"
@@ -1163,7 +1166,7 @@
       "meter": "Hores de {name} aquest any",
       "projection": "A aquest ritme acabaràs l’any amb unes {hours} h.",
       "noProjection": "Encara hi ha pocs dies per calcular una previsió.",
-      "needed": "Falten unes {hours} h per setmana.",
+      "needed": "Per arribar a l’objectiu calen unes {hours} h per setmana.",
       "estimate": "És una estimació. Comprova-la amb el vostre comptable."
     },
     "errors": {
@@ -1173,7 +1176,11 @@
       "invoiced": "Aquestes hores ja són en una factura i no es poden canviar.",
       "tooLong": "El temporitzador porta més de 24 hores. Corregeix l’inici o descarta’l.",
       "future": "L’hora d’inici no pot ser en el futur.",
-      "severalEntries": "Aquest dia té més d’un registre. Edita’ls a Registres."
+      "severalEntries": "Aquest dia té més d’un registre. Edita’ls a Registres.",
+      "disagree": "La durada no coincideix amb les hores d’inici i fi. Deixa’n buida una de les dues.",
+      "taskProject": "Aquesta tasca és d’un altre projecte.",
+      "changed": "El temporitzador ha canviat en un altre dispositiu. Ja veus l’actual.",
+      "notRunning": "No hi ha cap temporitzador en marxa."
     },
     "billable": {
       "auto": "Segons el projecte",

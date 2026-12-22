@@ -3,12 +3,11 @@ import type { FormSection } from "@/components/forms/entity-form";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { getTeam } from "@/lib/auth/session";
 import { customerOptions } from "@/lib/crm/service";
-import { amsterdamParts } from "@/lib/dates";
 import { todayInAmsterdam } from "@/lib/format";
 import { i18n } from "@/lib/i18n/server";
 import { moneyInput } from "@/lib/money";
 import { projectOptions } from "@/lib/projects/service";
-import { formatDuration } from "@/lib/time/calc";
+import { entryTimes } from "@/lib/time/calc";
 import { ACTIVITIES, BILLABLE } from "@/lib/time/constants";
 import { type EntryRow, taskOptions } from "@/lib/time/service";
 import { enumOptions, teamOptions } from "@/lib/ui/options";
@@ -89,7 +88,7 @@ export async function entrySections(entry?: EntryRow): Promise<FormSection[]> {
           help: f("rateHelp"),
           showIf: { name: "billable", in: ["auto", "yes"] },
         },
-        { name: "notes", label: f("notes"), type: "textarea", optional: true },
+        { name: "notes", label: f("comment"), type: "textarea", optional: true },
       ],
     },
   ];
@@ -115,17 +114,10 @@ export const entryDefaults = (d: {
 
 /** The form values of a saved entry. */
 export function entryValues(entry: EntryRow): Record<string, unknown> {
-  const start = entry.startAt ? amsterdamParts(entry.startAt) : null;
-  const end = entry.endAt ? amsterdamParts(entry.endAt) : null;
-  // Work past midnight can't be two times of one day: it is edited as a duration.
-  const times = start && end && start.date === end.date && start.time < end.time;
   return {
     userId: entry.userId,
     date: entry.date,
-    duration: times ? "" : formatDuration(entry.durationMinutes),
-    activity: entry.activity,
-    startTime: times ? start.time : "",
-    endTime: times ? end.time : "",
+    ...entryTimes(entry),
     projectId: entry.projectId ?? "",
     customer: entry.projectId ? "" : (entry.customerRef ?? ""),
     taskId: entry.taskId ?? "",

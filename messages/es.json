@@ -457,7 +457,7 @@
     "from": "Desde",
     "to": "Hasta",
     "apply": "Aplicar",
-    "range": "Del {from} al {to}"
+    "range": "{from} – {to}"
   },
   "taxEvents": {
     "vat_return": "Declaración y pago del IVA, {period}",
@@ -1140,19 +1140,22 @@
       "rateHelp": "Sin IVA. Vacía: la tarifa por hora del proyecto.",
       "notes": "¿En qué trabajas?",
       "hours": "Horas",
-      "value": "Importe"
+      "value": "Importe",
+      "comment": "Notas",
+      "minutes": "Minutos"
     },
     "sheet": {
       "work": "Trabajo",
       "total": "Total",
       "addRow": "Añadir fila",
-      "help": "Escribe 1:30 o 1,5 y pulsa Intro.",
-      "severalEntries": "Este día tiene varios registros o uno con horas de inicio y fin. Edítalo en Registros."
+      "help": "Escribe 1:30 o 1,5 y pulsa Intro. Los días subrayados se editan en Registros.",
+      "severalEntries": "Este día tiene varios registros o uno con horas de inicio y fin. Edítalo en Registros.",
+      "seeEntries": "Ver los registros de este día"
     },
     "report": {
       "title": "Horas, {period}",
       "file": "horas",
-      "made": "Hecho el {date}",
+      "made": "Fecha: {date}",
       "groupBy": "Agrupar por",
       "billableHours": "Horas facturables",
       "value": "Importe facturable"
@@ -1163,7 +1166,7 @@
       "meter": "Horas de {name} este año",
       "projection": "A este ritmo acabarás el año con unas {hours} h.",
       "noProjection": "Aún hay pocos días para calcular una previsión.",
-      "needed": "Faltan unas {hours} h por semana.",
+      "needed": "Para llegar al objetivo hacen falta unas {hours} h por semana.",
       "estimate": "Es una estimación. Compruébala con vuestro contable."
     },
     "errors": {
@@ -1173,7 +1176,11 @@
       "invoiced": "Estas horas ya están en una factura y no se pueden cambiar.",
       "tooLong": "El temporizador lleva más de 24 horas. Corrige el inicio o descártalo.",
       "future": "La hora de inicio no puede estar en el futuro.",
-      "severalEntries": "Este día tiene varios registros. Edítalos en Registros."
+      "severalEntries": "Este día tiene varios registros. Edítalos en Registros.",
+      "disagree": "La duración no coincide con las horas de inicio y fin. Deja vacía una de las dos.",
+      "taskProject": "Esa tarea es de otro proyecto.",
+      "changed": "El temporizador cambió en otro dispositivo. Ya ves el actual.",
+      "notRunning": "No hay ningún temporizador en marcha."
     },
     "billable": {
       "auto": "Según el proyecto",

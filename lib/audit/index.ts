@@ -49,7 +49,7 @@ export function diffForAudit(
  */
 export async function recordAudit(
   entry: {
-    userId: string;
+    userId: string | null;
     action: AuditAction;
     entityType: string;
     entityId: string | number;

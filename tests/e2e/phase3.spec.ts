@@ -45,7 +45,7 @@ test("log hours, correct them, delete them", async ({ page }) => {
   await page.goto("/time/entries");
   await page.getByRole("button", { name: "Registrar horas" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("¿En qué trabajas?").fill(note);
+  await dialog.getByLabel("Notas").fill(note);
   await dialog.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(dialog.getByText("Escribe la duración o las horas de inicio y fin.")).toBeVisible();
   await dialog.getByLabel("Duración").fill("1h 30");

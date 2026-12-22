@@ -7,7 +7,8 @@ import {
   reqDate,
   reqUuid,
 } from "@/lib/validation/fields";
-import { parseDuration } from "./calc";
+import { minutesBetweenTimes, parseDuration } from "./calc";
+import { isUuid } from "@/lib/utils";
 import { ACTIVITIES, BILLABLE } from "./constants";
 
 const optDuration = z.preprocess(
@@ -24,13 +25,12 @@ const optDuration = z.preprocess(
     })
     .nullable(),
 );
+export const isCustomerRef = (v: string) =>
+  /^(contact|organisation):/.test(v) && isUuid(v.slice(v.indexOf(":") + 1));
 /** "contact:<id>" or "organisation:<id>", as in the customer select; empty is fine. */
 const optCustomer = z.preprocess(
   (v) => v || null,
-  z
-    .string()
-    .regex(/^(contact|organisation):[0-9a-f-]{36}$/, "common.invalidField")
-    .nullable(),
+  z.string().refine(isCustomerRef, "common.invalidField").nullable(),
 );
 export const splitCustomer = (ref: string | null) => {
   const [kind, id] = ref?.split(":") ?? [];
@@ -68,6 +68,8 @@ export const entrySchema = z
       ctx.addIssue({ code: "custom", path: [path], message });
     if (v.startTime && v.endTime) {
       if (v.endTime <= v.startTime) fail("endTime", "time.errors.endBeforeStart");
+      else if (v.duration && v.duration !== minutesBetweenTimes(v.date, v.startTime, v.endTime))
+        fail("duration", "time.errors.disagree");
     } else if (v.startTime) fail("endTime", "common.required");
     else if (v.endTime) fail("startTime", "common.required");
     else if (!v.duration) fail("duration", "time.errors.durationOrTimes");

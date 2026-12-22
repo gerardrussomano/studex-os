@@ -1,5 +1,6 @@
 import { isUuid } from "@/lib/utils";
 import { resolvePeriod } from "@/lib/period";
+import { isCustomerRef } from "./schemas";
 import { ACTIVITIES, REPORT_GROUPS } from "./constants";
 
 type Params = Record<string, string | undefined>;
@@ -9,9 +10,7 @@ export function timeFilters(p: Params, today: string) {
   const active: Params = {
     userId: p.user && isUuid(p.user) ? p.user : undefined,
     projectId: p.project && isUuid(p.project) ? p.project : undefined,
-    customer: /^(contact|organisation):[0-9a-f-]{36}$/.test(p.customer ?? "")
-      ? p.customer
-      : undefined,
+    customer: isCustomerRef(p.customer ?? "") ? p.customer : undefined,
     activity: ACTIVITIES.find((a) => a === p.activity),
   };
   return {

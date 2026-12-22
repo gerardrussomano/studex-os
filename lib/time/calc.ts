@@ -1,4 +1,4 @@
-import { diffDays, isoDate } from "@/lib/dates";
+import { amsterdamParts, amsterdamToUtc, diffDays, isoDate } from "@/lib/dates";
 import { formatNumber } from "@/lib/format";
 
 /** Hour maths. Pure and client-safe; everything is whole minutes. */
@@ -20,6 +20,26 @@ export function parseDuration(input: string): number | null {
 export const formatDuration = (minutes: number) =>
   `${formatNumber(Math.floor(minutes / 60))}:${String(minutes % 60).padStart(2, "0")}`;
 
+/** Real minutes between two Amsterdam clock times of one day. */
+export const minutesBetweenTimes = (date: string, start: string, end: string) =>
+  Math.round(
+    (amsterdamToUtc(date, end).getTime() - amsterdamToUtc(date, start).getTime()) / 60_000,
+  );
+
+/** How a saved entry appears in the form: two times, or a duration when it runs past midnight. */
+export function entryTimes(e: {
+  startAt: Date | null;
+  endAt: Date | null;
+  durationMinutes: number;
+}) {
+  const start = e.startAt ? amsterdamParts(e.startAt) : null;
+  const end = e.endAt ? amsterdamParts(e.endAt) : null;
+  const sameDay = start && end && start.date === end.date && start.time < end.time;
+  return sameDay
+    ? { startTime: start.time, endTime: end.time, duration: "" }
+    : { startTime: "", endTime: "", duration: formatDuration(e.durationMinutes) };
+}
+
 /** Hours × rate, rounded per entry. */
 export const valueCents = (minutes: number, rateCents: number | null) =>
   Math.round((minutes * (rateCents ?? 0)) / 60);
@@ -33,7 +53,10 @@ const MIN_DAYS = 14;
  * 31 December. It's an estimate, never a statement about the criterion itself.
  */
 export function hoursProjection(o: {
+  /** Logged this year, up to today. */
   minutes: number;
+  /** The part logged since the start date, which sets the pace. Default: all of it. */
+  paceMinutes?: number;
   /** Hours. */
   target: number;
   year: number;
@@ -53,7 +76,9 @@ export function hoursProjection(o: {
   } else if (o.today >= from) {
     const elapsed = diffDays(from, o.today) + 1;
     if (elapsed >= MIN_DAYS)
-      projectedMinutes = Math.round((o.minutes / elapsed) * (diffDays(from, last) + 1));
+      projectedMinutes = Math.round(
+        o.minutes + ((o.paceMinutes ?? o.minutes) / elapsed) * diffDays(o.today, last),
+      );
     weeklyNeededMinutes = Math.ceil(remainingMinutes / (Math.max(1, diffDays(o.today, last)) / 7));
   }
   return {

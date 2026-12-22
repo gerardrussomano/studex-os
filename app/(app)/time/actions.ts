@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { action } from "@/lib/action";
+import { UserError } from "@/lib/errors";
 import { cellSchema, entrySchema, timerSchema } from "@/lib/time/schemas";
 import {
   deleteEntry,
@@ -29,11 +30,13 @@ export const deleteEntryAction = action(idInput, async ({ id }, user) => {
 export const setCellAction = action(cellSchema, async (v, user) => {
   await setCell(v, user.id);
 });
+/** The timer on the screen, so a device that is behind can't touch another one. */
+const shown = z.object({ startedAt: z.number().int().optional() });
 export const startTimerAction = action(timerSchema, async (v, user) => {
   await startTimer(v, user.id);
 });
-export const stopTimerAction = action(z.object({}), async (_v, user) => {
-  await stopTimer(user.id);
+export const stopTimerAction = action(shown, async (v, user) => {
+  if (!(await stopTimer(user.id, v.startedAt))) throw new UserError("time.errors.notRunning");
 });
 export const setTimerStartAction = action(
   z.object({ date: reqDate, time: reqTime }),
@@ -41,7 +44,7 @@ export const setTimerStartAction = action(
     await setTimerStart(v.date, v.time, user.id);
   },
 );
-export const discardTimerAction = action(z.object({}), async (_v, user) => {
-  await discardTimer(user.id);
+export const discardTimerAction = action(shown, async (v, user) => {
+  await discardTimer(user.id, v.startedAt);
   return { message: "time.discarded" };
 });

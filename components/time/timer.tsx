@@ -2,10 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
   createContext,
   type ReactNode,
   useContext,
+  useEffect,
   useOptimistic,
   useSyncExternalStore,
   useTransition,
@@ -44,6 +46,28 @@ export function TimerProvider({
   const t = useTranslations();
   const [timer, setTimer] = useOptimistic(saved);
   const [pending, begin] = useTransition();
+  const router = useRouter();
+  const pathname = usePathname();
+  const startedAt = saved?.startedAt ?? null;
+  // Started or stopped on another device: check on every page, on return and once a minute.
+  useEffect(() => {
+    let live = true;
+    const check = async () => {
+      if (document.visibilityState !== "visible") return;
+      const res = await fetch("/api/timer").catch(() => null);
+      if (!live || !res?.ok) return;
+      const now = (await res.json()) as { startedAt: number | null };
+      if (live && now.startedAt !== startedAt) router.refresh();
+    };
+    void check();
+    const id = setInterval(check, 60_000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      live = false;
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [pathname, startedAt, router]);
   const run = (next: TimerView | null, call: () => Promise<FormResult>, done: string) =>
     begin(async () => {
       setTimer(next);
@@ -53,6 +77,7 @@ export function TimerProvider({
         else {
           const key = res.formError ?? Object.values(res.fieldErrors ?? {})[0];
           toast.error(key && t.has(key) ? t(key) : t("common.unexpected"));
+          router.refresh();
         }
       } catch {
         toast.error(t("common.unexpected"));
@@ -65,7 +90,8 @@ export function TimerProvider({
         pending,
         start: (input, label) =>
           run({ startedAt: Date.now(), label }, () => startTimerAction(input), "time.started"),
-        stop: () => run(null, () => stopTimerAction({}), "time.stopped"),
+        stop: () =>
+          run(null, () => stopTimerAction({ startedAt: timer?.startedAt }), "time.stopped"),
       }}
     >
       {children}
@@ -112,7 +138,7 @@ export function TimerBar() {
       >
         {timer.label}
       </Link>
-      <Button size="sm" disabled={pending} onClick={stop}>
+      <Button variant="ghost" size="sm" disabled={pending} onClick={stop}>
         <Square className="size-4" aria-hidden="true" /> {t("stop")}
       </Button>
     </div>

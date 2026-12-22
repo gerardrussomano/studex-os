@@ -14,34 +14,47 @@ import {
 import { recordAudit } from "@/lib/audit";
 import type { BrandFilter } from "@/lib/brand-filter";
 import { fullName } from "@/lib/crm/service";
-import {
-  addDays,
-  amsterdamParts,
-  amsterdamToUtc,
-  dateRange,
-  isoDate,
-  startOfWeek,
-} from "@/lib/dates";
+import { addDays, amsterdamParts, amsterdamToUtc, dateRange, startOfWeek } from "@/lib/dates";
 import { UserError } from "@/lib/errors";
-import { DAY_MINUTES, valueCents } from "./calc";
+import { DAY_MINUTES, entryTimes, formatDuration, valueCents } from "./calc";
 import type { Activity, ReportGroup } from "./constants";
 import { type CellValues, type EntryValues, splitCustomer, type TimerValues } from "./schemas";
 
 const minutesBetween = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / 60_000);
 
 // --- Entries ----------------------------------------------------------------
-/** The hourly rate a billable entry falls back to: the project's own, if it's hourly. */
-async function projectRate(tx: Tx | typeof db, projectId: string | null) {
-  if (!projectId) return null;
+/** How a project charges: by the hour or not, and its rate (which may not be set yet). */
+async function billingOf(tx: Tx | typeof db, projectId: string | null) {
+  if (!projectId) return { hourly: false, rate: null };
   const [p] = await tx
     .select({ type: projects.pricingType, rate: projects.hourlyRateCents })
     .from(projects)
     .where(eq(projects.id, projectId));
-  return p?.type === "hourly" ? p.rate : null;
+  const hourly = p?.type === "hourly";
+  return { hourly, rate: hourly ? p.rate : null };
+}
+/** One rule for the form, the timesheet and the timer. A typed rate means "charge this". */
+function billing(
+  choice: EntryValues["billable"],
+  typedRate: number | null,
+  project: Awaited<ReturnType<typeof billingOf>>,
+) {
+  const billable =
+    choice === "yes" || (choice === "auto" && (project.hourly || typedRate !== null));
+  return { billable, rateCents: billable ? (typedRate ?? project.rate) : null };
 }
 
-const isBillable = (choice: EntryValues["billable"], projectRate: number | null) =>
-  choice === "auto" ? projectRate !== null : choice === "yes";
+/** A task's hours belong to the task's project. */
+async function projectFor(tx: Tx, v: { projectId: string | null; taskId: string | null }) {
+  if (!v.taskId) return v.projectId;
+  const [task] = await tx
+    .select({ projectId: tasks.projectId })
+    .from(tasks)
+    .where(eq(tasks.id, v.taskId));
+  if (v.projectId && task?.projectId && task.projectId !== v.projectId)
+    throw new UserError("time.errors.taskProject", "taskId");
+  return v.projectId ?? task?.projectId ?? null;
+}
 
 export async function saveEntry(v: EntryValues, userId: string): Promise<string> {
   const startAt = v.startTime ? amsterdamToUtc(v.date, v.startTime) : null;
@@ -49,21 +62,19 @@ export async function saveEntry(v: EntryValues, userId: string): Promise<string>
   const durationMinutes = startAt && endAt ? minutesBetween(startAt, endAt) : v.duration!;
   if (durationMinutes <= 0) throw new UserError("time.errors.endBeforeStart", "endTime");
   return db.transaction(async (tx) => {
-    const rate = await projectRate(tx, v.projectId);
-    const billable = isBillable(v.billable, rate);
+    const projectId = await projectFor(tx, v);
     const values = {
       userId: v.userId,
       date: v.date,
       startAt,
       endAt,
       durationMinutes,
-      projectId: v.projectId,
+      projectId,
       // With a project, the customer is the project's.
-      ...(v.projectId ? { contactId: null, organisationId: null } : splitCustomer(v.customer)),
+      ...(projectId ? { contactId: null, organisationId: null } : splitCustomer(v.customer)),
       taskId: v.taskId,
       activity: v.activity,
-      billable,
-      rateCents: billable ? (v.rateCents ?? rate) : null,
+      ...billing(v.billable, v.rateCents, await billingOf(tx, projectId)),
       notes: v.notes,
     };
     if (!v.id) {
@@ -75,9 +86,25 @@ export async function saveEntry(v: EntryValues, userId: string): Promise<string>
       return row.id;
     }
     const before = await lockEntry(tx, v.id);
+    // The form shows whole minutes of one day. If they weren't touched, keep the exact record.
+    const shown = entryTimes(before);
+    const untouched =
+      v.date === before.date &&
+      (v.startTime ?? "") === shown.startTime &&
+      (v.endTime ?? "") === shown.endTime &&
+      (v.duration === null ? "" : formatDuration(v.duration)) === shown.duration;
     const [after] = await tx
       .update(timeEntries)
-      .set(values)
+      .set(
+        untouched
+          ? {
+              ...values,
+              startAt: before.startAt,
+              endAt: before.endAt,
+              durationMinutes: before.durationMinutes,
+            }
+          : values,
+      )
       .where(eq(timeEntries.id, v.id))
       .returning();
     await recordAudit(
@@ -194,11 +221,12 @@ export const getEntry = async (id: string) => (await listEntries({ id }))[0] ?? 
 export const unbilledHours = async (f: Omit<EntryFilters, "unbilled">) =>
   (await listEntries({ ...f, unbilled: true })).reverse();
 
-export async function yearMinutes(userId: string, year: number): Promise<number> {
+/** Minutes someone logged between two dates. */
+export async function minutesLogged(userId: string, from: string, to: string): Promise<number> {
   const [{ n }] = await db
     .select({ n: sql<number>`coalesce(sum(${timeEntries.durationMinutes}), 0)::int` })
     .from(timeEntries)
-    .where(where({ userId, from: isoDate(year, 1, 1), to: isoDate(year, 12, 31) }));
+    .where(where({ userId, from, to }));
   return n;
 }
 
@@ -323,7 +351,6 @@ export async function setCell(v: CellValues, userId: string) {
     if (before?.invoiceLineId) throw new UserError("time.errors.invoiced");
     if (!before) {
       if (!v.minutes) return;
-      const rate = v.activity === "client_work" ? await projectRate(tx, v.projectId) : null;
       const [row] = await tx
         .insert(timeEntries)
         .values({
@@ -334,8 +361,7 @@ export async function setCell(v: CellValues, userId: string) {
           contactId: v.projectId ? null : v.contactId,
           organisationId: v.projectId ? null : v.organisationId,
           activity: v.activity,
-          billable: rate !== null,
-          rateCents: rate,
+          ...billing("auto", null, await billingOf(tx, v.projectId)),
         })
         .returning();
       await recordAudit(
@@ -376,12 +402,14 @@ export async function getTimer(userId: string) {
 }
 
 /** Turns the running timer into an entry. Deleting the row first makes a double click harmless. */
-async function stopIn(tx: Tx, userId: string): Promise<string | null> {
+async function stopIn(tx: Tx, userId: string, shown?: number): Promise<string | null> {
   const [timer] = await tx
     .delete(runningTimers)
     .where(eq(runningTimers.userId, userId))
     .returning();
   if (!timer) return null;
+  if (shown !== undefined && timer.startedAt.getTime() !== shown)
+    throw new UserError("time.errors.changed");
   const now = new Date();
   const minutes = Math.max(1, minutesBetween(timer.startedAt, now));
   if (minutes > DAY_MINUTES) throw new UserError("time.errors.tooLong");
@@ -397,7 +425,7 @@ async function stopIn(tx: Tx, userId: string): Promise<string | null> {
       taskId: timer.taskId,
       activity: timer.activity,
       billable: timer.billable,
-      rateCents: timer.billable ? await projectRate(tx, timer.projectId) : null,
+      rateCents: timer.billable ? (await billingOf(tx, timer.projectId)).rate : null,
       notes: timer.notes,
     })
     .returning();
@@ -407,25 +435,20 @@ async function stopIn(tx: Tx, userId: string): Promise<string | null> {
   );
   return e.id;
 }
-export const stopTimer = (userId: string) => db.transaction((tx) => stopIn(tx, userId));
+/** `shown` is the start time on the screen: a device that is behind can't stop another timer. */
+export const stopTimer = (userId: string, shown?: number) =>
+  db.transaction((tx) => stopIn(tx, userId, shown));
 
 /** Starting while another is running saves that one first. */
 export async function startTimer(v: TimerValues, userId: string) {
   await db.transaction(async (tx) => {
     await stopIn(tx, userId);
-    let projectId = v.projectId;
-    if (v.taskId && !projectId) {
-      const [task] = await tx
-        .select({ projectId: tasks.projectId })
-        .from(tasks)
-        .where(eq(tasks.id, v.taskId));
-      projectId = task?.projectId ?? null;
-    }
+    const projectId = await projectFor(tx, v);
     await tx
       .insert(runningTimers)
       .values({
         ...v,
-        billable: isBillable(v.billable, await projectRate(tx, projectId)),
+        billable: billing(v.billable, null, await billingOf(tx, projectId)).billable,
         projectId,
         userId,
         startedAt: new Date(),
@@ -443,8 +466,15 @@ export async function setTimerStart(date: string, time: string, userId: string) 
     .returning();
   if (!rows.length) throw new UserError("common.notFound");
 }
-export async function discardTimer(userId: string) {
-  await db.delete(runningTimers).where(eq(runningTimers.userId, userId));
+export async function discardTimer(userId: string, shown?: number) {
+  await db.transaction(async (tx) => {
+    const [timer] = await tx
+      .delete(runningTimers)
+      .where(eq(runningTimers.userId, userId))
+      .returning();
+    if (timer && shown !== undefined && timer.startedAt.getTime() !== shown)
+      throw new UserError("time.errors.changed");
+  });
 }
 
 /** Open tasks for the timer's and entry's select: one person's, or everyone's. */

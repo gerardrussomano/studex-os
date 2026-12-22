@@ -3,11 +3,12 @@ import { db } from "@/lib/db";
 import { users } from "@/db/schema";
 import { getTeam } from "@/lib/auth/session";
 import { getCompany } from "@/lib/company";
+import { isoDate } from "@/lib/dates";
 import { formatNumber, todayInAmsterdam } from "@/lib/format";
 import { i18n } from "@/lib/i18n/server";
 import { getSetting } from "@/lib/settings";
 import { hoursProjection } from "@/lib/time/calc";
-import { yearMinutes } from "@/lib/time/service";
+import { minutesLogged } from "@/lib/time/service";
 
 /** Year-to-date hours against the target, for each person. An estimate, and labelled as one. */
 export async function HoursCriterion({ year }: { year: number }) {
@@ -18,9 +19,16 @@ export async function HoursCriterion({ year }: { year: number }) {
     getSetting("hours.targetPerYear"),
     db.select({ id: users.id, target: users.hoursTargetOverride }).from(users),
   ]);
+  const today = todayInAmsterdam();
+  const first = isoDate(year, 1, 1);
+  const upTo = [today, isoDate(year, 12, 31)].sort()[0];
+  const start = company?.startDate && company.startDate > first ? company.startDate : first;
   const people = await Promise.all(
     team.map(async (u) => {
-      const minutes = await yearMinutes(u.id, year);
+      const [minutes, paceMinutes] = await Promise.all([
+        minutesLogged(u.id, first, upTo),
+        minutesLogged(u.id, start, upTo),
+      ]);
       const goal = rows.find((r) => r.id === u.id)?.target ?? target;
       return {
         ...u,
@@ -28,9 +36,10 @@ export async function HoursCriterion({ year }: { year: number }) {
         goal,
         ...hoursProjection({
           minutes,
+          paceMinutes,
           target: goal,
           year,
-          today: todayInAmsterdam(),
+          today,
           startDate: company?.startDate,
         }),
       };

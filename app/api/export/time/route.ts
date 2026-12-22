@@ -19,7 +19,8 @@ export async function GET(req: Request) {
   const [brand, team] = await Promise.all([getBrandFilter(), getTeam()]);
   const t = translatorFor(user.locale);
   const r = await report({ ...filters, brand }, group);
-  const name = `${t("time.report.file")}-${period.key ?? `${period.from}-${period.to}`}`;
+  const brandName = brand === "all" ? null : t(`brandFilter.${brand}`);
+  const name = `${t("time.report.file")}${brand === "all" ? "" : `-${brand}`}-${period.key ?? `${period.from}-${period.to}`}`;
   if (p.format !== "pdf")
     return download(reportCsv(t, r), `${name}.csv`, "text/csv; charset=utf-8");
   const pdf = await reportPdf(t, r, {
@@ -29,6 +30,7 @@ export async function GET(req: Request) {
     today,
     title: t("time.report.title", { period: periodTitle(t, period, user.locale) }),
     scope: [
+      brandName,
       filters.userId ? nameOf(team, filters.userId) : null,
       filters.projectId ? (r.entries[0]?.projectName ?? null) : null,
       filters.customer ? (r.entries[0]?.customer ?? null) : null,

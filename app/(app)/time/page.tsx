@@ -38,7 +38,7 @@ export default async function TimePage({ searchParams }: { searchParams: Promise
     <>
       <PageHeader
         title={t("nav.time")}
-        actions={<EntryDialog defaults={{ userId: who, date }} variant="primary" />}
+        actions={<EntryDialog defaults={{ userId: who, date }} />}
       />
       <TimeTabs current="/time" />
       <div className="grid gap-8">

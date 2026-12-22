@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { setCellAction } from "@/app/(app)/time/actions";
 import type { Option } from "@/components/forms/entity-form";
@@ -174,12 +175,14 @@ function Cell({
   const [pending, begin] = useTransition();
   if (cell && !cell.editable)
     return (
-      <span
-        className="num block px-2 py-2.5 text-right text-text"
-        title={t("time.sheet.severalEntries")}
+      <Link
+        href={`/time/entries?from=${date}&to=${date}&user=${userId}`}
+        aria-label={`${label}: ${text}. ${t("time.sheet.seeEntries")}`}
+        title={t("time.sheet.seeEntries")}
+        className="num block px-2 py-2.5 text-right text-navy-ink underline underline-offset-4"
       >
         {text}
-      </span>
+      </Link>
     );
   const save = () => {
     const next = value.trim() ? parseDuration(value) : 0;

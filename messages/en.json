@@ -457,7 +457,7 @@
     "from": "From",
     "to": "To",
     "apply": "Apply",
-    "range": "{from} to {to}"
+    "range": "{from} – {to}"
   },
   "taxEvents": {
     "vat_return": "VAT return and payment, {period}",
@@ -1140,19 +1140,22 @@
       "rateHelp": "Excluding VAT. Empty: the project’s hourly rate.",
       "notes": "What are you working on?",
       "hours": "Hours",
-      "value": "Amount"
+      "value": "Amount",
+      "comment": "Notes",
+      "minutes": "Minutes"
     },
     "sheet": {
       "work": "Work",
       "total": "Total",
       "addRow": "Add row",
-      "help": "Type 1:30 or 1.5 and press Enter.",
-      "severalEntries": "This day has several entries, or one with start and end times. Edit it under Entries."
+      "help": "Type 1:30 or 1.5 and press Enter. Underlined days are edited under Entries.",
+      "severalEntries": "This day has several entries, or one with start and end times. Edit it under Entries.",
+      "seeEntries": "See this day’s entries"
     },
     "report": {
       "title": "Hours, {period}",
       "file": "hours",
-      "made": "Made on {date}",
+      "made": "Date: {date}",
       "groupBy": "Group by",
       "billableHours": "Billable hours",
       "value": "Billable amount"
@@ -1163,7 +1166,7 @@
       "meter": "{name}’s hours this year",
       "projection": "At this pace the year ends at about {hours} h.",
       "noProjection": "Too few days so far for a projection.",
-      "needed": "About {hours} h a week to go.",
+      "needed": "You need about {hours} h a week to reach the target.",
       "estimate": "This is an estimate. Check it with your accountant."
     },
     "errors": {
@@ -1173,7 +1176,11 @@
       "invoiced": "These hours are already on an invoice and can’t be changed.",
       "tooLong": "The timer has run for over 24 hours. Correct the start or discard it.",
       "future": "The start time can’t be in the future.",
-      "severalEntries": "This day has several entries. Edit them under Entries."
+      "severalEntries": "This day has several entries. Edit them under Entries.",
+      "disagree": "The duration doesn’t match the start and end times. Leave one of them empty.",
+      "taskProject": "That task belongs to another project.",
+      "changed": "The timer changed on another device. You now see the current one.",
+      "notRunning": "No timer is running."
     },
     "billable": {
       "auto": "Depends on the project",
