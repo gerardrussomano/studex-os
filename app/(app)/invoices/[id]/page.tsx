@@ -156,6 +156,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                 <SendDialog
                   id={id}
                   mail={mail}
+                  kind={i.kind}
                   action={sendInvoiceAction}
                   trigger={t(i.sentAt ? "invoices.sendAgain" : "invoices.send")}
                   variant={i.sentAt ? "ghost" : "primary"}
@@ -178,6 +179,19 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                 </li>
               ))}
             </ul>
+          </Notice>
+        ) : null}
+        {draft && d.planned ? (
+          <Notice tone="warning">
+            {t("invoices.planAlso")}{" "}
+            <Link href={`/projects/${i.projectId}?tab=invoices`} className={link}>
+              {t("invoices.seePlan")}
+            </Link>
+          </Notice>
+        ) : null}
+        {d.overpaidCents ? (
+          <Notice tone="warning">
+            {t("invoices.overpaid", { amount: formatMoney(d.overpaidCents) })}
           </Notice>
         ) : null}
         {!draft && !i.sentAt ? <Notice tone="info">{t("invoices.notSentYet")}</Notice> : null}

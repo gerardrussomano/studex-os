@@ -5,6 +5,7 @@ import { StatNumber } from "@/components/brand/stat-number";
 import { InvoiceTable } from "@/components/invoices/invoice-table";
 import { BrandFilter } from "@/components/layout/brand-filter";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/input";
 import { Pagination, ParamChips, ParamSearch } from "@/components/ui/param-controls";
 import { requireUser } from "@/lib/auth/session";
 import { getBrandFilter } from "@/lib/brand-filter";
@@ -12,7 +13,8 @@ import { listTradeNames } from "@/lib/company";
 import { formatMoney, todayInAmsterdam } from "@/lib/format";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { openBalances } from "@/lib/invoices/balances";
-import { INVOICE_FILTERS, listInvoices } from "@/lib/invoices/service";
+import { INVOICE_FILTERS, issuedPeriods, listInvoices } from "@/lib/invoices/service";
+import { periodLabel } from "@/lib/tax-calendar/titles";
 import { pageParam, type Params } from "@/lib/ui/options";
 import { InvoiceTabs } from "./invoice-tabs";
 
@@ -21,11 +23,12 @@ export const generateMetadata = pageTitle("nav.invoices");
 export default async function InvoicesPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
   const p = await searchParams;
-  const [{ t }, brand, names, balances] = await Promise.all([
+  const [{ t }, brand, names, balances, periods] = await Promise.all([
     i18n(),
     getBrandFilter(),
     listTradeNames(),
     openBalances(),
+    issuedPeriods(),
   ]);
   const { rows, pages, total } = await listInvoices({
     q: p.q,
@@ -48,11 +51,6 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         title={t("nav.invoices")}
         actions={
           <>
-            <Button asChild variant="ghost" size="sm">
-              <Link href={`/api/export/invoices?year=${today.slice(0, 4)}`} prefetch={false}>
-                {t("invoices.exportPdfs", { year: today.slice(0, 4) })}
-              </Link>
-            </Button>
             <Button asChild size="sm">
               <Link href="/invoices/new">{t("invoices.new")}</Link>
             </Button>
@@ -89,6 +87,27 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       ) : (
         <EmptyState title={t("invoices.empty")} body={t("invoices.emptyBody")} />
       )}
+      {periods.length ? (
+        // A plain form: the browser downloads the ZIP by itself.
+        <form
+          action="/api/export/invoices"
+          className="mt-10 flex flex-wrap items-end gap-3 border-t border-line pt-6"
+        >
+          <label className="grid gap-2 text-[0.95rem] font-medium text-navy-ink">
+            {t("invoices.exportPdfs")}
+            <Select name="period" className="w-auto">
+              {periods.map((key) => (
+                <option key={key} value={key}>
+                  {periodLabel(t, key)}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <Button type="submit" variant="ghost">
+            {t("invoices.downloadZip")}
+          </Button>
+        </form>
+      ) : null}
     </>
   );
 }

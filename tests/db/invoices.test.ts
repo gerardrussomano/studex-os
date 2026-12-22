@@ -386,6 +386,7 @@ describe("online payments", () => {
   function fake(p: Partial<ProviderPayment> & { id: string }): PaymentProvider {
     return {
       name: "mollie",
+      cancel: async () => {},
       createCheckout: async (i) => {
         p.invoiceId = i.invoiceId;
         p.amountCents = i.amountCents;

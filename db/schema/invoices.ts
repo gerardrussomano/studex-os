@@ -77,6 +77,12 @@ export const quotes = pgTable(
     subtotalExclCents: integer("subtotal_excl_cents").notNull().default(0),
     vatTotalCents: integer("vat_total_cents").notNull().default(0),
     totalInclCents: integer("total_incl_cents").notNull().default(0),
+    /** The parties and legal notes as they were when it was sent. */
+    sellerSnapshot: jsonb("seller_snapshot").$type<PartySnapshot>(),
+    customerSnapshot: jsonb("customer_snapshot").$type<PartySnapshot>(),
+    legalNotes: jsonb("legal_notes").$type<string[]>().notNull().default([]),
+    /** The quote this one is a new version of: it is withdrawn when this one goes out. */
+    replacesQuoteId: uuid("replaces_quote_id").references((): AnyPgColumn => quotes.id),
     /** SHA-256 of the public accept-link token (the token itself is only emailed). */
     acceptTokenHash: text("accept_token_hash").unique(),
     acceptedAt: timestamp("accepted_at", { withTimezone: true }),
@@ -156,6 +162,8 @@ export const invoices = pgTable(
     /** Credit notes reference the invoice they correct. */
     creditedInvoiceId: uuid("credited_invoice_id").references((): AnyPgColumn => invoices.id),
     recurringInvoiceId: uuid("recurring_invoice_id"),
+    /** Set while the scheduled run still has to issue, send or announce it: when it may be picked up. */
+    autoDueAt: timestamp("auto_due_at", { withTimezone: true }),
     instalmentLabel: text("instalment_label"),
     language: docLocale("language").notNull().default("es"),
     issueDate: date("issue_date"),

@@ -8,6 +8,7 @@ import { useHydrated } from "@/components/forms/use-hydrated";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Checkbox, Select } from "@/components/ui/input";
 import { formatMoney } from "@/lib/format";
+import { groupHours } from "@/lib/invoices/hours";
 import { formatDuration } from "@/lib/time/calc";
 
 export interface HoursGroup {
@@ -15,7 +16,15 @@ export interface HoursGroup {
   name: string;
   /** Trade name of their project; null for hours without one. */
   tradeName: string | null;
-  entries: { id: string; date: string; text: string; minutes: number; valueCents: number }[];
+  entries: {
+    id: string;
+    date: string;
+    text: string;
+    projectId: string | null;
+    durationMinutes: number;
+    rateCents: number | null;
+    valueCents: number;
+  }[];
 }
 
 /** The unbilled hours of one customer: choose which go on the invoice. */
@@ -30,9 +39,10 @@ export function HoursForm({
   const hydrated = useHydrated();
   const [off, setOff] = useState<string[]>([]);
   const [tradeNameId, setTradeName] = useState(tradeNames[0]?.value ?? "");
-  const on = group.entries.filter((e) => !off.includes(e.id));
-  const minutes = on.reduce((n, e) => n + e.minutes, 0);
-  const cents = on.reduce((n, e) => n + e.valueCents, 0);
+  const on = group.entries.filter((e) => e.rateCents !== null && !off.includes(e.id));
+  const minutes = on.reduce((n, e) => n + e.durationMinutes, 0);
+  const cents = groupHours(on).reduce((n, g) => n + g.cents, 0);
+  const unrated = group.entries.some((e) => e.rateCents === null);
   return (
     <Card>
       <CardTitle>{group.name}</CardTitle>
@@ -43,7 +53,8 @@ export function HoursForm({
             <label className="flex items-start gap-3 py-3">
               <Checkbox
                 className="mt-1"
-                checked={!off.includes(e.id)}
+                checked={on.includes(e)}
+                disabled={e.rateCents === null}
                 onChange={() =>
                   setOff((x) => (x.includes(e.id) ? x.filter((y) => y !== e.id) : [...x, e.id]))
                 }
@@ -53,13 +64,16 @@ export function HoursForm({
                 <span className="num block text-sm">{e.date}</span>
               </span>
               <span className="num text-right">
-                {formatDuration(e.minutes)}
-                <span className="block text-sm">{formatMoney(e.valueCents)}</span>
+                {formatDuration(e.durationMinutes)}
+                <span className="block text-sm">
+                  {e.rateCents === null ? t("noRate") : formatMoney(e.valueCents)}
+                </span>
               </span>
             </label>
           </li>
         ))}
       </ul>
+      {unrated ? <p className="mt-4 text-[0.95rem]">{t("noRateHelp")}</p> : null}
       <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
         <p className="num text-navy-ink" aria-live="polite">
           {t("hoursChosen", { hours: formatDuration(minutes), amount: formatMoney(cents) })}

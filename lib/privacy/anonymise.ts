@@ -1,0 +1,353 @@
+import "server-only";
+import { and, count, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import {
+  activities,
+  applicationDeadlines,
+  applications,
+  auditLog,
+  contacts,
+  contactTags,
+  emailLog,
+  expenses,
+  files,
+  fileTags,
+  fileVersions,
+  folders,
+  generatedDocuments,
+  invoiceLines,
+  invoices,
+  languageCertificates,
+  leadStageHistory,
+  mileageEntries,
+  notifications,
+  projects,
+  quoteLines,
+  quotes,
+  recurringInvoices,
+  reminders,
+  studentDocuments,
+  taskChecklistItems,
+  taskComments,
+  tasks,
+  timeEntries,
+} from "@/db/schema";
+import { recordAudit } from "@/lib/audit";
+import { db, type Tx } from "@/lib/db";
+import { UserError } from "@/lib/errors";
+import { storage } from "@/lib/files/storage";
+import { balancesOf } from "@/lib/invoices/balances";
+import { among, idsOf, personScope, type PersonScope } from "./scope";
+import { scrubber } from "./scrub";
+
+/** What still has to be finished before the person's data can go. */
+async function blockers(tx: Tx, { contact, projects: theirs }: PersonScope) {
+  const id = contact.id;
+  if (theirs.some((p) => !p.deletedAt && ["active", "on_hold"].includes(p.status)))
+    throw new UserError("crm.errors.hasProjects");
+  const [pays] = await tx
+    .select({ n: count() })
+    .from(contacts)
+    .where(
+      and(
+        eq(contacts.payerContactId, id),
+        isNull(contacts.deletedAt),
+        isNull(contacts.anonymisedAt),
+      ),
+    );
+  if (pays.n) throw new UserError("crm.errors.isPayer");
+  const docs = await tx
+    .select()
+    .from(invoices)
+    .where(and(eq(invoices.customerContactId, id), isNull(invoices.deletedAt)));
+  const [open] = await tx
+    .select({ n: count() })
+    .from(quotes)
+    .where(
+      and(
+        eq(quotes.customerContactId, id),
+        inArray(quotes.status, ["draft", "sent"]),
+        isNull(quotes.deletedAt),
+      ),
+    );
+  if (open.n || docs.some((d) => d.status === "draft"))
+    throw new UserError("privacy.errors.drafts");
+  if (balancesOf(docs).length) throw new UserError("privacy.errors.unpaid");
+  const [recurring] = await tx
+    .select({ n: count() })
+    .from(recurringInvoices)
+    .where(and(eq(recurringInvoices.customerContactId, id), ne(recurringInvoices.active, "ended")));
+  if (recurring.n) throw new UserError("privacy.errors.recurring");
+}
+
+/**
+ * Anonymises a person (GDPR art. 17) and can't be undone. What tax law asks us to
+ * keep stays as it is: issued invoices, numbered quotes, payments and their PDFs,
+ * the contracts of invoiced projects, and the hours (without the name).
+ */
+export async function anonymiseContact(contactId: string, userId: string) {
+  await db.transaction(async (tx) => {
+    const [locked] = await tx
+      .select()
+      .from(contacts)
+      .where(eq(contacts.id, contactId))
+      .for("update");
+    if (!locked || locked.anonymisedAt) throw new UserError("common.notFound");
+    const scope = (await personScope(tx, contactId))!;
+    await blockers(tx, scope);
+
+    const alias = `Anónimo ${contactId.slice(0, 6)}`;
+    const scrub = scrubber(locked, alias);
+    const clean = <T extends string | null>(s: T) => (s ? (scrub.text(s) as T) : s);
+    const { own } = scope;
+    const taskIds = idsOf(scope.tasks);
+
+    // --- The person
+    await tx
+      .update(contacts)
+      .set({
+        firstName: alias,
+        lastName: null,
+        email: null,
+        phone: null,
+        addressLine1: null,
+        addressLine2: null,
+        postalCode: null,
+        city: null,
+        country: null,
+        dateOfBirth: null,
+        nationality: null,
+        school: null,
+        educationLevel: null,
+        targetField: null,
+        targetStartYear: null,
+        budgetCents: null,
+        sourceDetail: null,
+        payerContactId: null,
+        payerOrganisationId: null,
+        organisationId: null,
+        lostReason: locked.lostReason === null ? null : "–",
+        notes: null,
+        anonymisedAt: new Date(),
+      })
+      .where(eq(contacts.id, contactId));
+    await tx.delete(contactTags).where(eq(contactTags.contactId, contactId));
+    await tx.delete(languageCertificates).where(eq(languageCertificates.contactId, contactId));
+    await tx
+      .update(leadStageHistory)
+      .set({ reason: null })
+      .where(eq(leadStageHistory.contactId, contactId));
+    const gone = await tx
+      .delete(activities)
+      .where(or(eq(activities.contactId, contactId), among(activities.projectId, own)))
+      .returning({ id: activities.id });
+
+    // --- Their projects, applications and tasks
+    for (const p of scope.projects)
+      await tx
+        .update(projects)
+        .set({ name: clean(p.name), notes: own.includes(p.id) ? null : clean(p.notes) })
+        .where(eq(projects.id, p.id));
+    await tx
+      .update(applications)
+      .set({ notes: null })
+      .where(eq(applications.studentContactId, contactId));
+    for (const d of scope.deadlines)
+      await tx
+        .update(applicationDeadlines)
+        .set({ label: clean(d.label) })
+        .where(eq(applicationDeadlines.id, d.id));
+    for (const k of scope.tasks)
+      await tx
+        .update(tasks)
+        .set({ title: clean(k.title), description: null })
+        .where(eq(tasks.id, k.id));
+    if (taskIds.length) {
+      await tx.delete(taskComments).where(inArray(taskComments.taskId, taskIds));
+      await tx.delete(taskChecklistItems).where(inArray(taskChecklistItems.taskId, taskIds));
+    }
+
+    // --- Bookkeeping that stays, without the name
+    for (const h of scope.hours)
+      if (h.notes)
+        await tx
+          .update(timeEntries)
+          .set({ notes: clean(h.notes) })
+          .where(eq(timeEntries.id, h.id));
+    const projectIds = idsOf(scope.projects);
+    const trips = projectIds.length
+      ? await tx.select().from(mileageEntries).where(inArray(mileageEntries.projectId, projectIds))
+      : [];
+    for (const m of trips)
+      await tx
+        .update(mileageEntries)
+        .set({
+          purpose: clean(m.purpose),
+          fromLocation: clean(m.fromLocation),
+          toLocation: clean(m.toLocation),
+        })
+        .where(eq(mileageEntries.id, m.id));
+    const costs = projectIds.length
+      ? await tx.select().from(expenses).where(inArray(expenses.projectId, projectIds))
+      : [];
+    for (const e of costs)
+      await tx
+        .update(expenses)
+        .set({ description: clean(e.description), notes: clean(e.notes) })
+        .where(eq(expenses.id, e.id));
+    // Drafts that were thrown away never became part of the books.
+    const draftQuotes = await tx
+      .update(quotes)
+      .set({ introText: null, notes: null })
+      .where(and(eq(quotes.customerContactId, contactId), isNull(quotes.number)))
+      .returning({ id: quotes.id });
+    const draftInvoices = await tx
+      .update(invoices)
+      .set({ notes: null })
+      .where(and(eq(invoices.customerContactId, contactId), eq(invoices.status, "draft")))
+      .returning({ id: invoices.id });
+    if (draftQuotes.length)
+      await tx.delete(quoteLines).where(inArray(quoteLines.quoteId, idsOf(draftQuotes)));
+    if (draftInvoices.length)
+      await tx.delete(invoiceLines).where(inArray(invoiceLines.invoiceId, idsOf(draftInvoices)));
+    const series = await tx
+      .select()
+      .from(recurringInvoices)
+      .where(eq(recurringInvoices.customerContactId, contactId));
+    for (const r of series)
+      await tx
+        .update(recurringInvoices)
+        .set({
+          name: clean(r.name),
+          lines: r.lines.map((l) => ({ ...l, description: clean(l.description) })),
+        })
+        .where(eq(recurringInvoices.id, r.id));
+
+    // --- Messages about them
+    const bills = await tx
+      .select({ id: invoices.id })
+      .from(invoices)
+      .where(eq(invoices.customerContactId, contactId));
+    const offers = await tx
+      .select({ id: quotes.id })
+      .from(quotes)
+      .where(eq(quotes.customerContactId, contactId));
+    const subjects = [
+      contactId,
+      ...own,
+      ...taskIds,
+      ...idsOf(scope.applications),
+      ...idsOf(scope.deadlines),
+      ...idsOf(scope.documents),
+      ...idsOf(bills),
+      ...idsOf(offers),
+    ];
+    await tx.delete(reminders).where(inArray(reminders.entityId, subjects));
+    await tx
+      .delete(notifications)
+      .where(
+        sql`substring(${notifications.href} from '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}') in ${subjects}`,
+      );
+    const mails = await tx
+      .select()
+      .from(emailLog)
+      .where(
+        or(
+          inArray(emailLog.entityId, subjects),
+          locked.email ? sql`lower(${emailLog.to}) = lower(${locked.email})` : undefined,
+        ),
+      );
+    for (const m of mails)
+      await tx
+        .update(emailLog)
+        .set({ to: alias, subject: clean(m.subject), error: m.error ? "–" : null })
+        .where(eq(emailLog.id, m.id));
+
+    // --- What the audit log remembers of all this; who did what and when stays
+    await tx.execute(sql`set local studex.anonymise = 'on'`);
+    const wiped = [
+      contactId,
+      ...own,
+      ...taskIds,
+      ...idsOf(gone),
+      ...idsOf(scope.applications),
+      ...idsOf(scope.documents),
+      ...idsOf(draftQuotes),
+      ...idsOf(draftInvoices),
+      ...idsOf(series),
+    ];
+    const named = await tx
+      .select()
+      .from(auditLog)
+      .where(
+        inArray(auditLog.entityId, [
+          ...projectIds,
+          ...idsOf(scope.hours),
+          ...idsOf(trips),
+          contactId,
+        ]),
+      );
+    const rows = named
+      .filter((a) => scrub.hits(JSON.stringify([a.before, a.after])))
+      .map((a) => a.id);
+    await tx
+      .update(auditLog)
+      .set({ before: null, after: null })
+      .where(
+        and(
+          or(
+            inArray(auditLog.entityId, wiped),
+            rows.length ? inArray(auditLog.id, rows) : undefined,
+          ),
+          or(isNotNull(auditLog.before), isNotNull(auditLog.after)),
+        ),
+      );
+    await tx.execute(sql`set local studex.anonymise = 'off'`);
+    await recordAudit(
+      { userId, action: "anonymise", entityType: "contact", entityId: contactId },
+      tx,
+    );
+
+    // --- Files, last: when the storage fails, nothing above is kept either and it can be repeated
+    const invoiced = own.length
+      ? await tx
+          .selectDistinct({ id: invoices.projectId })
+          .from(invoices)
+          .where(and(inArray(invoices.projectId, own), ne(invoices.status, "draft")))
+      : [];
+    const keepContract = new Set(invoiced.map((i) => i.id));
+    const drop = scope.files.filter(
+      (f) => !f.retainUntil && !(f.entityType === "contract" && keepContract.has(f.entityId)),
+    );
+    if (own.length)
+      await tx
+        .update(generatedDocuments)
+        .set({ mergeData: null })
+        .where(inArray(generatedDocuments.projectId, own));
+    await tx
+      .delete(folders)
+      .where(or(eq(folders.contactId, contactId), among(folders.projectId, own)));
+    await tx.delete(studentDocuments).where(eq(studentDocuments.contactId, contactId));
+    if (!drop.length) return;
+    const ids = idsOf(drop);
+    await tx.delete(fileTags).where(inArray(fileTags.fileId, ids));
+    const versions = await tx
+      .select({ path: fileVersions.blobPathname })
+      .from(fileVersions)
+      .where(inArray(fileVersions.fileId, ids));
+    await tx
+      .update(files)
+      .set({ originalName: "–", sha256: null, deletedAt: new Date() })
+      .where(inArray(files.id, ids));
+    await storage().remove([
+      ...new Set([...drop.map((f) => f.blobPathname), ...versions.map((v) => v.path)]),
+    ]);
+  });
+}
+
+/** People deleted from the lists whose data is still stored. */
+export const deletedContacts = () =>
+  db
+    .select()
+    .from(contacts)
+    .where(and(isNotNull(contacts.deletedAt), isNull(contacts.anonymisedAt)))
+    .orderBy(contacts.deletedAt);

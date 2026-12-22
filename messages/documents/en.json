@@ -39,6 +39,7 @@
     "download": "Download as PDF",
     "acceptTitle": "Accept the quote",
     "acceptBody": "Once you accept, we will send you the invoice with the payment details.",
+    "acceptBodyFree": "Once you accept, we will write to you with the next steps.",
     "name": "Your full name",
     "accept": "Accept quote",
     "accepting": "Sending…",

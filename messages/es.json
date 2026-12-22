@@ -1571,7 +1571,7 @@
       "services": "Servicios"
     },
     "zipName": "facturas",
-    "exportPdfs": "Descargar PDF de {year}",
+    "exportPdfs": "Descargar todos los PDF de un período",
     "new": "Crear factura",
     "newLead": "Se guarda como borrador. El número se asigna al emitirla.",
     "edit": "Editar borrador",
@@ -1626,8 +1626,11 @@
     "sendAgain": "Enviar otra vez",
     "sendNow": "Enviar correo",
     "sendTitle": "Enviar al cliente",
-    "sendHelp": "Sale con el PDF adjunto y un enlace para pagar.",
-    "sendQuoteHelp": "Al enviarlo recibe su número y ya no se puede cambiar. Lleva el PDF y un enlace para aceptarlo.",
+    "sendHelp": {
+      "invoice": "Sale con el PDF adjunto y un enlace para pagar.",
+      "credit_note": "Sale con el PDF adjunto.",
+      "quote": "Al enviarlo recibe su número y ya no se puede cambiar. Lleva el PDF y un enlace para aceptarlo."
+    },
     "sent": "Factura enviada.",
     "markSent": "Marcar como enviado",
     "markedSent": "Marcado como enviado.",
@@ -1754,7 +1757,7 @@
     },
     "recurringNotice": {
       "paused": "Está en pausa: no se crean facturas.",
-      "ended": "Ha terminado. Al guardar cambios vuelve a estar activa."
+      "ended": "Ha terminado: no se crean facturas. Pulsa Reanudar para que vuelva a estar activa."
     },
     "recurringNext": "La próxima factura se crea el {date}.",
     "end": "Terminar",
@@ -1821,15 +1824,27 @@
       "email": "No hemos podido enviar el correo. Revisa la dirección.",
       "tooMany": "Has enviado muchos correos en una hora. Espera un poco.",
       "pastRun": "Elige hoy o una fecha posterior.",
-      "recurringOver": "El último día ya ha pasado. Cámbialo para reanudarla."
-    }
+      "recurringOver": "El último día ya ha pasado. Cámbialo para reanudarla.",
+      "hoursRate": "Hay horas sin tarifa. Ponles una antes de facturarlas."
+    },
+    "noRate": "Sin tarifa",
+    "noRateHelp": "Las horas sin tarifa no se pueden facturar. Ponles una en Horas, o en el proyecto antes de registrarlas.",
+    "withdraw": "Anular",
+    "withdrawConfirm": "Ya tiene número, así que se queda en la lista como rechazado.",
+    "replacesQuote": "Al enviarlo, el presupuesto {number} deja de poder aceptarse.",
+    "planAlso": "Este proyecto tiene un plan de pagos. Si facturas el presupuesto entero, no factures también los plazos.",
+    "seePlan": "Ver el plan de pagos",
+    "overpaid": "Han pagado {amount} de más. Devuélvelo o acuérdalo con el cliente.",
+    "downloadZip": "Descargar ZIP"
   },
   "quotes": {
     "errors": {
       "sent": "Ya está enviado y no se puede cambiar. Duplícalo.",
       "validUntil": "La fecha de validez ya ha pasado. Cámbiala.",
       "closed": "Este presupuesto ya está cerrado.",
-      "notAccepted": "El cliente aún no lo ha aceptado."
+      "notAccepted": "El cliente aún no lo ha aceptado.",
+      "numbered": "Ya tiene número y no se puede eliminar. Anúlalo.",
+      "free": "Este presupuesto es de 0 €: no hay nada que facturar."
     }
   },
   "emailTexts": {
@@ -1847,6 +1862,18 @@
       "overdue_first": "Primer recordatorio",
       "overdue_second": "Segundo recordatorio",
       "overdue_final": "Último recordatorio"
+    }
+  },
+  "privacy": {
+    "files": {
+      "data": "datos",
+      "folder": "archivos",
+      "missing": "no-leidos"
+    },
+    "errors": {
+      "drafts": "Antes elimina sus borradores y cierra los presupuestos abiertos.",
+      "unpaid": "Tiene facturas pendientes. Podrás anonimizar sus datos cuando estén cobradas o abonadas.",
+      "recurring": "Antes termina sus facturas recurrentes."
     }
   }
 }

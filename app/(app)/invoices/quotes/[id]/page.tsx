@@ -52,7 +52,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
       action={sendQuoteAction}
       trigger={t(q.status === "draft" ? "invoices.sendQuote" : "invoices.sendAgain")}
       variant={q.status === "draft" ? "primary" : "ghost"}
-      quote
+      kind="quote"
     />
   );
   return (
@@ -72,14 +72,25 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
           <>
             {q.status === "draft" ? (
               <>
-                <ActionButton
-                  action={deleteQuoteAction}
-                  input={{ id }}
-                  variant="quiet"
-                  confirm={t("invoices.deleteQuoteConfirm")}
-                >
-                  {t("common.delete")}
-                </ActionButton>
+                {q.number ? (
+                  <ActionButton
+                    action={rejectQuoteAction}
+                    input={{ id }}
+                    variant="quiet"
+                    confirm={t("invoices.withdrawConfirm")}
+                  >
+                    {t("invoices.withdraw")}
+                  </ActionButton>
+                ) : (
+                  <ActionButton
+                    action={deleteQuoteAction}
+                    input={{ id }}
+                    variant="quiet"
+                    confirm={t("invoices.deleteQuoteConfirm")}
+                  >
+                    {t("common.delete")}
+                  </ActionButton>
+                )}
                 <Button asChild variant="ghost" size="sm">
                   <Link href={`/invoices/quotes/${id}/edit`}>{t("common.edit")}</Link>
                 </Button>
@@ -116,7 +127,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
                 <Button asChild size="sm">
                   <Link href={`/invoices/${invoice.id}`}>{t("invoices.seeInvoice")}</Link>
                 </Button>
-              ) : (
+              ) : q.totalInclCents === 0 ? null : (
                 <ActionButton action={quoteInvoiceAction} input={{ id }} variant="primary">
                   {t("invoices.makeInvoice")}
                 </ActionButton>
@@ -126,6 +137,11 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
         }
       />
       <div className="grid gap-6">
+        {q.status === "draft" && d.replaces ? (
+          <Notice tone="info">
+            {t("invoices.replacesQuote", { number: d.replaces.number ?? "" })}
+          </Notice>
+        ) : null}
         {problems.length ? (
           <Notice tone="warning" title={t("invoices.missingQuote")}>
             <ul className="mt-1 list-disc pl-5">

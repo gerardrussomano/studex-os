@@ -25,6 +25,7 @@ export const auditAction = pgEnum("audit_action", [
   "restore",
   "issue",
   "anonymise",
+  "export",
 ]);
 
 /**

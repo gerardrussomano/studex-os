@@ -27,7 +27,7 @@ export async function readTemplate(
       ),
     );
   const own = rows.find((r) => r.tradeNameId === tradeNameId) ?? rows[0];
-  if (own) return { subject: own.subject, body: own.body, custom: true };
+  if (own) return { subject: own.subject, body: own.body, custom: own.tradeNameId === tradeNameId };
   const t = docTranslator(language);
   return {
     subject: t.raw(`emails.${key}.subject`),

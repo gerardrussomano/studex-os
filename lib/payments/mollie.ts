@@ -60,6 +60,12 @@ export function mollie(apiKey: string, fetcher: typeof fetch = fetch): PaymentPr
       if (!url) throw new Error("Mollie returned no checkout link");
       return { id: p.id, url };
     },
+    async cancel(id) {
+      const res = await call(`/payments/${encodeURIComponent(id)}`, { method: "DELETE" });
+      // 422: this payment can't be cancelled any more; 404: it is gone.
+      if (!res.ok && res.status !== 404 && res.status !== 422)
+        throw new Error(`Mollie ${res.status}`);
+    },
     async getPayment(id) {
       if (!/^tr_\w{1,60}$/.test(id)) return null;
       const res = await call(`/payments/${id}`);

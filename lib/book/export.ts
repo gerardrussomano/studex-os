@@ -19,7 +19,7 @@ import { listIncome } from "./income";
 import { listMileage } from "./mileage";
 import { invoiceIncome, issuedIn, profitAndLoss, type Range, vatReport } from "./reports";
 
-type Entry = { path: string; data: () => Promise<Uint8Array | null> };
+export type Entry = { path: string; data: () => Promise<Uint8Array | null> };
 
 /**
  * One ZIP, built while it downloads: the next file is read when the browser has

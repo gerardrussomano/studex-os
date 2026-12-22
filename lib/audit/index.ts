@@ -3,7 +3,7 @@ import { db, type Tx } from "@/lib/db";
 import { auditLog } from "@/db/schema";
 
 export type AuditAction =
-  "create" | "update" | "delete" | "archive" | "restore" | "issue" | "anonymise";
+  "create" | "update" | "delete" | "archive" | "restore" | "issue" | "anonymise" | "export";
 
 /** Keys never written to the audit log. */
 const REDACT = new Set([

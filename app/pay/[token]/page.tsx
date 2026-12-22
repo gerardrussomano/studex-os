@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { PublicFrame } from "@/components/public/frame";
+import { PublicMessage } from "@/components/public/message";
 import { PayButton, Recheck } from "@/components/public/pay-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -31,7 +32,8 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
 
 export default async function PayPage({ params, searchParams }: Props) {
   const [{ token }, { back }] = await Promise.all([params, searchParams]);
-  if (!(await rateLimit(`public:${await clientIp()}`, 60, 600))) notFound();
+  if (!(await rateLimit(`public:${await clientIp()}`, 60, 600)))
+    return <PublicMessage message="errors.busy" />;
   const i = await publicInvoice(token);
   if (!i) notFound();
   // Back from the payment page: ask for the result instead of waiting for the webhook.

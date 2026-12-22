@@ -3,7 +3,7 @@ import { runDaily } from "@/lib/cron/daily";
 import { validCronAuth } from "@/lib/cron/run";
 import { env } from "@/lib/env";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 /** Vercel Cron calls this with "Authorization: Bearer CRON_SECRET". */
 export async function GET(req: Request) {

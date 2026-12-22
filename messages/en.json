@@ -1571,7 +1571,7 @@
       "services": "Services"
     },
     "zipName": "invoices",
-    "exportPdfs": "Download {year} PDFs",
+    "exportPdfs": "Download all PDFs of a period",
     "new": "Create invoice",
     "newLead": "It is saved as a draft. It gets its number when you issue it.",
     "edit": "Edit draft",
@@ -1626,8 +1626,11 @@
     "sendAgain": "Send again",
     "sendNow": "Send email",
     "sendTitle": "Send to customer",
-    "sendHelp": "It goes out with the PDF attached and a link to pay.",
-    "sendQuoteHelp": "On sending it gets its number and can't be changed. It carries the PDF and a link to accept.",
+    "sendHelp": {
+      "invoice": "It goes out with the PDF attached and a link to pay.",
+      "credit_note": "Goes out with the PDF attached.",
+      "quote": "On sending it gets its number and can't be changed. It carries the PDF and a link to accept."
+    },
     "sent": "Invoice sent.",
     "markSent": "Mark as sent",
     "markedSent": "Marked as sent.",
@@ -1754,7 +1757,7 @@
     },
     "recurringNotice": {
       "paused": "It is paused: no invoices are made.",
-      "ended": "It has ended. Saving changes makes it active again."
+      "ended": "It has ended: no invoices are created. Press Resume to make it active again."
     },
     "recurringNext": "The next invoice is made on {date}.",
     "end": "End",
@@ -1821,15 +1824,27 @@
       "email": "We couldn't send the email. Check the address.",
       "tooMany": "You have sent many emails in an hour. Wait a while.",
       "pastRun": "Choose today or a later date.",
-      "recurringOver": "Its last day has passed. Change it to resume."
-    }
+      "recurringOver": "Its last day has passed. Change it to resume.",
+      "hoursRate": "Some hours have no rate. Add one before you invoice them."
+    },
+    "noRate": "No rate",
+    "noRateHelp": "Hours without a rate can't be invoiced. Add one in Hours, or in the project before you log them.",
+    "withdraw": "Withdraw",
+    "withdrawConfirm": "It already has a number, so it stays in the list as rejected.",
+    "replacesQuote": "When you send it, quote {number} can no longer be accepted.",
+    "planAlso": "This project has a payment plan. If you invoice the whole quote, don't invoice the instalments as well.",
+    "seePlan": "See the payment plan",
+    "overpaid": "They paid {amount} too much. Return it or agree on it with the customer.",
+    "downloadZip": "Download ZIP"
   },
   "quotes": {
     "errors": {
       "sent": "It has been sent and can't be changed. Duplicate it.",
       "validUntil": "The valid-until date has passed. Change it.",
       "closed": "This quote is already closed.",
-      "notAccepted": "The customer hasn't accepted it yet."
+      "notAccepted": "The customer hasn't accepted it yet.",
+      "numbered": "It already has a number and can't be deleted. Withdraw it instead.",
+      "free": "This quote is for €0: there is nothing to invoice."
     }
   },
   "emailTexts": {
@@ -1847,6 +1862,18 @@
       "overdue_first": "First reminder",
       "overdue_second": "Second reminder",
       "overdue_final": "Final reminder"
+    }
+  },
+  "privacy": {
+    "files": {
+      "data": "data",
+      "folder": "files",
+      "missing": "not-read"
+    },
+    "errors": {
+      "drafts": "First delete their drafts and close their open quotes.",
+      "unpaid": "There are open invoices. You can anonymise the data once they are paid or credited.",
+      "recurring": "First end their recurring invoices."
     }
   }
 }

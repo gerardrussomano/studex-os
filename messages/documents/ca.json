@@ -39,6 +39,7 @@
     "download": "Descarrega en PDF",
     "acceptTitle": "Accepta el pressupost",
     "acceptBody": "Quan l'acceptis, t'enviarem la factura amb les dades de pagament.",
+    "acceptBodyFree": "Quan l'acceptis, t'escriurem amb els passos següents.",
     "name": "El teu nom i cognoms",
     "accept": "Accepta el pressupost",
     "accepting": "S'està enviant…",

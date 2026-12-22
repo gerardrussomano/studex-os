@@ -47,7 +47,8 @@ export async function saveRecurring(v: RecurringValues, userId: string): Promise
     const [after] = before
       ? await tx
           .update(recurringInvoices)
-          .set({ ...row, ...(before.active === "ended" ? { active: "active" as const } : {}) })
+          // Saving never restarts one that is paused or over: that is "resume", which skips the gap.
+          .set(row)
           .where(eq(recurringInvoices.id, before.id))
           .returning()
       : await tx.insert(recurringInvoices).values(row).returning();
@@ -123,6 +124,7 @@ async function runOne(id: string, today: string) {
         projectId: r.projectId,
         language: r.language,
         recurringInvoiceId: r.id,
+        autoDueAt: new Date(),
         serviceDateFrom: period.from,
         serviceDateTo: period.to,
         lines: r.lines.map((l) => ({
@@ -143,14 +145,59 @@ async function runOne(id: string, today: string) {
         active: r.endDate && next > r.endDate ? "ended" : "active",
       })
       .where(eq(recurringInvoices.id, id));
-    return { r, invoice };
+    return invoice.id;
   });
+}
+
+/** Issues and sends one new invoice as its agreement says, and tells us how it went. */
+async function finish(id: string, today: string) {
+  // The claim: two runs at once can't both send it. One that dies is taken up again later.
+  const now = new Date();
+  const [inv] = await db
+    .update(invoices)
+    .set({ autoDueAt: new Date(now.getTime() + 600_000) })
+    .where(and(eq(invoices.id, id), lte(invoices.autoDueAt, now), isNull(invoices.deletedAt)))
+    .returning();
+  if (!inv?.recurringInvoiceId) return;
+  const [r] = await db
+    .select()
+    .from(recurringInvoices)
+    .where(eq(recurringInvoices.id, inv.recurringInvoiceId));
+  let message = "invoice_recurring_draft";
+  try {
+    if (r.autoSend !== "draft") {
+      if (inv.status === "draft") await issueInvoice(id, null, { today });
+      message = "invoice_recurring_issued";
+    }
+    if (r.autoSend === "issue_and_send") {
+      if (!inv.sentAt) {
+        const mail = await invoiceEmail(id);
+        if (!mail.to) throw new UserError("invoices.errors.email");
+        await sendInvoice({ id, ...mail }, null);
+      }
+      message = "invoice_recurring_sent";
+    }
+  } catch (e) {
+    console.error("recurring invoice", e instanceof Error ? e.message : e);
+    message =
+      message === "invoice_recurring_issued"
+        ? "invoice_recurring_unsent"
+        : "invoice_recurring_incomplete";
+  }
+  await notifyTeam({
+    type: "invoice.recurring",
+    message,
+    values: { name: r.name },
+    href: `/invoices/${id}`,
+  });
+  await db.update(invoices).set({ autoDueAt: null }).where(eq(invoices.id, id));
 }
 
 /**
  * The scheduled run. The draft and the next date are saved together, so a run
  * that is repeated never makes the same period twice. Issuing and sending come
- * after: if one fails, the invoice stays as it is and both of us are told.
+ * after, also for invoices that an interrupted run left halfway: if one fails,
+ * the invoice stays as it is and both of us are told.
  */
 export async function runRecurring(today = todayInAmsterdam()): Promise<string[]> {
   const due = await db
@@ -160,35 +207,16 @@ export async function runRecurring(today = todayInAmsterdam()): Promise<string[]
   const made: string[] = [];
   for (const { id } of due)
     for (let i = 0; i < 24; i++) {
-      const run = await runOne(id, today);
-      if (!run) break;
-      made.push(run.invoice.id);
-      let message = "invoice_recurring_draft";
-      try {
-        if (run.r.autoSend !== "draft") {
-          await issueInvoice(run.invoice.id, null, { today });
-          message = "invoice_recurring_issued";
-        }
-        if (run.r.autoSend === "issue_and_send") {
-          const mail = await invoiceEmail(run.invoice.id);
-          if (!mail.to) throw new UserError("invoices.errors.email");
-          await sendInvoice({ id: run.invoice.id, ...mail }, null);
-          message = "invoice_recurring_sent";
-        }
-      } catch (e) {
-        console.error("recurring invoice", e instanceof Error ? e.message : e);
-        message =
-          message === "invoice_recurring_issued"
-            ? "invoice_recurring_unsent"
-            : "invoice_recurring_incomplete";
-      }
-      await notifyTeam({
-        type: "invoice.recurring",
-        message,
-        values: { name: run.r.name },
-        href: `/invoices/${run.invoice.id}`,
-      });
+      const invoiceId = await runOne(id, today);
+      if (!invoiceId) break;
+      made.push(invoiceId);
     }
+  const waiting = await db
+    .select({ id: invoices.id })
+    .from(invoices)
+    .where(and(lte(invoices.autoDueAt, new Date()), isNull(invoices.deletedAt)))
+    .orderBy(asc(invoices.createdAt));
+  for (const { id } of waiting) await finish(id, today);
   return made;
 }
 

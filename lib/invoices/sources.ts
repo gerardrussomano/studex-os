@@ -7,6 +7,7 @@ import { todayInAmsterdam } from "@/lib/format";
 import { docTranslator } from "@/lib/i18n/documents";
 import { localText } from "@/lib/i18n/local-text";
 import { allocate } from "@/lib/vat";
+import { groupHours } from "./hours";
 import { billTo, readParty } from "./party";
 import { createDraft, customerKey, customerRef, type DraftLine } from "./service";
 
@@ -52,26 +53,8 @@ export async function draftFromHours(
 
     const payer = await readParty(tx, await billTo(tx, customerRef(input.customer)));
     const t = docTranslator(payer.language);
-    const groups = new Map<string, { line: DraftLine; minutes: number; ids: string[] }>();
-    for (const e of locked) {
-      const row = projectOf(e.projectId);
-      const key = `${e.projectId}|${e.rateCents}`;
-      const g = groups.get(key) ?? {
-        minutes: 0,
-        ids: [],
-        line: {
-          description: row ? t("lines.projectHours", { name: row.p.name }) : t("lines.hours"),
-          quantity: 0,
-          unitPriceCents: e.rateCents ?? 0,
-          serviceId: row?.p.serviceId,
-          vatCode: row?.vatCode ?? "standard_21",
-        },
-      };
-      g.minutes += e.durationMinutes;
-      g.ids.push(e.id);
-      groups.set(key, g);
-    }
-    const list = [...groups.values()];
+    const list = groupHours(locked);
+    if (list.some((g) => g.rateCents === null)) throw new UserError("invoices.errors.hoursRate");
     const { invoice, lineIds } = await createDraft(
       tx,
       {
@@ -81,10 +64,16 @@ export async function draftFromHours(
         projectId: projectIds.length === 1 ? projectIds[0] : null,
         serviceDateFrom: locked[0].date,
         serviceDateTo: locked.at(-1)!.date,
-        lines: list.map((g) => ({
-          ...g.line,
-          quantity: Math.round((g.minutes / 60) * 1000) / 1000,
-        })),
+        lines: list.map((g): DraftLine => {
+          const row = projectOf(g.projectId);
+          return {
+            description: row ? t("lines.projectHours", { name: row.p.name }) : t("lines.hours"),
+            quantity: g.hours,
+            unitPriceCents: g.rateCents!,
+            serviceId: row?.p.serviceId,
+            vatCode: row?.vatCode ?? "standard_21",
+          };
+        }),
       },
       userId,
     );
@@ -101,21 +90,46 @@ const ref = (p: { customerContactId: string | null; customerOrganisationId: stri
   customerOrganisationId: p.customerOrganisationId,
 });
 
-/** Price of each part of a plan. Percentages work on running totals: 3 × 33,33 % never lose a cent. */
+/**
+ * Price of each part of a plan. Percentages work on running totals: 3 × 33,33 %
+ * never lose a cent. A part that was invoiced keeps what its invoice said; if
+ * the price changed since then, the parts still to come share the difference.
+ */
 export function instalmentAmounts(
-  plan: { id: string; percentBp: number | null; amountCents: number | null }[],
+  plan: {
+    id: string;
+    percentBp: number | null;
+    amountCents: number | null;
+    invoicedCents?: number | null;
+  }[],
   priceCents: number | null,
 ): Map<string, number | null> {
   const out = new Map<string, number | null>();
-  let before = 0;
-  for (const i of plan) {
-    if (i.amountCents !== null) {
-      out.set(i.id, i.amountCents);
-      continue;
+  const share = (parts: typeof plan, whole: number, total: number) => {
+    let before = 0;
+    for (const p of parts) {
+      const after = before + p.percentBp!;
+      out.set(p.id, allocate(before, after, whole, total));
+      before = after;
     }
-    const after = before + (i.percentBp ?? 0);
-    out.set(i.id, priceCents === null ? null : allocate(before, after, 10_000, priceCents));
-    before = after;
+  };
+  const parts = plan.filter((p) => p.amountCents === null);
+  const rows = parts.map((p) => ({ ...p, percentBp: p.percentBp ?? 0 }));
+  if (priceCents === null) for (const p of rows) out.set(p.id, null);
+  else {
+    share(rows, 10_000, priceCents);
+    const total = rows.reduce((n, p) => n + out.get(p.id)!, 0);
+    const done = rows.filter((p) => p.invoicedCents != null);
+    if (done.some((p) => p.invoicedCents !== out.get(p.id))) {
+      const open = rows.filter((p) => p.invoicedCents == null);
+      const weight = open.reduce((n, p) => n + p.percentBp, 0);
+      const left = total - done.reduce((n, p) => n + p.invoicedCents!, 0);
+      share(open, weight, Math.max(0, left));
+    }
+  }
+  for (const p of plan) {
+    if (p.amountCents !== null) out.set(p.id, p.amountCents);
+    if (p.invoicedCents != null) out.set(p.id, p.invoicedCents);
   }
   return out;
 }
@@ -176,7 +190,7 @@ export async function draftFromInstalment(
     );
     await tx
       .update(projectInstalments)
-      .set({ invoiceId: invoice.id })
+      .set({ invoiceId: invoice.id, invoicedCents: amount })
       .where(eq(projectInstalments.id, part.id));
     return invoice.id;
   });

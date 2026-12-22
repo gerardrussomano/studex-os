@@ -10,8 +10,10 @@ import {
   inArray,
   isNull,
   lte,
+  ne,
   or,
   type SQL,
+  sql,
 } from "drizzle-orm";
 import {
   contacts,
@@ -29,6 +31,7 @@ import { recordAudit } from "@/lib/audit";
 import type { BrandFilter } from "@/lib/brand-filter";
 import { fullName } from "@/lib/crm/name";
 import { like } from "@/lib/crm/service";
+import { quarterKey } from "@/lib/dates";
 import { db, type Tx } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import { todayInAmsterdam } from "@/lib/format";
@@ -138,6 +141,7 @@ export interface DraftInput extends CustomerRef {
   projectId?: string | null;
   quoteId?: string | null;
   recurringInvoiceId?: string | null;
+  autoDueAt?: Date | null;
   instalmentLabel?: string | null;
   serviceDateFrom?: string | null;
   serviceDateTo?: string | null;
@@ -221,7 +225,7 @@ export async function releaseSources(tx: Tx, invoiceId: string) {
       .where(inArray(timeEntries.invoiceLineId, ids));
   await tx
     .update(projectInstalments)
-    .set({ invoiceId: null })
+    .set({ invoiceId: null, invoicedCents: null })
     .where(eq(projectInstalments.invoiceId, invoiceId));
 }
 
@@ -255,6 +259,24 @@ export async function setRemindersPaused(id: string, paused: boolean, userId: st
 }
 
 // --- Reading ----------------------------------------------------------------
+/** Quarters and years with issued documents, newest first: "2027-Q1", "2027"… */
+export async function issuedPeriods(today = todayInAmsterdam()): Promise<string[]> {
+  const [{ first }] = await db
+    .select({ first: sql<string | null>`min(${invoices.issueDate})::text` })
+    .from(invoices)
+    .where(and(ne(invoices.status, "draft"), isNull(invoices.deletedAt)));
+  if (!first) return [];
+  const out: string[] = [];
+  for (let y = Number(today.slice(0, 4)); y >= Number(first.slice(0, 4)); y--) {
+    out.push(String(y));
+    for (const q of [4, 3, 2, 1]) {
+      const key = `${y}-Q${q}`;
+      if (key <= quarterKey(today) && key >= quarterKey(first)) out.push(key);
+    }
+  }
+  return out;
+}
+
 export const PAGE_SIZE = 25;
 export const INVOICE_FILTERS = ["draft", "open", "overdue", "paid", "credited"] as const;
 const STATUS: Record<(typeof INVOICE_FILTERS)[number], InvoiceStatus[]> = {
@@ -411,18 +433,34 @@ export async function getInvoice(id: string) {
   const open =
     balancesOf(family.filter((x) => x.status !== "draft")).find((b) => b.invoice.id === id)
       ?.openCents ?? 0;
+  const credits = family.filter((x) => x.creditedInvoiceId === invoice.id);
+  const issued = invoice.kind === "invoice" && invoice.status !== "draft";
+  const [plan] =
+    invoice.quoteId && invoice.projectId
+      ? await db
+          .select({ id: projectInstalments.id })
+          .from(projectInstalments)
+          .where(eq(projectInstalments.projectId, invoice.projectId))
+          .limit(1)
+      : [];
   return {
     invoice,
     tradeName,
     projectName,
     quoteNumber,
+    /** Made from a quote on a project that also has a payment plan: easy to invoice twice. */
+    planned: Boolean(plan),
+    /** Paid beyond the total. With credit notes the difference is open on the note. */
+    overpaidCents:
+      issued && !credits.some((x) => x.status !== "draft")
+        ? Math.max(0, invoice.amountPaidCents - invoice.totalInclCents)
+        : 0,
     customer: invoice.customerSnapshot?.name ?? customerName(c),
     lines,
     payments: paid,
     /** The invoice a credit note corrects. */
     original: invoice.creditedInvoiceId ? family.find((x) => x.id === familyId) : undefined,
-    creditNotes:
-      invoice.kind === "invoice" ? family.filter((x) => x.creditedInvoiceId === invoice.id) : [],
+    creditNotes: credits,
     openCents: open,
   };
 }

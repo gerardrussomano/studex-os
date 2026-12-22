@@ -41,6 +41,20 @@ export async function startCheckout(invoiceId: string): Promise<string> {
   const [inv] = await db.select().from(invoices).where(eq(invoices.id, invoiceId));
   const amountCents = await openAmount(invoiceId);
   if (!p || !inv || amountCents <= 0) throw new UserError("payments.errors.amount");
+  // A second click goes back to the same payment page: two open payments could both be paid.
+  if (inv.paymentProvider === p.name && inv.paymentProviderRef && inv.paymentLinkUrl) {
+    const last = await p.getPayment(inv.paymentProviderRef).catch(() => null);
+    if (last?.status === "open") {
+      if (last.amountCents === amountCents) return inv.paymentLinkUrl;
+      await p
+        .cancel(last.id)
+        .catch((e) => console.error("cancel payment", e instanceof Error ? e.message : e));
+    } else if (last?.status === "paid") {
+      // Paid already, and the message about it hasn't arrived yet.
+      await syncPayment(last.id);
+      if ((await openAmount(invoiceId)) !== amountCents) return startCheckout(invoiceId);
+    }
+  }
   const base = env().APP_URL;
   const local = /\/\/(localhost|127\.|\[::1\])/.test(base);
   const checkout = await p.createCheckout({

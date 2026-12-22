@@ -38,21 +38,24 @@ export function PublicFrame({
   lang,
   children,
 }: {
-  brand: "studex" | "faro";
+  /** Left out when we don't know whose customer it is: no logo then. */
+  brand?: "studex" | "faro";
   lang: string;
   children: React.ReactNode;
 }) {
   return (
     <div
       lang={lang}
-      data-brand={brand}
-      style={publicTheme(brand)}
+      data-brand={brand ?? "studex"}
+      style={publicTheme(brand ?? "studex")}
       className={cn("min-h-dvh", grotesk.variable, mono.variable)}
     >
       <div className="mx-auto w-full max-w-[860px] px-4 py-8 sm:px-8 sm:py-14">
-        <header className="mb-10">
-          {brand === "faro" ? <FaroLogo /> : <StudexLogo variant="navy" />}
-        </header>
+        {brand ? (
+          <header className="mb-10">
+            {brand === "faro" ? <FaroLogo /> : <StudexLogo variant="navy" />}
+          </header>
+        ) : null}
         <main>{children}</main>
       </div>
     </div>

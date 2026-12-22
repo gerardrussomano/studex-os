@@ -79,6 +79,7 @@ export interface ContactFilters {
 function contactWhere(f: ContactFilters): SQL | undefined {
   return and(
     isNull(contacts.deletedAt),
+    isNull(contacts.anonymisedAt),
     f.q
       ? or(
           ilike(sql`concat_ws(' ', ${contacts.firstName}, ${contacts.lastName})`, like(f.q)),
@@ -398,6 +399,7 @@ export async function pipeline(brand: BrandFilter, owner?: string) {
     .from(contacts)
     .where(
       and(
+        isNull(contacts.anonymisedAt),
         isNull(contacts.deletedAt),
         isNotNull(contacts.leadStage),
         owner ? eq(contacts.ownerUserId, owner) : undefined,
@@ -525,7 +527,7 @@ export async function customerOptions() {
     db
       .select({ id: contacts.id, firstName: contacts.firstName, lastName: contacts.lastName })
       .from(contacts)
-      .where(isNull(contacts.deletedAt))
+      .where(and(isNull(contacts.deletedAt), isNull(contacts.anonymisedAt)))
       .orderBy(asc(contacts.firstName), asc(contacts.lastName)),
     db
       .select({ id: organisations.id, name: organisations.name })

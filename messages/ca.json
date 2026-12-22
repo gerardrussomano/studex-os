@@ -1571,7 +1571,7 @@
       "services": "Serveis"
     },
     "zipName": "factures",
-    "exportPdfs": "Descarrega els PDF de {year}",
+    "exportPdfs": "Descarregar tots els PDF d'un període",
     "new": "Crea una factura",
     "newLead": "Es desa com a esborrany. El número s'assigna en emetre-la.",
     "edit": "Edita l'esborrany",
@@ -1626,8 +1626,11 @@
     "sendAgain": "Torna a enviar",
     "sendNow": "Envia el correu",
     "sendTitle": "Envia al client",
-    "sendHelp": "Surt amb el PDF adjunt i un enllaç per pagar.",
-    "sendQuoteHelp": "En enviar-lo rep el número i ja no es pot canviar. Porta el PDF i un enllaç per acceptar-lo.",
+    "sendHelp": {
+      "invoice": "Surt amb el PDF adjunt i un enllaç per pagar.",
+      "credit_note": "Surt amb el PDF adjunt.",
+      "quote": "En enviar-lo rep el número i ja no es pot canviar. Porta el PDF i un enllaç per acceptar-lo."
+    },
     "sent": "Factura enviada.",
     "markSent": "Marca com a enviat",
     "markedSent": "Marcat com a enviat.",
@@ -1754,7 +1757,7 @@
     },
     "recurringNotice": {
       "paused": "Està en pausa: no es creen factures.",
-      "ended": "S'ha acabat. En desar canvis torna a estar activa."
+      "ended": "S'ha acabat: no es creen factures. Prem Reprèn perquè torni a estar activa."
     },
     "recurringNext": "La propera factura es crea el {date}.",
     "end": "Acaba",
@@ -1821,15 +1824,27 @@
       "email": "No hem pogut enviar el correu. Revisa l'adreça.",
       "tooMany": "Has enviat molts correus en una hora. Espera una mica.",
       "pastRun": "Tria avui o una data posterior.",
-      "recurringOver": "L'últim dia ja ha passat. Canvia'l per reprendre-la."
-    }
+      "recurringOver": "L'últim dia ja ha passat. Canvia'l per reprendre-la.",
+      "hoursRate": "Hi ha hores sense tarifa. Posa-n'hi una abans de facturar-les."
+    },
+    "noRate": "Sense tarifa",
+    "noRateHelp": "Les hores sense tarifa no es poden facturar. Posa-n'hi una a Hores, o al projecte abans de registrar-les.",
+    "withdraw": "Anul·lar",
+    "withdrawConfirm": "Ja té número, així que es queda a la llista com a rebutjat.",
+    "replacesQuote": "Quan l'enviïs, el pressupost {number} ja no es podrà acceptar.",
+    "planAlso": "Aquest projecte té un pla de pagaments. Si factures el pressupost sencer, no facturis també els terminis.",
+    "seePlan": "Veure el pla de pagaments",
+    "overpaid": "Han pagat {amount} de més. Torna'ls o acorda-ho amb el client.",
+    "downloadZip": "Descarrega el ZIP"
   },
   "quotes": {
     "errors": {
       "sent": "Ja està enviat i no es pot canviar. Duplica'l.",
       "validUntil": "La data de validesa ja ha passat. Canvia-la.",
       "closed": "Aquest pressupost ja està tancat.",
-      "notAccepted": "El client encara no l'ha acceptat."
+      "notAccepted": "El client encara no l'ha acceptat.",
+      "numbered": "Ja té número i no es pot eliminar. Anul·la'l.",
+      "free": "Aquest pressupost és de 0 €: no hi ha res a facturar."
     }
   },
   "emailTexts": {
@@ -1847,6 +1862,18 @@
       "overdue_first": "Primer recordatori",
       "overdue_second": "Segon recordatori",
       "overdue_final": "Últim recordatori"
+    }
+  },
+  "privacy": {
+    "files": {
+      "data": "dades",
+      "folder": "fitxers",
+      "missing": "no-llegits"
+    },
+    "errors": {
+      "drafts": "Abans elimina'n els esborranys i tanca els pressupostos oberts.",
+      "unpaid": "Té factures pendents. Podràs anonimitzar-ne les dades quan estiguin cobrades o abonades.",
+      "recurring": "Abans finalitza les seves factures recurrents."
     }
   }
 }

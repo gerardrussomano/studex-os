@@ -126,7 +126,7 @@ export const markQuoteSentAction = action(idInput, async ({ id }, user) => {
 });
 export const acceptQuoteAction = action(idInput, async ({ id }, user) => {
   const done = await acceptQuote(id, { name: null, ip: null, userId: user.id });
-  return done ? draftMade(done.invoiceId) : undefined;
+  return done?.invoiceId ? draftMade(done.invoiceId) : undefined;
 });
 export const rejectQuoteAction = action(idInput, async ({ id }, user) => {
   await rejectQuote(id, user.id);

@@ -42,13 +42,22 @@ export interface TotalsLine {
   vatCode: VatCode;
   vatRateBp: number;
 }
-export function documentTotals(lines: TotalsLine[]) {
+export const documentTotals = (lines: TotalsLine[]) =>
+  sumLines(
+    lines.map((l) => {
+      const { exclCents, vatCents } = lineTotals(l.quantity, l.unitPriceCents, l.vatRateBp);
+      return { ...l, lineExclCents: exclCents, lineVatCents: vatCents };
+    }),
+  );
+/** Totals of lines that already have their amounts. */
+export function sumLines(
+  lines: { vatCode: VatCode; vatRateBp: number; lineExclCents: number; lineVatCents: number }[],
+) {
   const rows = new Map<
     string,
     { vatCode: VatCode; rateBp: number; baseCents: number; vatCents: number }
   >();
   for (const l of lines) {
-    const { exclCents, vatCents } = lineTotals(l.quantity, l.unitPriceCents, l.vatRateBp);
     const key = `${l.vatCode}|${l.vatRateBp}`;
     const r = rows.get(key) ?? {
       vatCode: l.vatCode,
@@ -56,8 +65,8 @@ export function documentTotals(lines: TotalsLine[]) {
       baseCents: 0,
       vatCents: 0,
     };
-    r.baseCents += exclCents;
-    r.vatCents += vatCents;
+    r.baseCents += l.lineExclCents;
+    r.vatCents += l.lineVatCents;
     rows.set(key, r);
   }
   const vatBreakdown = [...rows.values()].sort(

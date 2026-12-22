@@ -12,8 +12,9 @@ import { localText } from "@/lib/i18n/local-text";
 import { type DocumentModel, renderDocument } from "@/lib/pdf/document";
 import { retainUntil } from "@/lib/files/retention";
 import { getSetting } from "@/lib/settings";
+import { sumLines } from "@/lib/vat";
 import type { InvoiceRow } from "./balances";
-import { creditOverrun, documentProblems, type Problem } from "./check";
+import { creditOverrun, documentProblems, type Problem, settleVat } from "./check";
 import { formatDocumentNumber, takeNextNumber } from "./numbering";
 import { legalNotesFor, readParty, readSeller, vatContext } from "./party";
 import { priceLines } from "./lines";
@@ -43,7 +44,7 @@ export async function prepare(tx: Tx, inv: InvoiceRow, today: string) {
   const customer = await readParty(tx, inv);
   const vat = await vatContext(tx, today, inv.language);
   const stored = await linesOf(tx, inv.id);
-  const { lines, totals } = priceLines(
+  let { lines, totals } = priceLines(
     stored.map((l) => ({ ...l, quantity: Number(l.quantity) })),
     await ruleFor(tx, inv, today),
   );
@@ -76,6 +77,8 @@ export async function prepare(tx: Tx, inv: InvoiceRow, today: string) {
     for (let i = problems.length - 1; i >= 0; i--) if (!own.has(problems[i])) problems.splice(i, 1);
     if (creditOverrun(original.vatBreakdown, [...others, totals.vatBreakdown]))
       problems.push("creditOverrun");
+    lines = settleVat(original.vatBreakdown, others, lines);
+    totals = sumLines(lines);
   }
   return { seller, customer, snapshot, lines, totals, legalNotes, vatScheme, corrects, problems };
 }

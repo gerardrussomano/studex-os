@@ -27,4 +27,6 @@ export interface PaymentProvider {
   createCheckout(input: CheckoutInput): Promise<{ id: string; url: string }>;
   /** The state of a payment, asked directly to the service. */
   getPayment(id: string): Promise<ProviderPayment | null>;
+  /** Closes a payment nobody finished, so that it can't be paid next to a newer one. */
+  cancel(id: string): Promise<void>;
 }

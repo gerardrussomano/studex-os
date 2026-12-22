@@ -14,7 +14,7 @@ export async function documentFormData() {
     db
       .select()
       .from(contacts)
-      .where(isNull(contacts.deletedAt))
+      .where(and(isNull(contacts.deletedAt), isNull(contacts.anonymisedAt)))
       .orderBy(asc(contacts.firstName), asc(contacts.lastName)),
     db
       .select()

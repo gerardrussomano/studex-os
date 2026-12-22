@@ -113,6 +113,8 @@ export const projectInstalments = pgTable("project_instalments", {
   trigger: text("trigger", { enum: ["start", "admission", "date", "manual"] }).notNull(),
   dueDate: date("due_date"),
   invoiceId: uuid("invoice_id"),
+  /** What was put on its invoice, so that a later price change only moves the rest. */
+  invoicedCents: integer("invoiced_cents"),
   sortOrder: smallint("sort_order").notNull().default(0),
 });
 

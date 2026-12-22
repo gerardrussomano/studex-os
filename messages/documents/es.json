@@ -39,6 +39,7 @@
     "download": "Descargar en PDF",
     "acceptTitle": "Aceptar el presupuesto",
     "acceptBody": "Al aceptarlo, te enviaremos la factura con los datos de pago.",
+    "acceptBodyFree": "Al aceptarlo, te escribiremos con los siguientes pasos.",
     "name": "Tu nombre y apellidos",
     "accept": "Aceptar presupuesto",
     "accepting": "Enviando…",

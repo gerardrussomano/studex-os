@@ -36,7 +36,9 @@ export default async function HoursToInvoicePage() {
       text: [e.projectName, e.notes ?? e.taskTitle ?? t(`time.activities.${e.activity}`)]
         .filter(Boolean)
         .join(" · "),
-      minutes: e.durationMinutes,
+      projectId: e.projectId,
+      durationMinutes: e.durationMinutes,
+      rateCents: e.rateCents,
       valueCents: e.valueCents,
     });
     groups.set(key, g);

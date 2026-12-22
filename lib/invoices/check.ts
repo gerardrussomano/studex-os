@@ -79,3 +79,38 @@ export function creditOverrun(invoice: Base[], notes: Base[][]): boolean {
   for (const b of notes.flat()) left.set(key(b), (left.get(key(b)) ?? 0) + b.baseCents);
   return [...left.values()].some((n) => n < 0);
 }
+
+/**
+ * VAT is rounded per line, so credit notes for parts of a line can come a cent
+ * short of (or over) what the invoice charged. The note that brings a rate's
+ * base to zero takes exactly the VAT that is left. Returns the lines corrected.
+ */
+export function settleVat<T extends Base & { vatCents: number }, L extends CreditLine>(
+  invoice: T[],
+  others: T[][],
+  lines: L[],
+): L[] {
+  const out = lines.map((l) => ({ ...l }));
+  const sum = (rows: (Base & { vatCents: number })[], b: Base) =>
+    rows
+      .filter((r) => r.vatCode === b.vatCode && r.rateBp === b.rateBp)
+      .reduce((n, r) => ({ base: n.base + r.baseCents, vat: n.vat + r.vatCents }), {
+        base: 0,
+        vat: 0,
+      });
+  for (const b of invoice) {
+    const before = sum([...invoice, ...others.flat()], b);
+    const own = out.filter((l) => l.vatCode === b.vatCode && l.vatRateBp === b.rateBp);
+    const base = own.reduce((n, l) => n + l.lineExclCents, 0);
+    if (!own.length || before.base + base !== 0) continue;
+    const vat = own.reduce((n, l) => n + l.lineVatCents, 0);
+    own.at(-1)!.lineVatCents -= before.vat + vat;
+  }
+  return out;
+}
+interface CreditLine {
+  vatCode: string;
+  vatRateBp: number;
+  lineExclCents: number;
+  lineVatCents: number;
+}

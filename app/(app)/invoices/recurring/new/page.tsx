@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/brand/page-header";
 import { DocumentForm } from "@/components/invoices/document-form";
 import { requireUser } from "@/lib/auth/session";
 import { getBrandFilter } from "@/lib/brand-filter";
+import { addDays } from "@/lib/dates";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { newDocumentDefaults } from "@/lib/invoices/defaults";
 import { documentFormData } from "@/lib/invoices/form";
@@ -31,7 +32,8 @@ export default async function NewRecurringPage({
           ...d,
           name: "",
           interval: "monthly",
-          nextRunDate: d.today,
+          // The run of today may be over already.
+          nextRunDate: addDays(d.today, 1),
           endDate: "",
           autoSend: "draft",
         }}

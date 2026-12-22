@@ -111,6 +111,8 @@ export async function deleteQuote(id: string, userId: string) {
   await db.transaction(async (tx) => {
     const before = await lock(tx, id);
     if (before.status !== "draft") throw new UserError("quotes.errors.sent");
+    // Its number was given out: it is withdrawn instead, so the series has no gap.
+    if (before.number) throw new UserError("quotes.errors.numbered");
     await tx.update(quotes).set({ deletedAt: new Date() }).where(eq(quotes.id, id));
     await recordAudit({ userId, action: "delete", entityType: "quote", entityId: id, before }, tx);
   });
@@ -132,6 +134,7 @@ export async function duplicateQuote(id: string, userId: string): Promise<string
         introText: q.introText,
         notes: q.notes,
         validUntil: addDays(today, 30),
+        replacesQuoteId: q.status === "draft" ? null : q.id,
         createdBy: userId,
       })
       .returning();
@@ -196,6 +199,10 @@ async function modelOf(tx: Tx, q: QuoteRow, stored: QuoteLine[], today: string) 
     lines,
     legalNotes: legalNotesFor(lines, vat),
     ...totals,
+    // Once sent it says what the customer was sent, whatever changes later.
+    ...(q.status !== "draft" && q.sellerSnapshot && q.customerSnapshot
+      ? { seller: q.sellerSnapshot, customer: q.customerSnapshot, legalNotes: q.legalNotes }
+      : {}),
   };
   return { quote: q, model, problems, tradeName: seller.tradeName, customer };
 }
@@ -242,7 +249,7 @@ async function finalise(id: string, userId: string, today: string) {
     if (!before.validUntil || before.validUntil < today)
       throw new UserError("quotes.errors.validUntil");
     const stored = await linesOf(tx, id);
-    const { problems } = await modelOf(tx, before, stored, today);
+    const { problems, model } = await modelOf(tx, before, stored, today);
     if (problems.length) throw new UserError("invoices.errors.incomplete");
     await writeLines(
       tx,
@@ -268,6 +275,9 @@ async function finalise(id: string, userId: string, today: string) {
         ...numbered,
         status: "sent",
         issueDate: today,
+        sellerSnapshot: model.seller,
+        customerSnapshot: model.customer,
+        legalNotes: model.legalNotes,
         acceptTokenHash: sha256(quoteToken(id)),
         pdfFileId: null,
       })
@@ -280,7 +290,28 @@ async function finalise(id: string, userId: string, today: string) {
   });
 }
 async function wentOut(q: QuoteRow, userId: string) {
-  await db.update(quotes).set({ sentAt: new Date() }).where(eq(quotes.id, q.id));
+  await db.transaction(async (tx) => {
+    await tx.update(quotes).set({ sentAt: new Date() }).where(eq(quotes.id, q.id));
+    if (!q.replacesQuoteId) return;
+    // A new version for the same customer: the old link can no longer be accepted.
+    const old = await lock(tx, q.replacesQuoteId).catch(() => null);
+    if (
+      !old ||
+      (old.status !== "sent" && old.status !== "expired") ||
+      old.customerContactId !== q.customerContactId ||
+      old.customerOrganisationId !== q.customerOrganisationId
+    )
+      return;
+    const [after] = await tx
+      .update(quotes)
+      .set({ status: "rejected" })
+      .where(eq(quotes.id, old.id))
+      .returning();
+    await recordAudit(
+      { userId, action: "update", entityType: "quote", entityId: old.id, before: old, after },
+      tx,
+    );
+  });
   const leads = await db
     .select({ id: contacts.id })
     .from(contacts)
@@ -323,6 +354,7 @@ export async function sendQuote(
   const [current] = await db.select().from(quotes).where(eq(quotes.id, v.id));
   const first = current?.status === "draft";
   if (first) await finalise(v.id, userId, todayInAmsterdam());
+  let sent: QuoteRow;
   try {
     const pdf = await quotePdf(v.id);
     const { quote, tradeName } = await quoteModel(v.id);
@@ -340,7 +372,7 @@ export async function sendQuote(
       entityType: "quote",
       entityId: v.id,
     });
-    if (first) await wentOut(quote, userId);
+    sent = quote;
   } catch (e) {
     // It never went out: back to a draft that can still be changed.
     if (first)
@@ -350,6 +382,8 @@ export async function sendQuote(
         .where(and(eq(quotes.id, v.id), eq(quotes.status, "sent")));
     throw e;
   }
+  // The customer has it: whatever fails from here on, it stays sent.
+  if (first) await wentOut(sent, userId);
 }
 /** Sent another way: number, PDF and link without an email. */
 export async function markQuoteSent(id: string, userId: string) {
@@ -399,7 +433,8 @@ export async function acceptQuote(
       { userId: by.userId, action: "update", entityType: "quote", entityId: id, before, after },
       tx,
     );
-    const invoiceId = await draftIn(tx, after, by.userId, today);
+    // Nothing to charge: there is no invoice to make.
+    const invoiceId = after.totalInclCents ? await draftIn(tx, after, by.userId, today) : null;
     const party = await readParty(tx, after);
     return { quote: after, invoiceId, name: by.name ?? party.snapshot.name };
   });
@@ -407,7 +442,7 @@ export async function acceptQuote(
     await notifyTeam({
       type: "quote.accepted",
       values: { name: accepted.name, number: accepted.quote.number! },
-      href: `/invoices/${accepted.invoiceId}`,
+      href: accepted.invoiceId ? `/invoices/${accepted.invoiceId}` : `/invoices/quotes/${id}`,
     });
   return accepted;
 }
@@ -447,13 +482,15 @@ export const invoiceFromQuote = (id: string, userId: string) =>
     const q = await lock(tx, id);
     if (q.status !== "accepted" && q.status !== "converted")
       throw new UserError("quotes.errors.notAccepted");
+    if (!q.totalInclCents) throw new UserError("quotes.errors.free");
     return draftIn(tx, q, userId, todayInAmsterdam());
   });
 
 export async function rejectQuote(id: string, userId: string) {
   await db.transaction(async (tx) => {
     const before = await lock(tx, id);
-    if (before.status !== "sent" && before.status !== "expired")
+    const numbered = before.status === "draft" && before.number;
+    if (before.status !== "sent" && before.status !== "expired" && !numbered)
       throw new UserError("quotes.errors.closed");
     const [after] = await tx
       .update(quotes)
@@ -533,6 +570,16 @@ export async function getQuote(id: string) {
     .leftJoin(projects, eq(projects.id, quotes.projectId))
     .where(and(eq(quotes.id, id), isNull(quotes.deletedAt)));
   if (!row) return null;
-  const [lines, invoice] = await Promise.all([linesOf(db, id), invoiceOfQuote(db, id)]);
-  return { ...row, lines, invoice };
+  const old = row.quote.replacesQuoteId;
+  const [lines, invoice, [replaces]] = await Promise.all([
+    linesOf(db, id),
+    invoiceOfQuote(db, id),
+    old
+      ? db
+          .select()
+          .from(quotes)
+          .where(and(eq(quotes.id, old), inArray(quotes.status, ["sent", "expired"])))
+      : [],
+  ]);
+  return { ...row, lines, invoice, /** The open quote it takes the place of. */ replaces };
 }

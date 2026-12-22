@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DocumentPreview } from "@/components/invoices/document-preview";
 import { AcceptForm } from "@/components/public/accept-form";
+import { PublicMessage } from "@/components/public/message";
 import { PublicFrame } from "@/components/public/frame";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -26,7 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PublicQuotePage({ params }: Props) {
   const { token } = await params;
-  if (!(await rateLimit(`public:${await clientIp()}`, 60, 600))) notFound();
+  if (!(await rateLimit(`public:${await clientIp()}`, 60, 600)))
+    return <PublicMessage message="errors.busy" />;
   const found = await quoteByToken(token);
   if (!found) notFound();
   const { quote: q, model, tradeName } = await quoteModel(found.id);
@@ -68,7 +70,7 @@ export default async function PublicQuotePage({ params }: Props) {
         {q.status === "sent" && !expired ? (
           <Card>
             <CardTitle>{p("acceptTitle")}</CardTitle>
-            <p className="mt-1">{p("acceptBody")}</p>
+            <p className="mt-1">{p(model.totalInclCents ? "acceptBody" : "acceptBodyFree")}</p>
             <AcceptForm
               token={token}
               labels={{

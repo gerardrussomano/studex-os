@@ -11,14 +11,14 @@ export function SendDialog({
   action,
   trigger,
   variant,
-  quote,
+  kind = "invoice",
 }: {
   id: string;
   mail: { to: string; subject: string; body: string };
   action: ComponentProps<typeof FormDialog>["action"];
   trigger: string;
   variant?: ComponentProps<typeof FormDialog>["triggerVariant"];
-  quote?: boolean;
+  kind?: "invoice" | "credit_note" | "quote";
 }) {
   const t = useTranslations("invoices");
   return (
@@ -27,7 +27,7 @@ export function SendDialog({
       trigger={trigger}
       triggerVariant={variant}
       title={t("sendTitle")}
-      description={t(quote ? "sendQuoteHelp" : "sendHelp")}
+      description={t(`sendHelp.${kind}`)}
       action={action}
       hidden={{ id }}
       defaults={mail}

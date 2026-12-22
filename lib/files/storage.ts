@@ -1,5 +1,5 @@
 import "server-only";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { UserError } from "@/lib/errors";
 
@@ -11,6 +11,8 @@ import { UserError } from "@/lib/errors";
 export interface FileStorage {
   put(pathname: string, data: Uint8Array, contentType: string): Promise<void>;
   get(pathname: string): Promise<Buffer | null>;
+  /** For good. Only for personal data that has to go; everything else is a soft delete. */
+  remove(pathnames: string[]): Promise<void>;
 }
 
 const blobStorage: FileStorage = {
@@ -28,6 +30,10 @@ const blobStorage: FileStorage = {
     const res = await get(pathname, { access: "private" });
     if (!res || !res.stream) return null;
     return Buffer.from(await new Response(res.stream).arrayBuffer());
+  },
+  async remove(pathnames) {
+    const { del } = await import("@vercel/blob");
+    if (pathnames.length) await del(pathnames);
   },
 };
 
@@ -50,6 +56,9 @@ function localStorage(root: string): FileStorage {
         if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
         throw e;
       }
+    },
+    async remove(pathnames) {
+      for (const p of pathnames) await rm(full(p), { force: true });
     },
   };
 }
