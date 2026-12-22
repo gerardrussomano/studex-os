@@ -43,6 +43,8 @@ async function main() {
   await seedTime(ctx, crm);
   const { seedBook } = await import("./demo-book");
   await seedBook(ctx, crm);
+  const { seedInvoices } = await import("./demo-invoices");
+  await seedInvoices(ctx, crm);
   console.log("demo seed: ok");
 }
 main().then(

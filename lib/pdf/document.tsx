@@ -1,7 +1,12 @@
 import "server-only";
 import { Document, Page, renderToBuffer, Text, View } from "@react-pdf/renderer";
+import {
+  docMoney as money,
+  docQuantity as quantity,
+  lineVatText,
+  rateText,
+} from "@/lib/invoices/show";
 import type { PartySnapshot, VatBreakdownRow } from "@/db/schema";
-import { formatMoney, formatNumber } from "@/lib/format";
 import { type DocLanguage, docTranslator, formatDocDate } from "@/lib/i18n/documents";
 import { PdfLogo, type PdfBrand, pdfTheme } from "./theme";
 
@@ -40,11 +45,6 @@ export interface DocumentModel {
   footer?: string | null;
 }
 
-const money = (cents: number) => formatMoney(cents, { decimals: "always" });
-const quantity = (n: number) =>
-  formatNumber(n, Number.isInteger(n) ? 0 : (String(n).split(".")[1]?.length ?? 0));
-export const rateText = (bp: number) => formatNumber(bp / 100, bp % 100 ? 1 : 0);
-
 /** Invoice, credit note or quote in the trade name's design. */
 export async function renderDocument(m: DocumentModel): Promise<Buffer> {
   const theme = pdfTheme(m.brand);
@@ -63,12 +63,7 @@ export async function renderDocument(m: DocumentModel): Promise<Buffer> {
     [t("validUntil"), m.validUntil ? date(m.validUntil) : null],
     [t("service"), service],
   ].filter((f): f is [string, string] => Boolean(f[1]));
-  const vatText = (l: { vatCode: string; vatRateBp: number }) =>
-    l.vatCode === "exempt"
-      ? t("exemptShort")
-      : l.vatCode === "reverse_charge_eu"
-        ? t("reverseShort")
-        : `${rateText(l.vatRateBp)} %`;
+  const vatText = (l: { vatCode: string; vatRateBp: number }) => lineVatText(l, t);
   const charged = m.vatBreakdown.filter((b) => b.rateBp > 0 || b.vatCode === "zero");
   const cols = [
     { key: "description", width: 5.2, right: false },

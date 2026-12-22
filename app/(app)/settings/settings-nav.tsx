@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/settings/trade-names", key: "tradeNames" },
   { href: "/settings/tax", key: "tax" },
   { href: "/settings/categories", key: "categories" },
+  { href: "/settings/emails", key: "emails" },
   { href: "/settings/profile", key: "profile" },
 ] as const;
 

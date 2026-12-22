@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { PageHeader } from "@/components/brand/page-header";
 import { PeriodNav } from "@/components/calendar/period-nav";
 import { EntryDialog } from "@/components/time/entry-dialog";
 import { HoursCriterion } from "@/components/time/hours-criterion";
 import { TimerCard } from "@/components/time/timer-card";
 import { Timesheet } from "@/components/time/timesheet";
+import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { ParamChips } from "@/components/ui/param-controls";
 import { getTeam, requireUser } from "@/lib/auth/session";
@@ -38,7 +40,14 @@ export default async function TimePage({ searchParams }: { searchParams: Promise
     <>
       <PageHeader
         title={t("nav.time")}
-        actions={<EntryDialog defaults={{ userId: who, date }} />}
+        actions={
+          <>
+            <Button asChild variant="quiet" size="sm">
+              <Link href="/invoices/hours">{t("invoices.tabs.hours")}</Link>
+            </Button>
+            <EntryDialog defaults={{ userId: who, date }} />
+          </>
+        }
       />
       <TimeTabs current="/time" />
       <div className="grid gap-8">

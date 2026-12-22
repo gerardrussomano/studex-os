@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
+import { UserError } from "@/lib/errors";
 
 /** RFC 5987 Content-Disposition with an ASCII fallback. */
 export function disposition(kind: "inline" | "attachment", name: string): string {
@@ -26,3 +27,21 @@ export function sameOrigin(req: Request): boolean {
 }
 export const jsonError = (error: string, status: number) =>
   NextResponse.json({ error }, { status });
+
+/** A document to read in the browser. */
+export async function pdfResponse(read: () => Promise<{ name: string; data: Uint8Array }>) {
+  try {
+    const { name, data } = await read();
+    return new Response(new Uint8Array(data), {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": disposition("inline", name),
+        "Cache-Control": "private, no-store",
+      },
+    });
+  } catch (e) {
+    if (e instanceof UserError && e.message === "common.notFound")
+      return jsonError("not_found", 404);
+    throw e;
+  }
+}

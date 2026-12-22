@@ -63,6 +63,21 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 48. **An import can be undone** while none of its transactions is linked. Supplier matching ignores legal forms and countries ("Google Ireland Limited" matches on "Google").
 49. **Manual EU income** without a customer VAT number appears in the ICP list as "VAT number missing" instead of being left out.
 
+## Phase 5: quotes and invoices
+
+50. **An invoice follows the KOR rules of its issue date.** Under the KOR every line is exempt and the document carries the exemption line from Settings. Confirm with the accountant how lines that are exempt for another reason should be worded.
+51. **Nothing is issued while something is missing.** The page lists what the law asks for (company details, customer address, date of the service, a customer VAT number for a reverse charge, the legal line in the document's language) and links to where to fill it in.
+52. **Quotes get their number when they are sent,** not when they are drafted. If the email fails, the number stays with that quote and sending again uses it.
+53. **A credit note keeps the customer and VAT rates of its invoice** and can't credit more than what is left of it. When an invoice is credited in full, its hours, instalment and quote can be invoiced again.
+54. **Instalments by percentage** are worked out on the running total of the project price excluding VAT, so the parts always add up to the price.
+55. **Reminders for late invoices:** only the latest stage reached goes out, once, and only for invoices that were really sent. They can be paused per invoice.
+56. **Recurring invoices** keep their day of the month (31 January, 28 February, 31 March). Each prepares a draft, issues or issues and sends, as chosen. If something is missing, a draft stays behind with a notification.
+57. **Public links** (`/q/…`, `/pay/…`) are signed with `AUTH_SECRET`. Changing that secret stops every link already sent. Accepting a quote stores the name, the time and the IP address.
+58. **Mollie** tells us only that "something changed"; the app then reads the payment back with its own key and records the difference, so repeated or out-of-order messages do no harm and refunds are recorded too. The code was written against Mollie's official client types and tested with a stand-in, not with the live service. Without `MOLLIE_API_KEY` the pay page shows only the bank details.
+59. **Bizum** is a method in Mollie's API, marked beta. Mollie's help centre asks for a Spanish business bank account, so ask Mollie whether a Dutch company qualifies before promising it.
+60. **PDFs are stored when issued.** Without file storage (`BLOB_READ_WRITE_TOKEN` on Vercel) they are made each time from the frozen data, and stored by the hourly run once storage exists.
+61. **One database connection per server on Vercel.** Code inside a transaction must never use another connection. `pnpm test:pool` runs the database tests with one connection to catch it.
+
 ## Open items
 
 - **Logos**: `brand/*/logos` contains no files yet; placeholders render instead. Drop the SVGs in and run `pnpm tokens`.

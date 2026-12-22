@@ -56,6 +56,11 @@ export default async function OrganisationPage({ params }: Props) {
               <Button asChild variant="ghost" size="sm">
                 <Link href={`/contacts/organisations/${id}/edit`}>{t("common.edit")}</Link>
               </Button>
+              <Button asChild variant="ghost" size="sm">
+                <Link href={`/invoices/quotes/new?customer=organisation:${id}`}>
+                  {t("invoices.newQuote")}
+                </Link>
+              </Button>
               <Button asChild size="sm">
                 <Link href={`/projects/new?customer=organisation:${id}`}>{t("projects.new")}</Link>
               </Button>

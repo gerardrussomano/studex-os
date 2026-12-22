@@ -71,6 +71,12 @@ export interface FormSection {
   fields: FieldDef[];
 }
 type Values = Record<string, unknown>;
+/** Lets a form react to what the person just changed (choose a service, fill its price). */
+export type FieldChange = (
+  name: string,
+  value: unknown,
+  form: { set: (name: string, value: unknown) => void; get: (name: string) => unknown },
+) => void;
 
 /** Reads "rows.0.label"-style paths out of react-hook-form's error tree. */
 function errorAt(errors: FieldErrors<Values>, path: string): string | undefined {
@@ -286,6 +292,8 @@ export function EntityForm({
   submitVariant = "primary",
   fill,
   fillOver,
+  onFieldChange,
+  summary,
 }: {
   sections: FormSection[];
   defaults?: Values;
@@ -304,6 +312,9 @@ export function EntityForm({
   fill?: Values | null;
   /** …and these, whose default is just a starting point (today, the usual rate). */
   fillOver?: readonly string[];
+  onFieldChange?: FieldChange;
+  /** Shown above the button, worked out from what is typed. */
+  summary?: (values: Values) => ReactNode;
 }) {
   const t = useTranslations();
   const router = useRouter();
@@ -345,7 +356,14 @@ export function EntityForm({
     }),
   );
   const ctx: Ctx = {
-    register: form.register,
+    register: ((name: string) =>
+      form.register(name, {
+        onChange: (e: { target: { value: unknown } }) =>
+          onFieldChange?.(name, e.target.value, {
+            set: (k, v) => setValue(k, v, { shouldDirty: true }),
+            get: (k) => getValues(k),
+          }),
+      })) as UseFormRegister<Values>,
     control: form.control,
     errors: form.formState.errors,
     errorText,
@@ -365,6 +383,7 @@ export function EntityForm({
           </div>
         </Wrap>
       ))}
+      {summary?.(values)}
       {children}
       <div className="flex justify-end">
         <Button

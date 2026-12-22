@@ -1,21 +1,16 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { z } from "zod";
 import { signIn } from "@/lib/auth";
+import { clientIp } from "@/lib/http-client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { authMethods, env } from "@/lib/env";
 import { isAllowedEmail, normaliseEmail } from "@/lib/auth/allow-list";
 
 function safeNext(next: unknown): string {
   return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/";
-}
-
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 }
 
 export async function signInWithGoogleAction(formData: FormData) {

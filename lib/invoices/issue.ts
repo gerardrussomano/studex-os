@@ -18,7 +18,7 @@ import { formatDocumentNumber, takeNextNumber } from "./numbering";
 import { legalNotesFor, readParty, readSeller, vatContext } from "./party";
 import { priceLines } from "./lines";
 import { syncInvoice } from "./payments";
-import { createDraft, linesOf, lockDraft, releaseSources, ruleFor, writeLines } from "./service";
+import { linesOf, lockDraft, releaseSources, ruleFor, writeLines } from "./service";
 
 /** The other issued credit notes of an invoice. */
 const notesOf = (tx: Tx | typeof db, invoiceId: string, except: string) =>

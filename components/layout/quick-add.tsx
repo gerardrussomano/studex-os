@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Clock, Plus, Receipt, SquareCheckBig } from "lucide-react";
+import { Clock, FileText, Plus, Receipt, SquareCheckBig } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { quickTaskAction } from "@/app/(app)/tasks/actions";
@@ -15,6 +15,12 @@ type View = "menu" | "task" | "hours";
 const items = [
   { key: "task", icon: SquareCheckBig },
   { key: "hours", icon: Clock },
+] as const;
+
+/** These have a page of their own. */
+const pages = [
+  { key: "receipt", href: "/book/expenses/new", icon: Receipt },
+  { key: "invoice", href: "/invoices/new", icon: FileText },
 ] as const;
 
 /** Opens quick add from anywhere (e.g. the sidebar button). */
@@ -107,19 +113,21 @@ export function QuickAdd({
                   </button>
                 </li>
               ))}
-              <li className="border-b border-line">
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    router.push("/book/expenses/new");
-                  }}
-                  className="flex w-full items-center gap-4 py-4 text-left font-medium text-navy-ink hover:underline"
-                >
-                  <Receipt className="size-5 text-sky-ink" aria-hidden="true" />
-                  {t("quickAdd.receipt")}
-                </button>
-              </li>
+              {pages.map(({ key, href, icon: Icon }) => (
+                <li key={key} className="border-b border-line">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      router.push(href);
+                    }}
+                    className="flex w-full items-center gap-4 py-4 text-left font-medium text-navy-ink hover:underline"
+                  >
+                    <Icon className="size-5 text-sky-ink" aria-hidden="true" />
+                    {t(`quickAdd.${key}`)}
+                  </button>
+                </li>
+              ))}
             </ul>
           ) : view === "task" ? (
             <EntityForm

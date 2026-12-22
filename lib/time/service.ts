@@ -180,6 +180,7 @@ export async function listEntries(f: EntryFilters) {
       userName: users.name,
       userEmail: users.email,
       projectName: projects.name,
+      tradeName: tradeNames.name,
       taskTitle: tasks.title,
       contactId: customerContact,
       organisationId: customerOrg,
@@ -201,6 +202,7 @@ export async function listEntries(f: EntryFilters) {
     ({ entry, firstName, lastName, organisationName, userName, userEmail, ...r }) => ({
       ...entry,
       projectName: r.projectName,
+      tradeName: r.tradeName,
       taskTitle: r.taskTitle,
       userName: userName ?? userEmail,
       customerRef: r.contactId

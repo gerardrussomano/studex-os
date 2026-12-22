@@ -113,3 +113,20 @@
   color: var(--sky-ink);
   text-decoration: underline;
 }
+
+/* Public pages of Faro: its typefaces, and labels in mono without capitals. */
+[data-brand="faro"] {
+  /* Newsreader is for long reading only in this brand, never for headings. */
+  --font-sans: var(--font-familjen), "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-sans);
+  font-family: var(--font-sans);
+}
+[data-brand="faro"] :is(.type-title, .type-subtitle, .type-display) {
+  font-weight: 600;
+}
+[data-brand="faro"] .type-eyebrow {
+  font-family: var(--font-plex), monospace;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}

@@ -62,6 +62,11 @@ export default async function ContactPage({ params }: Props) {
               <Button asChild variant="ghost" size="sm">
                 <Link href={`/contacts/${id}/edit`}>{t("common.edit")}</Link>
               </Button>
+              <Button asChild variant="ghost" size="sm">
+                <Link href={`/invoices/quotes/new?customer=contact:${id}`}>
+                  {t("invoices.newQuote")}
+                </Link>
+              </Button>
               <Button asChild size="sm">
                 <Link href={`/projects/new?customer=contact:${id}`}>{t("projects.new")}</Link>
               </Button>

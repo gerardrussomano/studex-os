@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 export function Details({ items }: { items: [string, ReactNode][] }) {
   const shown = items.filter(([, v]) => v !== null && v !== undefined && v !== "" && v !== false);
   return (
-    <dl className="border-t border-line">
+    <dl className="@container border-t border-line">
       {shown.map(([k, v]) => (
         <div
           key={k}
-          className="grid gap-x-4 border-b border-line py-3 sm:grid-cols-[minmax(0,11rem)_1fr]"
+          className="grid gap-x-4 border-b border-line py-3 @md:grid-cols-[minmax(0,11rem)_1fr]"
         >
           <dt className="text-[0.92rem] text-muted">{k}</dt>
           <dd className="min-w-0 break-words text-navy-ink">{v}</dd>

@@ -9,7 +9,7 @@ import {
 } from "@/db/schema";
 import { getCompany } from "@/lib/company";
 import { fullName } from "@/lib/crm/name";
-import { db, type Tx } from "@/lib/db";
+import { type db, type Tx } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import type { DocLanguage } from "@/lib/i18n/documents";
 import { getSetting } from "@/lib/settings";
