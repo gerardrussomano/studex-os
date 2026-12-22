@@ -1,12 +1,16 @@
 import "server-only";
 import { eq } from "drizzle-orm";
-import { db } from "@/lib/db";
+import { db, type Tx } from "@/lib/db";
 import { settings } from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
 import { parseSetting, settingsDefaults, type SettingKey, type SettingValue } from "./schema";
 
-export async function getSetting<K extends SettingKey>(key: K): Promise<SettingValue<K>> {
-  const [row] = await db.select().from(settings).where(eq(settings.key, key));
+/** Inside a transaction pass `tx`: on Vercel there is a single connection, and it is taken. */
+export async function getSetting<K extends SettingKey>(
+  key: K,
+  reader: Tx | typeof db = db,
+): Promise<SettingValue<K>> {
+  const [row] = await reader.select().from(settings).where(eq(settings.key, key));
   if (!row) return settingsDefaults[key];
   return parseSetting(key, row.value);
 }

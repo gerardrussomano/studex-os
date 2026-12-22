@@ -78,7 +78,10 @@ export async function recordPayment(tx: Tx, p: PaymentInput, userId: string | nu
   if (inv.status === "draft") throw new UserError("payments.errors.draft");
   const credited = inv.kind === "invoice" ? await creditedCents(tx, inv.id) : 0;
   const open = inv.totalInclCents + credited - inv.amountPaidCents;
-  const wrongSign = p.amountCents === 0 || p.amountCents < 0 !== inv.totalInclCents < 0;
+  // An online refund or chargeback takes back money of an invoice.
+  const wrongSign =
+    p.amountCents === 0 ||
+    (p.provider !== "mollie" && p.amountCents < 0 !== inv.totalInclCents < 0);
   // Money that really arrived is always recorded; a typed amount can't exceed what is open.
   if (
     wrongSign ||

@@ -13,7 +13,7 @@ const globalForDb = globalThis as unknown as { __studexSql?: postgres.Sql };
 const client =
   globalForDb.__studexSql ??
   postgres(env().DATABASE_URL, {
-    max: process.env.VERCEL ? 1 : 10,
+    max: Number(process.env.DB_POOL_MAX) || (process.env.VERCEL ? 1 : 10),
     prepare: false,
     idle_timeout: 20,
   });

@@ -42,11 +42,11 @@ import { UserError } from "@/lib/errors";
 import { cancelRemindersOf } from "@/lib/reminders/service";
 import { createProject, type Delegated, notifyTemplateTasks } from "@/lib/projects/service";
 import type { LeadStage } from "./constants";
+import { fullName } from "./name";
 import type { ContactValues, OrganisationValues } from "./schemas";
 
 export const PAGE_SIZE = 25;
-export const fullName = (c: { firstName: string; lastName: string | null }) =>
-  [c.firstName, c.lastName].filter(Boolean).join(" ");
+export { fullName };
 
 /** Escapes % and _ so a search for "50%" is literal. */
 export const like = (q: string) => `%${q.trim().replace(/[\\%_]/g, "\\$&")}%`;

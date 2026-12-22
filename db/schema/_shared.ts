@@ -34,5 +34,6 @@ export const paymentMethod = pgEnum("payment_method", [
   "ideal",
   "sepa_direct_debit",
   "paypal",
+  "bizum",
   "other",
 ]);

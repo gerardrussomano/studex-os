@@ -1028,7 +1028,8 @@
       "quote_accepted": "Pressupost acceptat, {channel}",
       "invoice_paid": "Factura pagada, {channel}",
       "digest_daily": "Resum de cada matí, {channel}",
-      "digest_weekly": "Resum de finances dels dilluns, {channel}"
+      "digest_weekly": "Resum de finances dels dilluns, {channel}",
+      "invoice_recurring": "Factura recurrent, {channel}"
     },
     "types": {
       "task_delegated": {
@@ -1058,6 +1059,34 @@
       "tasks_delegated": {
         "title": "{name} t’ha assignat {count} tasques de «{project}»",
         "body": "{titles}"
+      },
+      "invoice_recurring_draft": {
+        "title": "Esborrany preparat: {name}",
+        "body": "Revisa la factura recurrent i emet-la."
+      },
+      "invoice_recurring_issued": {
+        "title": "Factura emesa: {name}",
+        "body": "Ja té número. Falta enviar-la."
+      },
+      "invoice_recurring_sent": {
+        "title": "Factura enviada: {name}",
+        "body": "L'hem emesa i enviada al client."
+      },
+      "invoice_recurring_unsent": {
+        "title": "No hem pogut enviar la factura de {name}",
+        "body": "Està emesa. Revisa l'adreça de correu i envia-la a mà."
+      },
+      "invoice_recurring_incomplete": {
+        "title": "Falta informació per emetre {name}",
+        "body": "Hem deixat un esborrany. Completa'l i emet-lo."
+      },
+      "invoice_part_paid": {
+        "title": "Pagament rebut de la factura {number}",
+        "body": "{name} ha pagat {amount}. Encara en queda una part."
+      },
+      "invoice_refunded": {
+        "title": "Diners retornats de la factura {number}",
+        "body": "S'han retornat {amount}. Revisa la factura."
       }
     }
   },
@@ -1307,7 +1336,8 @@
     "ideal": "iDEAL",
     "sepa_direct_debit": "Domiciliació SEPA",
     "paypal": "PayPal",
-    "other": "Un altre"
+    "other": "Un altre",
+    "bizum": "Bizum"
   },
   "vatCodes": {
     "standard_21": "Tipus general (21 %)",

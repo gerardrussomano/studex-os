@@ -5,6 +5,10 @@ import { isAllowedEmail } from "@/lib/auth/allow-list";
 import { amsterdamParts, isoWeekday } from "@/lib/dates";
 import { sendDailyDigest, sendWeeklyDigest } from "@/lib/email/digest";
 import { env } from "@/lib/env";
+import { storeMissingPdfs } from "@/lib/invoices/issue";
+import { runRecurring } from "@/lib/invoices/recurring";
+import { sendOverdueReminders } from "@/lib/invoices/send";
+import { expireQuotes } from "@/lib/quotes/service";
 import { sendDueReminders, syncReminders } from "@/lib/reminders/service";
 import { getSetting } from "@/lib/settings";
 import { runOnce } from "./run";
@@ -27,6 +31,10 @@ export async function runDaily(now = new Date()) {
   };
   await step("sync-calendar", today, () => syncReminders(today));
   await step("send-reminders", `${today}T${hour}`, () => sendDueReminders(now));
+  await step("recurring-invoices", today, () => runRecurring(today));
+  await step("expire-quotes", today, () => expireQuotes(today));
+  await step("invoice-pdfs", `${today}T${hour}`, () => storeMissingPdfs());
+  await step("overdue-invoices", today, () => sendOverdueReminders(today));
   if (hour < schedule.dailyHour) return { today, status: "done" as const, results };
   const team = (await db.select().from(users)).filter((u) =>
     isAllowedEmail(u.email, env().ALLOWED_EMAILS),

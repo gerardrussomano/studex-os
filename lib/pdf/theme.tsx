@@ -120,7 +120,7 @@ export function pdfTheme(brand: PdfBrand) {
        * Wraps everything but the footer. Not on the page itself: the renderer drops
        * page numbers (dynamic text) that inherit a relative line height.
        */
-      body: { lineHeight: 1.45 },
+      body: { fontSize: 9, lineHeight: 1.45 },
       row: { flexDirection: "row" },
       between: { flexDirection: "row", justifyContent: "space-between" },
       eyebrow: { ...t.eyebrow, color: t.accent },
@@ -128,7 +128,7 @@ export function pdfTheme(brand: PdfBrand) {
       subtitle: { ...t.title, color: t.ink, fontSize: 14, lineHeight: 1.2 },
       strong: { color: t.ink, fontWeight: 600 },
       muted: { color: t.muted },
-      small: { fontSize: 8 },
+      small: { fontSize: 8, lineHeight: 1.45 },
       th: {
         ...t.eyebrow,
         color: t.muted,

@@ -5,6 +5,7 @@ export const PAYMENT_METHODS = [
   "ideal",
   "sepa_direct_debit",
   "paypal",
+  "bizum",
   "other",
 ] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];

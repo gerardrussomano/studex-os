@@ -1,5 +1,6 @@
 import {
   type AnyPgColumn,
+  boolean,
   check,
   date,
   index,
@@ -179,6 +180,8 @@ export const invoices = pgTable(
     issuedBy: uuid("issued_by").references(() => users.id),
     sentAt: timestamp("sent_at", { withTimezone: true }),
     paidAt: timestamp("paid_at", { withTimezone: true }),
+    /** No automatic reminders for this one (agreed otherwise with the customer). */
+    remindersPaused: boolean("reminders_paused").notNull().default(false),
     createdBy: uuid("created_by").references(() => users.id),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -276,6 +279,8 @@ export const recurringInvoices = pgTable("recurring_invoices", {
   name: text("name").notNull(),
   interval: text("interval", { enum: ["monthly", "quarterly", "yearly"] }).notNull(),
   nextRunDate: date("next_run_date").notNull(),
+  /** Day of the month it runs on, kept so that the 31st survives February. */
+  anchorDay: smallint("anchor_day").notNull().default(1),
   endDate: date("end_date"),
   language: docLocale("language").notNull().default("es"),
   lines: jsonb("lines").$type<RecurringLine[]>().notNull(),

@@ -1,11 +1,11 @@
 import "server-only";
 import { asc, eq } from "drizzle-orm";
-import { db } from "@/lib/db";
+import { db, type Tx } from "@/lib/db";
 import { company, tradeNames } from "@/db/schema";
 import { todayInAmsterdam } from "@/lib/format";
 
-export async function getCompany() {
-  const [row] = await db.select().from(company).where(eq(company.id, 1));
+export async function getCompany(reader: Tx | typeof db = db) {
+  const [row] = await reader.select().from(company).where(eq(company.id, 1));
   return row ?? null;
 }
 

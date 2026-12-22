@@ -1,0 +1,109 @@
+{
+  "types": {
+    "invoice": "Factura",
+    "credit_note": "Factura rectificativa",
+    "quote": "Pressupost"
+  },
+  "draft": "Esborrany",
+  "date": "Data",
+  "due": "Venciment",
+  "validUntil": "Vàlid fins al",
+  "service": "Prestació",
+  "customer": "Client",
+  "columns": {
+    "description": "Concepte",
+    "quantity": "Quantitat",
+    "price": "Preu",
+    "vat": "IVA",
+    "amount": "Import"
+  },
+  "exemptShort": "Exempt",
+  "reverseShort": "ISP",
+  "subtotal": "Base imposable",
+  "vatLine": "IVA {rate} % sobre {base}",
+  "total": "Total",
+  "totalNoVat": "Total",
+  "creditOf": "Rectifica la factura {number} del {date}.",
+  "terms": "Termini de pagament: {days} dies.",
+  "pay": "Paga {amount} abans del {date} per transferència al compte {iban}, a nom de {name}. Posa {number} com a concepte.",
+  "payTitle": "Com pagar",
+  "refund": "Et tornarem {amount}, o ho descomptarem del que quedi per pagar.",
+  "page": "Pàgina {page} de {pages}",
+  "kvk": "KvK",
+  "vatNumber": "BTW-id",
+  "iban": "IBAN",
+  "exclVat": "Preus sense IVA.",
+  "quotePage": {
+    "title": "Pressupost {number}",
+    "from": "De {name}",
+    "download": "Descarrega en PDF",
+    "acceptTitle": "Accepta el pressupost",
+    "acceptBody": "Quan l'acceptis, t'enviarem la factura amb les dades de pagament.",
+    "name": "El teu nom i cognoms",
+    "accept": "Accepta el pressupost",
+    "accepting": "S'està enviant…",
+    "confirm": "Accepto aquest pressupost per {total}.",
+    "accepted": "Pressupost acceptat.",
+    "acceptedBody": "{name} el va acceptar el {date}. T'escriurem amb els passos següents.",
+    "expired": "Aquest pressupost va caducar el {date}. Escriu-nos i te'n preparem un de nou.",
+    "rejected": "Aquest pressupost ja no està disponible. Escriu-nos si tens dubtes.",
+    "questions": "Dubtes? Escriu-nos a {email}.",
+    "gone": "Aquest enllaç no és vàlid. Demana'ns-en un de nou."
+  },
+  "payPage": {
+    "title": "Factura {number}",
+    "open": "Queda per pagar",
+    "paid": "Factura pagada.",
+    "paidBody": "Hem rebut el pagament. Gràcies.",
+    "processing": "Estem comprovant el pagament. Pot trigar uns minuts.",
+    "failed": "El pagament no s'ha completat. Pots tornar-ho a provar.",
+    "online": "Paga en línia",
+    "transfer": "Paga per transferència",
+    "beneficiary": "Beneficiari",
+    "reference": "Concepte",
+    "amount": "Import",
+    "download": "Descarrega la factura",
+    "error": "No hem pogut obrir la pàgina de pagament. Torna-ho a provar o paga per transferència.",
+    "credited": "Aquesta factura està anul·lada. No hi ha res a pagar."
+  },
+  "errors": {
+    "name": "Escriu el teu nom i cognoms.",
+    "confirm": "Marca la casella per acceptar.",
+    "busy": "Massa intents. Espera uns minuts.",
+    "unexpected": "Alguna cosa ha fallat. Torna-ho a provar."
+  },
+  "emails": {
+    "cta": {
+      "quote": "Veure i acceptar el pressupost",
+      "invoice": "Veure i pagar la factura"
+    },
+    "quote_sent": {
+      "subject": "Pressupost {number} de {tradeName}",
+      "body": "Hola, {name},\n\nT'enviem el pressupost {number}, per un total de {total}. És vàlid fins al {validUntil}.\n\nEl pots veure i acceptar en línia amb el botó de sota. També el tens adjunt en PDF.\n\nSi tens dubtes, respon a aquest correu.\n\nSalutacions,\n{tradeName}"
+    },
+    "invoice_sent": {
+      "subject": "Factura {number} de {tradeName}",
+      "body": "Hola, {name},\n\nT'enviem la factura {number}, per un total de {total}. Venç el {dueDate}.\n\nLa tens adjunta en PDF, amb les dades per pagar-la.\n\nSi tens dubtes, respon a aquest correu.\n\nSalutacions,\n{tradeName}"
+    },
+    "credit_note_sent": {
+      "subject": "Factura rectificativa {number} de {tradeName}",
+      "body": "Hola, {name},\n\nT'enviem la factura rectificativa {number}, per {total}. La tens adjunta en PDF.\n\nSi tens dubtes, respon a aquest correu.\n\nSalutacions,\n{tradeName}"
+    },
+    "overdue_first": {
+      "subject": "Recordatori: factura {number}",
+      "body": "Hola, {name},\n\nLa factura {number} va vèncer el {dueDate} i queden {open} per pagar. Potser se t'ha passat.\n\nSi ja l'has pagada, no cal que facis res.\n\nSalutacions,\n{tradeName}"
+    },
+    "overdue_second": {
+      "subject": "Segon recordatori: factura {number}",
+      "body": "Hola, {name},\n\nEncara no hem rebut el pagament de la factura {number}, que va vèncer el {dueDate}. Queden {open} per pagar.\n\nPaga-la aquesta setmana, si us plau. Si hi ha cap problema, respon a aquest correu i busquem una solució.\n\nSalutacions,\n{tradeName}"
+    },
+    "overdue_final": {
+      "subject": "Últim recordatori: factura {number}",
+      "body": "Hola, {name},\n\nLa factura {number} va vèncer el {dueDate} i encara queden {open} pendents, malgrat els nostres recordatoris.\n\nPaga-la en els pròxims 7 dies o respon a aquest correu per acordar com fer-ho.\n\nSalutacions,\n{tradeName}"
+    }
+  },
+  "lines": {
+    "projectHours": "{name}: hores de feina",
+    "hours": "Hores de feina"
+  }
+}

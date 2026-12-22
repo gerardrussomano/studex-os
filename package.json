@@ -17,6 +17,7 @@
     "pretest": "pnpm tokens",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:pool": "DB_POOL_MAX=1 vitest run tests/db",
     "test:e2e": "tsx scripts/e2e.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",

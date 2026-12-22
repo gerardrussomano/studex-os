@@ -1,0 +1,109 @@
+{
+  "types": {
+    "invoice": "Factuur",
+    "credit_note": "Creditfactuur",
+    "quote": "Offerte"
+  },
+  "draft": "Concept",
+  "date": "Datum",
+  "due": "Vervaldatum",
+  "validUntil": "Geldig tot",
+  "service": "Leverdatum",
+  "customer": "Klant",
+  "columns": {
+    "description": "Omschrijving",
+    "quantity": "Aantal",
+    "price": "Prijs",
+    "vat": "Btw",
+    "amount": "Bedrag"
+  },
+  "exemptShort": "Vrijgesteld",
+  "reverseShort": "Btw verlegd",
+  "subtotal": "Totaal excl. btw",
+  "vatLine": "Btw {rate}% over {base}",
+  "total": "Totaal incl. btw",
+  "totalNoVat": "Totaal",
+  "creditOf": "Correctie op factuur {number} van {date}.",
+  "terms": "Betaaltermijn: {days} dagen.",
+  "pay": "Maak {amount} uiterlijk {date} over naar {iban} op naam van {name}. Vermeld {number} als kenmerk.",
+  "payTitle": "Betalen",
+  "refund": "We betalen {amount} terug of verrekenen het met wat nog openstaat.",
+  "page": "Pagina {page} van {pages}",
+  "kvk": "KvK",
+  "vatNumber": "Btw-id",
+  "iban": "IBAN",
+  "exclVat": "Prijzen excl. btw.",
+  "quotePage": {
+    "title": "Offerte {number}",
+    "from": "Van {name}",
+    "download": "Download als pdf",
+    "acceptTitle": "Offerte accepteren",
+    "acceptBody": "Na je akkoord sturen we je de factuur met de betaalgegevens.",
+    "name": "Je voor- en achternaam",
+    "accept": "Accepteer offerte",
+    "accepting": "Versturen…",
+    "confirm": "Ik ga akkoord met deze offerte van {total}.",
+    "accepted": "Offerte geaccepteerd.",
+    "acceptedBody": "{name} ging akkoord op {date}. We mailen je over de volgende stappen.",
+    "expired": "Deze offerte is verlopen op {date}. Mail ons, dan maken we een nieuwe.",
+    "rejected": "Deze offerte is niet meer beschikbaar. Mail ons als je vragen hebt.",
+    "questions": "Vragen? Mail naar {email}.",
+    "gone": "Deze link is niet geldig. Vraag ons om een nieuwe."
+  },
+  "payPage": {
+    "title": "Factuur {number}",
+    "open": "Nog te betalen",
+    "paid": "Factuur betaald.",
+    "paidBody": "We hebben je betaling ontvangen. Bedankt.",
+    "processing": "We controleren de betaling. Dit kan een paar minuten duren.",
+    "failed": "De betaling is niet gelukt. Je kunt het opnieuw proberen.",
+    "online": "Betaal online",
+    "transfer": "Betaal per overschrijving",
+    "beneficiary": "Rekeninghouder",
+    "reference": "Kenmerk",
+    "amount": "Bedrag",
+    "download": "Download de factuur",
+    "error": "We konden de betaalpagina niet openen. Probeer het opnieuw of betaal per overschrijving.",
+    "credited": "Deze factuur is geannuleerd. Je hoeft niets te betalen."
+  },
+  "errors": {
+    "name": "Vul je voor- en achternaam in.",
+    "confirm": "Vink het vakje aan om akkoord te gaan.",
+    "busy": "Te veel pogingen. Wacht een paar minuten.",
+    "unexpected": "Er ging iets mis. Probeer het opnieuw."
+  },
+  "emails": {
+    "cta": {
+      "quote": "Bekijk en accepteer de offerte",
+      "invoice": "Bekijk en betaal de factuur"
+    },
+    "quote_sent": {
+      "subject": "Offerte {number} van {tradeName}",
+      "body": "Hallo {name},\n\nHierbij offerte {number}, met een totaal van {total}. De offerte is geldig tot {validUntil}.\n\nJe kunt de offerte online bekijken en accepteren met de knop hieronder. De pdf vind je in de bijlage.\n\nHeb je vragen? Beantwoord dan deze e-mail.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "invoice_sent": {
+      "subject": "Factuur {number} van {tradeName}",
+      "body": "Hallo {name},\n\nHierbij factuur {number}, met een totaal van {total}. De vervaldatum is {dueDate}.\n\nDe pdf met de betaalgegevens vind je in de bijlage.\n\nHeb je vragen? Beantwoord dan deze e-mail.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "credit_note_sent": {
+      "subject": "Creditfactuur {number} van {tradeName}",
+      "body": "Hallo {name},\n\nHierbij creditfactuur {number}, van {total}. De pdf vind je in de bijlage.\n\nHeb je vragen? Beantwoord dan deze e-mail.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "overdue_first": {
+      "subject": "Herinnering: factuur {number}",
+      "body": "Hallo {name},\n\nDe vervaldatum van factuur {number} was {dueDate} en er staat nog {open} open. Misschien is het je ontgaan.\n\nHeb je al betaald? Dan hoef je niets te doen.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "overdue_second": {
+      "subject": "Tweede herinnering: factuur {number}",
+      "body": "Hallo {name},\n\nWe hebben de betaling van factuur {number} nog niet ontvangen. De vervaldatum was {dueDate} en er staat nog {open} open.\n\nWil je de factuur deze week betalen? Lukt dat niet, beantwoord dan deze e-mail, dan zoeken we een oplossing.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "overdue_final": {
+      "subject": "Laatste herinnering: factuur {number}",
+      "body": "Hallo {name},\n\nDe vervaldatum van factuur {number} was {dueDate} en er staat nog {open} open, ondanks onze herinneringen.\n\nBetaal de factuur binnen 7 dagen, of beantwoord deze e-mail om af te spreken hoe je betaalt.\n\nMet vriendelijke groet,\n{tradeName}"
+    }
+  },
+  "lines": {
+    "projectHours": "{name}: gewerkte uren",
+    "hours": "Gewerkte uren"
+  }
+}

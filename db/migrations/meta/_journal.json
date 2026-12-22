@@ -50,6 +50,13 @@
       "when": 1797805221396,
       "tag": "0006_invoice_lines_share_lock",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797972235508,
+      "tag": "0007_quotes_and_invoices",
+      "breakpoints": true
     }
   ]
 }

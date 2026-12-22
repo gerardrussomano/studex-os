@@ -29,11 +29,8 @@ import { db, type Tx } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import { getSetting } from "@/lib/settings";
 import { rateOf, vatFromInclusive } from "@/lib/vat";
+import { retainUntil } from "@/lib/files/retention";
 import type { ExpenseValues } from "./schemas";
-
-/** Receipts are kept until the end of the year plus the retention period. */
-const retainUntil = (date: string, years: number) =>
-  new Date(Date.UTC(Number(date.slice(0, 4)) + years + 1, 0, 1));
 
 async function linkFiles(tx: Tx, expenseId: string, date: string, fileIds: string[]) {
   if (!fileIds.length) return;
@@ -54,7 +51,7 @@ async function linkFiles(tx: Tx, expenseId: string, date: string, fileIds: strin
     .update(files)
     .set({
       entityId: expenseId,
-      retainUntil: retainUntil(date, await getSetting("retention.years")),
+      retainUntil: retainUntil(date, await getSetting("retention.years", tx)),
     })
     .where(inArray(files.id, fileIds));
 }
@@ -111,7 +108,7 @@ export async function saveExpense(
         if (linked.length)
           await tx
             .update(files)
-            .set({ retainUntil: retainUntil(v.date, await getSetting("retention.years")) })
+            .set({ retainUntil: retainUntil(v.date, await getSetting("retention.years", tx)) })
             .where(
               inArray(
                 files.id,

@@ -48,7 +48,7 @@ export function renderEmailShell(input: EmailShellInput): string {
   const paras = input.paragraphs
     .map(
       (p) =>
-        `<p style="margin:0 0 16px;font:400 16px/1.6 ${sans};color:${body};">${escapeHtml(p)}</p>`,
+        `<p style="margin:0 0 16px;font:400 16px/1.6 ${sans};color:${body};">${escapeHtml(p).replace(/\n/g, "<br>")}</p>`,
     )
     .join("");
   const cta = input.cta

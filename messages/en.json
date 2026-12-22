@@ -1028,7 +1028,8 @@
       "quote_accepted": "Accepted quote, {channel}",
       "invoice_paid": "Paid invoice, {channel}",
       "digest_daily": "Morning summary, {channel}",
-      "digest_weekly": "Monday finance summary, {channel}"
+      "digest_weekly": "Monday finance summary, {channel}",
+      "invoice_recurring": "Recurring invoice, {channel}"
     },
     "types": {
       "task_delegated": {
@@ -1058,6 +1059,34 @@
       "tasks_delegated": {
         "title": "{name} assigned you {count} tasks in “{project}”",
         "body": "{titles}"
+      },
+      "invoice_recurring_draft": {
+        "title": "Draft ready: {name}",
+        "body": "Check the recurring invoice and issue it."
+      },
+      "invoice_recurring_issued": {
+        "title": "Invoice issued: {name}",
+        "body": "It has its number. It still has to be sent."
+      },
+      "invoice_recurring_sent": {
+        "title": "Invoice sent: {name}",
+        "body": "We issued it and sent it to the customer."
+      },
+      "invoice_recurring_unsent": {
+        "title": "We couldn't send the invoice for {name}",
+        "body": "It is issued. Check the email address and send it yourself."
+      },
+      "invoice_recurring_incomplete": {
+        "title": "{name} can't be issued yet",
+        "body": "We left a draft. Complete it and issue it."
+      },
+      "invoice_part_paid": {
+        "title": "Payment received for invoice {number}",
+        "body": "{name} has paid {amount}. Part of it is still open."
+      },
+      "invoice_refunded": {
+        "title": "Money returned on invoice {number}",
+        "body": "{amount} went back. Check the invoice."
       }
     }
   },
@@ -1307,7 +1336,8 @@
     "ideal": "iDEAL",
     "sepa_direct_debit": "SEPA direct debit",
     "paypal": "PayPal",
-    "other": "Other"
+    "other": "Other",
+    "bizum": "Bizum"
   },
   "vatCodes": {
     "standard_21": "Standard rate (21%)",

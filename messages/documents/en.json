@@ -1,0 +1,109 @@
+{
+  "types": {
+    "invoice": "Invoice",
+    "credit_note": "Credit note",
+    "quote": "Quote"
+  },
+  "draft": "Draft",
+  "date": "Date",
+  "due": "Due date",
+  "validUntil": "Valid until",
+  "service": "Service date",
+  "customer": "Customer",
+  "columns": {
+    "description": "Description",
+    "quantity": "Quantity",
+    "price": "Price",
+    "vat": "VAT",
+    "amount": "Amount"
+  },
+  "exemptShort": "Exempt",
+  "reverseShort": "Reverse charge",
+  "subtotal": "Subtotal excl. VAT",
+  "vatLine": "VAT {rate}% on {base}",
+  "total": "Total incl. VAT",
+  "totalNoVat": "Total",
+  "creditOf": "Corrects invoice {number} of {date}.",
+  "terms": "Payment terms: {days} days.",
+  "pay": "Please pay {amount} by {date} by bank transfer to {iban}, in the name of {name}. Use {number} as the reference.",
+  "payTitle": "How to pay",
+  "refund": "We will refund {amount}, or deduct it from what is still to be paid.",
+  "page": "Page {page} of {pages}",
+  "kvk": "KvK",
+  "vatNumber": "VAT ID",
+  "iban": "IBAN",
+  "exclVat": "Prices exclude VAT.",
+  "quotePage": {
+    "title": "Quote {number}",
+    "from": "From {name}",
+    "download": "Download as PDF",
+    "acceptTitle": "Accept the quote",
+    "acceptBody": "Once you accept, we will send you the invoice with the payment details.",
+    "name": "Your full name",
+    "accept": "Accept quote",
+    "accepting": "Sending…",
+    "confirm": "I accept this quote for {total}.",
+    "accepted": "Quote accepted.",
+    "acceptedBody": "{name} accepted it on {date}. We will write to you with the next steps.",
+    "expired": "This quote expired on {date}. Write to us and we will prepare a new one.",
+    "rejected": "This quote is no longer available. Write to us if you have questions.",
+    "questions": "Questions? Write to {email}.",
+    "gone": "This link isn't valid. Ask us for a new one."
+  },
+  "payPage": {
+    "title": "Invoice {number}",
+    "open": "Still to pay",
+    "paid": "Invoice paid.",
+    "paidBody": "We have received your payment. Thank you.",
+    "processing": "We are checking the payment. This can take a few minutes.",
+    "failed": "The payment wasn't completed. You can try again.",
+    "online": "Pay online",
+    "transfer": "Pay by bank transfer",
+    "beneficiary": "Account holder",
+    "reference": "Reference",
+    "amount": "Amount",
+    "download": "Download the invoice",
+    "error": "We couldn't open the payment page. Try again or pay by bank transfer.",
+    "credited": "This invoice has been cancelled. There is nothing to pay."
+  },
+  "errors": {
+    "name": "Enter your full name.",
+    "confirm": "Tick the box to accept.",
+    "busy": "Too many attempts. Wait a few minutes.",
+    "unexpected": "Something went wrong. Try again."
+  },
+  "emails": {
+    "cta": {
+      "quote": "View and accept the quote",
+      "invoice": "View and pay the invoice"
+    },
+    "quote_sent": {
+      "subject": "Quote {number} from {tradeName}",
+      "body": "Hello {name},\n\nHere is quote {number}, for a total of {total}. It is valid until {validUntil}.\n\nYou can view and accept it online with the button below. It is also attached as a PDF.\n\nIf you have any questions, reply to this email.\n\nKind regards,\n{tradeName}"
+    },
+    "invoice_sent": {
+      "subject": "Invoice {number} from {tradeName}",
+      "body": "Hello {name},\n\nHere is invoice {number}, for a total of {total}. It is due on {dueDate}.\n\nIt is attached as a PDF, with the payment details.\n\nIf you have any questions, reply to this email.\n\nKind regards,\n{tradeName}"
+    },
+    "credit_note_sent": {
+      "subject": "Credit note {number} from {tradeName}",
+      "body": "Hello {name},\n\nHere is credit note {number}, for {total}. It is attached as a PDF.\n\nIf you have any questions, reply to this email.\n\nKind regards,\n{tradeName}"
+    },
+    "overdue_first": {
+      "subject": "Reminder: invoice {number}",
+      "body": "Hello {name},\n\nInvoice {number} was due on {dueDate} and {open} is still to be paid. It may have slipped your mind.\n\nIf you have already paid it, you don't need to do anything.\n\nKind regards,\n{tradeName}"
+    },
+    "overdue_second": {
+      "subject": "Second reminder: invoice {number}",
+      "body": "Hello {name},\n\nWe haven't received payment for invoice {number}, which was due on {dueDate}. {open} is still to be paid.\n\nPlease pay it this week. If there is a problem, reply to this email and we will find a solution.\n\nKind regards,\n{tradeName}"
+    },
+    "overdue_final": {
+      "subject": "Final reminder: invoice {number}",
+      "body": "Hello {name},\n\nInvoice {number} was due on {dueDate} and {open} is still outstanding, despite our reminders.\n\nPlease pay it within 7 days, or reply to this email so we can agree on how to do it.\n\nKind regards,\n{tradeName}"
+    }
+  },
+  "lines": {
+    "projectHours": "{name}: hours worked",
+    "hours": "Hours worked"
+  }
+}

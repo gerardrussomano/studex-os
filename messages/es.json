@@ -1028,7 +1028,8 @@
       "quote_accepted": "Presupuesto aceptado, {channel}",
       "invoice_paid": "Factura pagada, {channel}",
       "digest_daily": "Resumen de cada mañana, {channel}",
-      "digest_weekly": "Resumen de finanzas de los lunes, {channel}"
+      "digest_weekly": "Resumen de finanzas de los lunes, {channel}",
+      "invoice_recurring": "Factura recurrente, {channel}"
     },
     "types": {
       "task_delegated": {
@@ -1058,6 +1059,34 @@
       "tasks_delegated": {
         "title": "{name} te ha asignado {count} tareas de «{project}»",
         "body": "{titles}"
+      },
+      "invoice_recurring_draft": {
+        "title": "Borrador preparado: {name}",
+        "body": "Revisa la factura recurrente y emítela."
+      },
+      "invoice_recurring_issued": {
+        "title": "Factura emitida: {name}",
+        "body": "Ya tiene número. Falta enviarla."
+      },
+      "invoice_recurring_sent": {
+        "title": "Factura enviada: {name}",
+        "body": "La hemos emitido y enviado al cliente."
+      },
+      "invoice_recurring_unsent": {
+        "title": "No hemos podido enviar la factura de {name}",
+        "body": "Está emitida. Revisa la dirección de correo y envíala a mano."
+      },
+      "invoice_recurring_incomplete": {
+        "title": "Falta información para emitir {name}",
+        "body": "Hemos dejado un borrador. Complétalo y emítelo."
+      },
+      "invoice_part_paid": {
+        "title": "Pago recibido de la factura {number}",
+        "body": "{name} ha pagado {amount}. Aún queda una parte."
+      },
+      "invoice_refunded": {
+        "title": "Dinero devuelto de la factura {number}",
+        "body": "Se han devuelto {amount}. Revisa la factura."
       }
     }
   },
@@ -1307,7 +1336,8 @@
     "ideal": "iDEAL",
     "sepa_direct_debit": "Domiciliación SEPA",
     "paypal": "PayPal",
-    "other": "Otro"
+    "other": "Otro",
+    "bizum": "Bizum"
   },
   "vatCodes": {
     "standard_21": "Tipo general (21 %)",

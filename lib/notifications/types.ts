@@ -5,6 +5,7 @@ export const NOTIFICATION_TYPES = [
   "reminder.due",
   "quote.accepted",
   "invoice.paid",
+  "invoice.recurring",
   "digest.daily",
   "digest.weekly",
 ] as const;
