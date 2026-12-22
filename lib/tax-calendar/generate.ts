@@ -127,8 +127,10 @@ export function generateTaxEvents(c: TaxCalendarConfig, years: number[]): Genera
   // --- VAT return (also the base for ICP and the VAT preparation) ---------
   const vatRow = c.rules.find((r) => r.code === "vat_return");
   const vatDeadlines: { key: string; due: string }[] = [];
+  let filesVat = true;
   if (vatRow) {
     const p = vatReturnParams.parse(vatRow.params);
+    filesVat = !c.korEnabled || p.whenKor;
     for (const period of periodsOf(c.filingFrequency, sourceYears)) {
       if (period.to < c.startDate) continue;
       const year = Number(period.key.slice(0, 4));
@@ -147,7 +149,7 @@ export function generateTaxEvents(c: TaxCalendarConfig, years: number[]): Genera
       vatDeadlines.push({ key: period.key, due });
     }
   }
-  const vat = rule("vat_return");
+  const vat = filesVat ? rule("vat_return") : undefined;
   if (vat)
     for (const d of vatDeadlines)
       push(vat, {

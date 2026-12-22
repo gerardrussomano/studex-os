@@ -49,7 +49,8 @@ export const generalFormSchema = z.object({
   officialOffsets: intList(365),
   studentOffsets: intList(365),
   shift: bool,
-  dailyHour: reqInt(0, 23),
+  // Within the scheduled runs, with at least one more to retry (see lib/cron/daily).
+  dailyHour: reqInt(7, 18),
   weeklyWeekday: reqInt(1, 7),
 });
 
@@ -57,7 +58,13 @@ const n = (min: number, max: number) => reqInt(min, max);
 /** What the user edits per rule → the rule's params. */
 export const ruleFormSchemas = {
   vat_return: z
-    .object({ monthsAfter: n(0, 12), day: n(1, 31), yearlyMonth: n(1, 12), yearlyDay: n(1, 31) })
+    .object({
+      monthsAfter: n(0, 12),
+      day: n(1, 31),
+      yearlyMonth: n(1, 12),
+      yearlyDay: n(1, 31),
+      whenKor: bool,
+    })
     .transform((v) => ({
       periodic: {
         monthsAfterPeriodEnd: v.monthsAfter,
@@ -65,6 +72,7 @@ export const ruleFormSchemas = {
       },
       yearly: { month: v.yearlyMonth, day: v.yearlyDay },
       requiredWithoutTurnover: true,
+      whenKor: v.whenKor,
     })),
   income_tax: z
     .object({ opensMonth: n(1, 12), opensDay: n(1, 31), dueMonth: n(1, 12), dueDay: n(1, 31) })
@@ -102,6 +110,7 @@ export function ruleFormValues(code: string, params: unknown): Record<string, st
         day: p.periodic?.day === "last" ? "31" : s(p.periodic?.day),
         yearlyMonth: s(p.yearly?.month),
         yearlyDay: s(p.yearly?.day),
+        whenKor: p.whenKor ?? true,
       };
     case "income_tax":
       return {
@@ -142,7 +151,7 @@ export const assessmentSchema = z.object({
   reference: optText(100),
   note: optText(500),
   instalments: z
-    .array(z.object({ dueDate: reqDate, amountCents: reqMoneyPositive }))
+    .array(z.object({ id: optUuid, dueDate: reqDate, amountCents: reqMoneyPositive }))
     .min(1, "common.required")
     .max(24),
 });

@@ -303,7 +303,7 @@
         "mileageHelp": "Se aplica a los viajes nuevos. Confírmalo con tu asesor.",
         "officialHelp": "Al cambiarlo se aplica a todas las reglas oficiales.",
         "dailyHour": "Hora del resumen diario",
-        "dailyHourHelp": "Hora de Ámsterdam. El envío automático sale a las 8 o las 9 según la época del año, así que una hora más tardía no se envía.",
+        "dailyHourHelp": "Hora de Ámsterdam, entre las 7 y las 18. Puede llegar hasta una hora después.",
         "weeklyWeekday": "Día del resumen semanal",
         "shift": "Si el plazo cae en festivo o fin de semana, avisar para el día laborable anterior",
         "monthsAfter": "Meses después del periodo",
@@ -326,7 +326,9 @@
         "taxType": "Impuesto",
         "reference": "Referencia de la carta",
         "instalments": "Plazos",
-        "addInstalment": "Añadir plazo"
+        "addInstalment": "Añadir plazo",
+        "whenKor": "Declarar el IVA también con la KOR activa",
+        "whenKorHelp": "Pregunta a tu asesor si hace falta."
       }
     },
     "profile": {
@@ -442,7 +444,7 @@
     "7": "Domingo"
   },
   "periods": {
-    "month": "{month} {year}",
+    "month": "{month} de {year}",
     "quarter": "T{q} {year}"
   },
   "taxEvents": {
@@ -508,7 +510,8 @@
       "onePayer": "Elige una persona o una organización, no las dos.",
       "ownPayer": "Deja el campo vacío si paga la propia persona.",
       "lostReason": "Escribe el motivo.",
-      "hasProjects": "Tiene proyectos activos. Ciérralos antes de eliminarlo."
+      "hasProjects": "Tiene proyectos activos. Ciérralos antes de eliminarlo.",
+      "isPayer": "Paga las facturas de otra persona. Cambia antes quién paga."
     },
     "sections": {
       "basics": "Datos básicos",
@@ -608,8 +611,13 @@
       "done": "{count, plural, one {# contacto importado.} other {# contactos importados.}}",
       "noNameColumn": "Falta una columna con el nombre (firstName o Nombre).",
       "columns": "Columnas que reconocemos",
-      "columnsBody": "Solo es obligatorio el nombre. También entendemos cabeceras en español y catalán, como Nombre, Apellidos o Correo. El CSV que exportas aquí se puede volver a importar."
-    }
+      "columnsBody": "Solo es obligatorio el nombre. También entendemos cabeceras en español y catalán, como Nombre, Apellidos o Correo. El CSV que exportas aquí se puede volver a importar.",
+      "tooMany": "El archivo tiene más de 1.000 contactos. Divídelo en partes.",
+      "unknownStage": "No conocemos esta etapa.",
+      "unknownValue": "No conocemos este valor. Usa uno de los que ofrece el formulario."
+    },
+    "wonExisting": "Ganado. Ya tenía un proyecto abierto: es este.",
+    "allOwners": "De los dos"
   },
   "timeline": {
     "title": "Actividad",
@@ -727,7 +735,8 @@
       "notes": "Notas",
       "emptyTitle": "Aún no hay solicitudes.",
       "emptyBody": "Añade la primera universidad. Sus plazos aparecerán en el calendario.",
-      "deleteConfirm": "Se eliminará la solicitud con sus plazos y avisos."
+      "deleteConfirm": "Se eliminará la solicitud con sus plazos y avisos.",
+      "deadlineTime": "Hora"
     },
     "documentTypes": {
       "passport": "Pasaporte",
@@ -775,7 +784,8 @@
         "admission": "Con la admisión",
         "date": "En una fecha",
         "manual": "A mano"
-      }
+      },
+      "total": "El plan suma el {percent} % del precio."
     },
     "templates": {
       "title": "Plantillas",
@@ -933,7 +943,7 @@
       "tax": "Impuestos"
     },
     "who": "De quién",
-    "mine": "Lo mío",
+    "mine": "Mis cosas",
     "week": "Semana",
     "weekOf": "Semana {week}, desde el {date}",
     "from": "Desde el {date}",
@@ -951,7 +961,7 @@
     "snoozeDays": "{count, plural, one {Posponer # día} other {Posponer # días}}",
     "snoozeShort": "+{count} d",
     "dueOn": "El plazo es el {date}.",
-    "workingDay": "Cae en festivo o fin de semana. Hazlo antes del {date}, incluido.",
+    "workingDay": "Cae en festivo o fin de semana. Hazlo como muy tarde el {date}.",
     "officialFootnote": "Fecha según las normas de la Belastingdienst. Comprueba tu fecha exacta en Mijn Belastingdienst Zakelijk.",
     "documentExpires": "{name}: caduca {document}",
     "invoiceDue": "Vence la factura {number}",
@@ -970,7 +980,13 @@
     "feedRevokeConfirm": "La dirección actual dejará de funcionar en todos tus calendarios.",
     "errors": {
       "oneLayer": "Elige al menos una capa."
-    }
+    },
+    "overdueTitle": "Plazos vencidos",
+    "editReminder": "Editar aviso",
+    "deleteReminder": "Eliminar aviso",
+    "deleteReminderConfirm": "Se eliminará el aviso «{title}».",
+    "overdueOn": "Venció el {date}.",
+    "reminderTimeHelp": "Llega más o menos a esa hora, entre las 7 y las 19."
   },
   "notifications": {
     "title": "Notificaciones",
@@ -1021,6 +1037,10 @@
       "invoice_paid": {
         "title": "Factura {number} pagada",
         "body": "{name} ha pagado {amount}."
+      },
+      "tasks_delegated": {
+        "title": "{name} te ha asignado {count} tareas de «{project}»",
+        "body": "{titles}"
       }
     }
   },

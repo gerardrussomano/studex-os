@@ -28,14 +28,17 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 
 ## Phase 2: CRM, projects, tasks, calendar
 
-19. **One daily cron endpoint** (`/api/cron/daily`, Bearer `CRON_SECRET`) is scheduled at 06:00 and 07:00 UTC, because Vercel Cron has no time zones. It does its work once per Amsterdam day, from the hour set in Ajustes. Each step is recorded in `cron_runs`, so a retry never sends twice.
+19. **One cron endpoint** (`/api/cron/daily`, Bearer `CRON_SECRET`) is scheduled every hour from 06:00 to 18:00 UTC, because Vercel Cron has no time zones and may be up to an hour late. The first run of the day updates the calendar, every run sends the reminders due within the hour, and the first at or after the hour set in Ajustes sends the digests. Each step is recorded in `cron_runs`, so a retry never sends twice.
 20. **Generated reminders** (tax, student deadlines, expiring documents) carry a source key, so recalculating moves them instead of duplicating them. They fire at 08:00 Amsterdam and count from the working day before when a deadline falls on a weekend or holiday. Nothing is created for dates already past.
 21. **Official tax lead times are shared:** changing the days for one official rule changes them all. Entering a provisional assessment turns that rule on.
 22. **All-day tasks** are stored at 12:00 Amsterdam, so a change of summer time never moves them to another day.
 23. **The iCal address is shown once;** only its hash is stored. Creating a new one stops the old one.
-24. **CSV import** skips rows whose email already exists and saves nothing until confirmed.
-25. **Winning a lead creates one project** unless there is an active one. Losing needs a reason.
+24. **CSV import** skips rows whose email already exists, takes up to 1,000 rows, and saves all of them or none. The payer column is exported for reading only.
+25. **Winning a lead creates one project** unless there is an active or paused one. Losing needs a reason. A business contact with an organisation is won for the organisation.
 26. **Calendar layers** differ by shape as well as colour. The task board shows finished tasks for 14 days.
+27. **A project gets its template's tasks once,** when the template (or the service it belongs to) is chosen. Editing the template later changes new projects only.
+28. **Deadlines don't disappear when their date passes:** open official and student deadlines stay under "Plazos vencidos", on the dashboard and in the daily email until ticked. Reminders are cancelled as soon as their deadline is done or gone, and come back if it is reopened.
+29. **VAT returns with the KOR active** stay in the calendar by default; a switch in the rule turns them off. Confirm with the accountant.
 
 ## Open items
 

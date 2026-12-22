@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/brand/empty-state";
+import { ReminderDialog } from "@/components/calendar/reminder-form";
 import { ActionButton } from "@/components/forms/action-button";
 import { ActionCheckbox } from "@/components/forms/action-checkbox";
 import { ActionSelect } from "@/components/forms/action-select";
@@ -72,6 +73,7 @@ export async function ApplicationsTab({ data }: { data: ProjectData }) {
               options: enumOptions(t, "projects.deadlineKinds", DEADLINE_KINDS),
             },
             { name: "dueDate", label: t("common.date"), type: "date" },
+            { name: "dueTime", label: f("deadlineTime"), type: "time", optional: true },
             { name: "label", label: f("deadlineLabel"), optional: true },
           ],
         },
@@ -178,7 +180,8 @@ export async function ApplicationsTab({ data }: { data: ProjectData }) {
               ],
             ]}
           />
-          <div className="mt-4 flex justify-end gap-3">
+          <div className="mt-4 flex flex-wrap justify-end gap-3">
+            <ReminderDialog entity={{ type: "application", id: a.id }} />
             <ActionButton
               action={deleteApplicationAction}
               input={{ id: a.id }}

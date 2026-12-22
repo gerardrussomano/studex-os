@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { X } from "lucide-react";
 import { PageHeader } from "@/components/brand/page-header";
+import { ReminderDialog } from "@/components/calendar/reminder-form";
 import { FileList } from "@/components/files/file-list";
 import { UploadButton } from "@/components/files/upload-button";
 import { ActionButton } from "@/components/forms/action-button";
@@ -66,6 +67,7 @@ export default async function TaskPage({ params }: Props) {
         title={task.title}
         actions={
           <>
+            <ReminderDialog entity={{ type: "task", id }} />
             <ActionButton
               action={deleteTaskAction}
               input={{ id }}

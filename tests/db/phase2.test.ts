@@ -145,6 +145,7 @@ describe("project templates", () => {
         active: true,
         items: [
           {
+            id: null,
             type: "task",
             title: "Llamada inicial",
             anchor: "project_start",
@@ -154,6 +155,7 @@ describe("project templates", () => {
             description: null,
           },
           {
+            id: null,
             type: "task",
             title: "Enviar solicitud",
             anchor: "first_deadline",
@@ -163,6 +165,7 @@ describe("project templates", () => {
             description: null,
           },
           {
+            id: null,
             type: "reminder",
             title: "Alojamiento",
             anchor: "target_intake",
@@ -342,7 +345,7 @@ describe("tax calendar, reminders, feed", () => {
       },
       ana,
     );
-    const at = new Date("2027-01-13T07:05:00Z");
+    const at = new Date("2027-01-13T13:30:00Z");
     expect(await sendDueReminders(at)).toBeGreaterThan(0);
     expect(await sendDueReminders(at)).toBe(0);
     const got = (
@@ -379,12 +382,14 @@ describe("tax calendar, reminders, feed", () => {
 });
 
 describe("morning cron", () => {
-  it("does nothing before 08:00 in Amsterdam, then runs once even if called twice", async () => {
-    expect((await runDaily(new Date("2027-01-18T06:30:00Z"))).status).toBe("too_early");
-    await runDaily(new Date("2027-01-18T07:10:00Z"));
+  it("sends no digest before 08:00 in Amsterdam, then one even if called twice", async () => {
+    expect((await runDaily(new Date("2027-01-18T05:30:00Z"))).status).toBe("too_early");
+    await runDaily(new Date("2027-01-18T06:30:00Z"));
     const sent = async () =>
       (await db.select().from(s.emailLog)).filter((m) => m.templateKey?.startsWith("digest."))
         .length;
+    expect(await sent()).toBe(0);
+    await runDaily(new Date("2027-01-18T07:10:00Z"));
     expect(await sent()).toBe(4); // Monday: daily + weekly, two people
     await runDaily(new Date("2027-01-18T07:40:00Z"));
     expect(await sent()).toBe(4);

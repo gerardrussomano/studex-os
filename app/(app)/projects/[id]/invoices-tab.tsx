@@ -1,5 +1,6 @@
 import { FormDialog } from "@/components/forms/form-dialog";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Notice } from "@/components/ui/status";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { formatDateShort, formatMoney, formatNumber } from "@/lib/format";
 import { i18n } from "@/lib/i18n/server";
@@ -9,10 +10,15 @@ import { enumOptions } from "@/lib/ui/options";
 import { saveInstalmentsAction } from "../actions";
 import type { ProjectData } from "./tabs";
 
+const percent = (bp: number) => formatNumber(bp / 100, bp % 100 ? 2 : 0);
+
 export async function InvoicesTab({ data }: { data: ProjectData }) {
   const { project } = data;
   const [{ t, locale }, rows] = await Promise.all([i18n(), listInstalments(project.id)]);
   const f = (k: string) => t(`projects.instalments.${k}`);
+  // Only a plan made of percentages can be checked against the whole price.
+  const total = rows.reduce((n, r) => n + (r.percentBp ?? 0), 0);
+  const odd = rows.length > 0 && rows.every((r) => r.percentBp !== null) && total !== 10_000;
   return (
     <div className="grid gap-6">
       <Card>
@@ -30,10 +36,7 @@ export async function InvoicesTab({ data }: { data: ProjectData }) {
                 ? rows.map((r) => ({
                     id: r.id,
                     label: r.label,
-                    percent:
-                      r.percentBp === null
-                        ? ""
-                        : formatNumber(r.percentBp / 100, r.percentBp % 100 ? 2 : 0),
+                    percent: r.percentBp === null ? "" : percent(r.percentBp),
                     amountCents: moneyInput(r.amountCents),
                     trigger: r.trigger,
                     dueDate: r.dueDate ?? "",
@@ -102,6 +105,11 @@ export async function InvoicesTab({ data }: { data: ProjectData }) {
             ]}
           />
         </CardHeader>
+        {odd ? (
+          <Notice tone="warning" className="mb-4">
+            {t("projects.instalments.total", { percent: percent(total) })}
+          </Notice>
+        ) : null}
         {rows.length ? (
           <Table>
             <THead>
@@ -121,7 +129,7 @@ export async function InvoicesTab({ data }: { data: ProjectData }) {
                   <Td numeric>
                     {r.amountCents !== null
                       ? formatMoney(r.amountCents)
-                      : `${formatNumber((r.percentBp ?? 0) / 100)} %${project.fixedPriceCents !== null ? ` · ${formatMoney(Math.round((project.fixedPriceCents * (r.percentBp ?? 0)) / 10_000))}` : ""}`}
+                      : `${percent(r.percentBp ?? 0)} %${project.fixedPriceCents !== null ? ` · ${formatMoney(Math.round((project.fixedPriceCents * (r.percentBp ?? 0)) / 10_000))}` : ""}`}
                   </Td>
                 </Tr>
               ))}

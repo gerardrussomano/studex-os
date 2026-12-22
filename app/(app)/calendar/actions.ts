@@ -4,9 +4,11 @@ import { z } from "zod";
 import { action } from "@/lib/action";
 import { regenerateFeed, revokeFeed, setFeedLayers } from "@/lib/calendar/feeds";
 import { LAYERS } from "@/lib/calendar/layers";
+import { projectOfApplication } from "@/lib/projects/service";
 import {
   completeReminder,
   deleteReminder,
+  reopenReminder,
   saveReminder,
   setTaxEventDone,
   snoozeReminder,
@@ -30,19 +32,23 @@ const reminderSchema = z.object({
   time: reqTime,
   /** "" = both. */
   userId: optUuid,
-  entityType: z.enum(["contact", "organisation", "project"]).nullish(),
+  entityType: z.enum(["contact", "organisation", "project", "task", "application"]).nullish(),
   entityId: optUuid,
 });
 const HREF = {
   contact: "/contacts/",
   organisation: "/contacts/organisations/",
   project: "/projects/",
+  task: "/tasks/",
 };
+async function hrefOf(type: z.output<typeof reminderSchema>["entityType"], id: string | null) {
+  if (!type || !id) return null;
+  if (type !== "application") return `${HREF[type]}${id}`;
+  const projectId = await projectOfApplication(id);
+  return projectId ? `/projects/${projectId}?tab=applications` : null;
+}
 export const saveReminderAction = action(reminderSchema, async (v, user) => {
-  await saveReminder(
-    { ...v, href: v.entityType && v.entityId ? `${HREF[v.entityType]}${v.entityId}` : null },
-    user.id,
-  );
+  await saveReminder({ ...v, href: await hrefOf(v.entityType, v.entityId) }, user.id);
   return { message: "calendar.reminderSaved" };
 });
 export const snoozeReminderAction = action(
@@ -52,9 +58,12 @@ export const snoozeReminderAction = action(
     return { message: "calendar.snoozed" };
   },
 );
-export const completeReminderAction = action(idInput, async ({ id }, user) => {
-  await completeReminder(id, user.id);
-});
+export const completeReminderAction = action(
+  z.object({ id: reqUuid, done: z.boolean() }),
+  async ({ id, done }, user) => {
+    await (done ? completeReminder(id, user.id) : reopenReminder(id));
+  },
+);
 export const deleteReminderAction = action(idInput, async ({ id }) => {
   await deleteReminder(id);
   return { message: "common.deleted" };

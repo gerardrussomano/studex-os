@@ -303,7 +303,7 @@
         "mileageHelp": "Applies to new trips. Confirm it with your accountant.",
         "officialHelp": "Changing this applies to every official rule.",
         "dailyHour": "Daily summary hour",
-        "dailyHourHelp": "Amsterdam time. The automatic run happens at 8 or 9 depending on the season, so a later hour won't be sent.",
+        "dailyHourHelp": "Amsterdam time, between 7 and 18. It can arrive up to an hour later.",
         "weeklyWeekday": "Weekly summary day",
         "shift": "If a deadline falls on a weekend or holiday, remind for the working day before",
         "monthsAfter": "Months after the period",
@@ -326,7 +326,9 @@
         "taxType": "Tax",
         "reference": "Letter reference",
         "instalments": "Instalments",
-        "addInstalment": "Add instalment"
+        "addInstalment": "Add instalment",
+        "whenKor": "File VAT returns with the KOR active too",
+        "whenKorHelp": "Ask your accountant if you need to."
       }
     },
     "profile": {
@@ -508,7 +510,8 @@
       "onePayer": "Choose a person or an organisation, not both.",
       "ownPayer": "Leave this empty if they pay for themselves.",
       "lostReason": "Enter the reason.",
-      "hasProjects": "It has active projects. Close them before deleting it."
+      "hasProjects": "It has active projects. Close them before deleting it.",
+      "isPayer": "They pay someone else’s invoices. Change who pays first."
     },
     "sections": {
       "basics": "Basic details",
@@ -608,8 +611,13 @@
       "done": "{count, plural, one {# contact imported.} other {# contacts imported.}}",
       "noNameColumn": "A name column is missing (firstName or Nombre).",
       "columns": "Columns we recognise",
-      "columnsBody": "Only the name is required. Spanish and Catalan headers such as Nombre, Apellidos or Correo also work. The CSV exported here can be imported back."
-    }
+      "columnsBody": "Only the name is required. Spanish and Catalan headers such as Nombre, Apellidos or Correo also work. The CSV exported here can be imported back.",
+      "tooMany": "The file has more than 1,000 contacts. Split it into parts.",
+      "unknownStage": "We don’t know this stage.",
+      "unknownValue": "We don’t know this value. Use one of those in the form."
+    },
+    "wonExisting": "Won. They already had an open project: this one.",
+    "allOwners": "Everyone’s"
   },
   "timeline": {
     "title": "Activity",
@@ -727,7 +735,8 @@
       "notes": "Notes",
       "emptyTitle": "No applications yet.",
       "emptyBody": "Add the first university. Its deadlines will appear in the calendar.",
-      "deleteConfirm": "The application, its deadlines and its reminders will be deleted."
+      "deleteConfirm": "The application, its deadlines and its reminders will be deleted.",
+      "deadlineTime": "Time"
     },
     "documentTypes": {
       "passport": "Passport",
@@ -775,7 +784,8 @@
         "admission": "On admission",
         "date": "On a date",
         "manual": "Manually"
-      }
+      },
+      "total": "The plan adds up to {percent}% of the price."
     },
     "templates": {
       "title": "Templates",
@@ -951,7 +961,7 @@
     "snoozeDays": "{count, plural, one {Snooze # day} other {Snooze # days}}",
     "snoozeShort": "+{count} d",
     "dueOn": "The deadline is {date}.",
-    "workingDay": "This falls on a weekend or holiday. Do it by {date} at the latest.",
+    "workingDay": "It falls on a holiday or weekend. Do it by {date} at the latest.",
     "officialFootnote": "Date based on the Belastingdienst rules. Check your exact date in Mijn Belastingdienst Zakelijk.",
     "documentExpires": "{name}: {document} expires",
     "invoiceDue": "Invoice {number} is due",
@@ -970,7 +980,13 @@
     "feedRevokeConfirm": "The current address will stop working in all your calendars.",
     "errors": {
       "oneLayer": "Choose at least one layer."
-    }
+    },
+    "overdueTitle": "Overdue deadlines",
+    "editReminder": "Edit reminder",
+    "deleteReminder": "Delete reminder",
+    "deleteReminderConfirm": "The reminder “{title}” will be deleted.",
+    "overdueOn": "It was due on {date}.",
+    "reminderTimeHelp": "It arrives around that time, between 7:00 and 19:00."
   },
   "notifications": {
     "title": "Notifications",
@@ -1021,6 +1037,10 @@
       "invoice_paid": {
         "title": "Invoice {number} paid",
         "body": "{name} paid {amount}."
+      },
+      "tasks_delegated": {
+        "title": "{name} assigned you {count} tasks in “{project}”",
+        "body": "{titles}"
       }
     }
   },

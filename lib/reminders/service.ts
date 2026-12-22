@@ -14,7 +14,7 @@ import {
   or,
   sql,
 } from "drizzle-orm";
-import { db } from "@/lib/db";
+import { db, type Tx } from "@/lib/db";
 import {
   applicationDeadlines,
   applications,
@@ -83,6 +83,7 @@ export async function openDeadlines(from?: string, to?: string) {
     )
     .orderBy(asc(applicationDeadlines.dueDate));
 }
+/** Document expiries belong to the student: they outlive the project they were collected for. */
 export async function expiringDocuments(from?: string, to?: string) {
   return db
     .select({
@@ -90,24 +91,55 @@ export async function expiringDocuments(from?: string, to?: string) {
       type: studentDocuments.type,
       label: studentDocuments.label,
       expiresOn: studentDocuments.expiresOn,
-      projectId: studentDocuments.projectId,
+      projectId: projects.id,
       contactId: studentDocuments.contactId,
-      ownerUserId: projects.ownerUserId,
-      tradeNameId: projects.tradeNameId,
+      ownerUserId: sql<string | null>`coalesce(${projects.ownerUserId}, ${contacts.ownerUserId})`,
+      tradeNameId: sql<string | null>`coalesce(${projects.tradeNameId}, ${contacts.tradeNameId})`,
       student: sql<string>`concat_ws(' ', ${contacts.firstName}, ${contacts.lastName})`,
     })
     .from(studentDocuments)
     .innerJoin(contacts, eq(contacts.id, studentDocuments.contactId))
-    .leftJoin(projects, eq(projects.id, studentDocuments.projectId))
+    .leftJoin(
+      projects,
+      and(eq(projects.id, studentDocuments.projectId), isNull(projects.deletedAt)),
+    )
     .where(
       and(
         isNotNull(studentDocuments.expiresOn),
         isNull(contacts.deletedAt),
-        isNull(projects.deletedAt),
         from ? gte(studentDocuments.expiresOn, from) : undefined,
         to ? lte(studentDocuments.expiresOn, to) : undefined,
       ),
     );
+}
+/** Numerus fixus selection days. */
+export async function selectionDates(from?: string, to?: string) {
+  const rows = await db
+    .select({
+      id: applications.id,
+      dueDate: applications.selectionDate,
+      university: applications.university,
+      projectId: applications.projectId,
+      ownerUserId: projects.ownerUserId,
+      tradeNameId: projects.tradeNameId,
+      student: sql<string>`concat_ws(' ', ${contacts.firstName}, ${contacts.lastName})`,
+    })
+    .from(applications)
+    .innerJoin(projects, eq(projects.id, applications.projectId))
+    .innerJoin(contacts, eq(contacts.id, applications.studentContactId))
+    .where(
+      and(
+        isNotNull(applications.selectionDate),
+        eq(applications.numerusFixus, true),
+        ne(applications.status, "rejected"),
+        isNull(applications.deletedAt),
+        isNull(projects.deletedAt),
+        isNull(contacts.deletedAt),
+        from ? gte(applications.selectionDate, from) : undefined,
+        to ? lte(applications.selectionDate, to) : undefined,
+      ),
+    );
+  return rows.map((r) => ({ ...r, dueDate: r.dueDate!, kind: "selection", label: "" }));
 }
 
 interface Wanted {
@@ -123,81 +155,102 @@ interface Wanted {
 
 /**
  * Rebuilds the generated reminders (tax calendar, application deadlines,
- * document expiries). Idempotent: every reminder has a stable key, and one
- * whose date moved becomes pending again. Reminders already in the past are
- * not created.
+ * selection days, document expiries). Idempotent: every reminder has a stable
+ * key. One whose date moved, or whose deadline is open again, becomes pending
+ * again; one whose deadline is done or gone is cancelled, sent or not.
+ * Reminders already in the past are not created.
  */
 export async function syncReminders(today = todayInAmsterdam()) {
   const generated = await syncTaxEvents(today);
   const t = translatorFor("es");
   const offsetsOf = new Map(generated.map((g) => [g.ruleCode, g.reminderOffsets]));
-  const [events, deadlines, documents, studentOffsets] = await Promise.all([
-    db
-      .select()
-      .from(taxEvents)
-      .where(and(isNull(taxEvents.doneAt), gte(taxEvents.dueDate, today))),
-    openDeadlines(today),
-    expiringDocuments(today),
+  const [events, deadlines, selections, documents, studentOffsets] = await Promise.all([
+    db.select().from(taxEvents).where(isNull(taxEvents.doneAt)),
+    openDeadlines(),
+    selectionDates(),
+    expiringDocuments(),
     getSetting("reminders.studentOffsets"),
   ]);
   const wanted: Wanted[] = [];
+  /** Everything a reminder may still be about, past or future. */
+  const alive = new Set<string>();
   const add = (
     w: Omit<Wanted, "remindAt" | "sourceKey">,
     prefix: string,
     base: string,
-    offset: number,
+    offsets: number[],
   ) => {
-    const day = addDays(base, -offset);
-    if (day < today) return;
-    wanted.push({ ...w, sourceKey: `${prefix}:${offset}`, remindAt: amsterdamToUtc(day, "08:00") });
+    alive.add(w.entityId);
+    if (base < today) return;
+    for (const offset of offsets) {
+      const day = addDays(base, -offset);
+      if (day >= today)
+        wanted.push({
+          ...w,
+          sourceKey: `${prefix}:${offset}`,
+          remindAt: amsterdamToUtc(day, "08:00"),
+        });
+    }
   };
   for (const e of events)
-    for (const offset of offsetsOf.get(e.ruleCode) ?? [])
-      add(
-        {
-          title: taxEventTitle(t, e),
-          userId: e.userId,
-          layer: "tax",
-          entityType: "tax_event",
-          entityId: e.id,
-          href: e.href,
-        },
-        `tax:${e.ruleCode}:${e.periodKey}:${e.userId ?? "all"}`,
-        e.effectiveDate,
-        offset,
-      );
+    add(
+      {
+        title: taxEventTitle(t, e),
+        userId: e.userId,
+        layer: "tax",
+        entityType: "tax_event",
+        entityId: e.id,
+        href: e.href,
+      },
+      `tax:${e.ruleCode}:${e.periodKey}:${e.userId ?? "all"}`,
+      e.effectiveDate,
+      offsetsOf.get(e.ruleCode) ?? [],
+    );
+  const student = { userId: null, layer: "student" as const };
   for (const d of deadlines)
     if (!d.doneAt)
-      for (const offset of studentOffsets)
-        add(
-          {
-            title: deadlineTitle(t, d),
-            userId: null,
-            layer: "student",
-            entityType: "application_deadline",
-            entityId: d.id,
-            href: `/projects/${d.projectId}?tab=applications`,
-          },
-          `student:${d.id}`,
-          d.dueDate,
-          offset,
-        );
-  for (const d of documents)
-    for (const offset of studentOffsets)
       add(
         {
-          title: documentTitle(t, d),
-          userId: null,
-          layer: "student",
-          entityType: "student_document",
+          ...student,
+          title: deadlineTitle(t, d),
+          entityType: "application_deadline",
           entityId: d.id,
-          href: d.projectId ? `/projects/${d.projectId}?tab=documents` : `/contacts/${d.contactId}`,
+          href: `/projects/${d.projectId}?tab=applications`,
         },
-        `doc:${d.id}`,
-        d.expiresOn!,
-        offset,
+        `student:${d.id}`,
+        d.dueDate,
+        studentOffsets,
       );
+  for (const d of selections)
+    add(
+      {
+        ...student,
+        title: deadlineTitle(t, d),
+        entityType: "application_selection",
+        entityId: d.id,
+        href: `/projects/${d.projectId}?tab=applications`,
+      },
+      `selection:${d.id}`,
+      d.dueDate,
+      studentOffsets,
+    );
+  for (const d of documents)
+    add(
+      {
+        ...student,
+        title: documentTitle(t, d),
+        entityType: "student_document",
+        entityId: d.id,
+        href: d.projectId ? `/projects/${d.projectId}?tab=documents` : `/contacts/${d.contactId}`,
+      },
+      `doc:${d.id}`,
+      d.expiresOn!,
+      studentOffsets,
+    );
 
+  const isGenerated = or(
+    ...["tax:%", "student:%", "selection:%", "doc:%"].map((p) => like(reminders.sourceKey, p)),
+  );
   await db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(727002)`);
     const keys = wanted.map((w) => w.sourceKey);
@@ -206,11 +259,19 @@ export async function syncReminders(today = todayInAmsterdam()) {
       .where(
         and(
           eq(reminders.status, "pending"),
-          or(...["tax:%", "student:%", "doc:%"].map((p) => like(reminders.sourceKey, p))),
+          isGenerated,
           keys.length ? notInArray(reminders.sourceKey, keys) : undefined,
           gte(reminders.remindAt, amsterdamToUtc(today)),
         ),
       );
+    const open = await tx
+      .select({ id: reminders.id, entityId: reminders.entityId })
+      .from(reminders)
+      .where(and(inArray(reminders.status, OPEN), isGenerated));
+    const orphans = open.filter((r) => !alive.has(r.entityId!)).map((r) => r.id);
+    if (orphans.length)
+      await tx.update(reminders).set({ status: "cancelled" }).where(inArray(reminders.id, orphans));
+    const again = sql`(${reminders.remindAt} <> excluded.remind_at or ${reminders.status} = 'cancelled')`;
     for (let i = 0; i < wanted.length; i += 200)
       await tx
         .insert(reminders)
@@ -223,12 +284,49 @@ export async function syncReminders(today = todayInAmsterdam()) {
             entityId: sql`excluded.entity_id`,
             href: sql`excluded.href`,
             remindAt: sql`excluded.remind_at`,
-            status: sql`case when ${reminders.remindAt} <> excluded.remind_at then 'pending'::reminder_status else ${reminders.status} end`,
-            snoozedUntil: sql`case when ${reminders.remindAt} <> excluded.remind_at then null else ${reminders.snoozedUntil} end`,
+            status: sql`case when ${again} then 'pending'::reminder_status else ${reminders.status} end`,
+            snoozedUntil: sql`case when ${again} then null else ${reminders.snoozedUntil} end`,
           },
         });
   });
   return wanted.length;
+}
+
+/** What each generated reminder is about: its real date, and its title in the reader's language. */
+async function sourcesOf(rows: { entityType: string | null; entityId: string | null }[]) {
+  const has = (type: string) => rows.some((r) => r.entityType === type);
+  const [events, deadlines, selections, documents] = await Promise.all([
+    has("tax_event")
+      ? db
+          .select({ e: taxEvents, person: users.name })
+          .from(taxEvents)
+          .leftJoin(users, eq(users.id, taxEvents.userId))
+          .where(
+            inArray(
+              taxEvents.id,
+              rows.filter((r) => r.entityType === "tax_event").map((r) => r.entityId!),
+            ),
+          )
+      : [],
+    has("application_deadline") ? openDeadlines() : [],
+    has("application_selection") ? selectionDates() : [],
+    has("student_document") ? expiringDocuments() : [],
+  ]);
+  const map = new Map<
+    string,
+    { date: string; official?: boolean; title: (t: AnyTranslator) => string }
+  >();
+  for (const { e, person } of events)
+    map.set(e.id, {
+      date: e.dueDate,
+      official: e.isOfficial === "official",
+      title: (t) => taxEventTitle(t, e, person),
+    });
+  for (const d of [...deadlines, ...selections])
+    map.set(d.id, { date: d.dueDate, title: (t) => deadlineTitle(t, d) });
+  for (const d of documents)
+    map.set(d.id, { date: d.expiresOn!, title: (t) => documentTitle(t, d) });
+  return map;
 }
 
 const forUser = (userId?: string) =>
@@ -240,13 +338,8 @@ export async function listReminders(
   f: { userId?: string; from?: Date; to?: Date; open?: boolean; layer?: "reminders" },
 ) {
   const rows = await db
-    .select({ r: reminders, event: taxEvents, person: users.name })
+    .select()
     .from(reminders)
-    .leftJoin(
-      taxEvents,
-      and(eq(reminders.entityType, "tax_event"), eq(taxEvents.id, reminders.entityId)),
-    )
-    .leftJoin(users, eq(users.id, taxEvents.userId))
     .where(
       and(
         ne(reminders.status, "cancelled"),
@@ -258,12 +351,16 @@ export async function listReminders(
       ),
     )
     .orderBy(asc(dueAtSql));
-  return rows.map(({ r, event, person }) => ({
-    ...r,
-    title: event ? taxEventTitle(t, event, person) : r.title,
-    deadline: event?.dueDate ?? null,
-    dueAt: r.snoozedUntil ?? r.remindAt,
-  }));
+  const sources = await sourcesOf(rows);
+  return rows.map((r) => {
+    const source = r.entityId ? sources.get(r.entityId) : undefined;
+    return {
+      ...r,
+      title: source ? source.title(t) : r.title,
+      deadline: source?.date ?? null,
+      dueAt: r.snoozedUntil ?? r.remindAt,
+    };
+  });
 }
 export type ReminderRow = Awaited<ReturnType<typeof listReminders>>[number];
 
@@ -329,10 +426,39 @@ export async function completeReminder(id: string, userId: string) {
     .set({ status: "done", doneAt: new Date(), doneBy: userId })
     .where(eq(reminders.id, id));
 }
-export async function deleteReminder(id: string) {
-  await db.update(reminders).set({ status: "cancelled" }).where(eq(reminders.id, id));
+/** Undoes "done": pending again if its time is still ahead, otherwise back on today's list. */
+export async function reopenReminder(id: string) {
+  await db
+    .update(reminders)
+    .set({
+      status: sql`case when ${reminders.remindAt} > ${new Date().toISOString()}::timestamptz then 'pending'::reminder_status else 'sent'::reminder_status end`,
+      doneAt: null,
+      doneBy: null,
+      snoozedUntil: null,
+    })
+    .where(and(eq(reminders.id, id), eq(reminders.status, "done")));
 }
-/** Marking a deadline done also closes its reminders. */
+/** Only reminders written by hand: the generated ones follow their deadline. */
+export async function deleteReminder(id: string) {
+  await db
+    .update(reminders)
+    .set({ status: "cancelled" })
+    .where(and(eq(reminders.id, id), isNull(reminders.sourceKey)));
+}
+/** A record that is deleted takes its open reminders along. */
+export async function cancelRemindersOf(tx: Tx, entityType: string, entityId: string) {
+  await tx
+    .update(reminders)
+    .set({ status: "cancelled" })
+    .where(
+      and(
+        eq(reminders.entityType, entityType),
+        eq(reminders.entityId, entityId),
+        inArray(reminders.status, OPEN),
+      ),
+    );
+}
+/** Marking a deadline done also closes its reminders; undoing it reopens the ones still ahead. */
 export async function setTaxEventDone(id: string, done: boolean, userId: string) {
   await db.transaction(async (tx) => {
     await tx
@@ -350,50 +476,81 @@ export async function setTaxEventDone(id: string, done: boolean, userId: string)
             inArray(reminders.status, OPEN),
           ),
         );
+    else
+      await tx
+        .update(reminders)
+        .set({ status: "pending", doneAt: null, doneBy: null, snoozedUntil: null })
+        .where(
+          and(
+            eq(reminders.entityType, "tax_event"),
+            eq(reminders.entityId, id),
+            eq(reminders.status, "done"),
+            gte(reminders.remindAt, amsterdamToUtc(todayInAmsterdam())),
+          ),
+        );
   });
 }
 
+/** From this hour (Amsterdam) a run sends everything left for today: no later one is scheduled. */
+const LAST_RUN_HOUR = 19;
+
 /**
- * Sends the reminders due up to the end of today (the cron runs in the
- * morning), in-app and by email, to one person or both. Each is claimed with
- * a status change first, so two runs never send it twice.
+ * Sends the reminders due within the next hour (the cron runs hourly), in-app
+ * and by email, to one person or both. Each is claimed with a status change
+ * first, so two runs never send it twice; one that can't be delivered goes
+ * back, and the next run tries again.
  */
-export async function sendDueReminders(now = new Date()) {
-  const today = amsterdamParts(now).date;
-  const end = amsterdamToUtc(addDays(today, 1));
-  const claimed = await db
-    .update(reminders)
-    .set({ status: "sent", sentAt: now, snoozedUntil: null })
+export async function sendDueReminders(now = new Date(), deliver: typeof notify = notify) {
+  const { date: today, hour } = amsterdamParts(now);
+  const end =
+    hour >= LAST_RUN_HOUR ? amsterdamToUtc(addDays(today, 1)) : new Date(now.getTime() + 3_600_000);
+  const due = await db
+    .select()
+    .from(reminders)
     .where(
       and(
         inArray(reminders.status, ["pending", "snoozed"]),
         sql`${dueAtSql} < ${end.toISOString()}::timestamptz`,
       ),
     )
-    .returning();
-  if (!claimed.length) return 0;
+    .orderBy(asc(dueAtSql));
+  if (!due.length) return 0;
   const allowed = env().ALLOWED_EMAILS;
   const team = (await db.select().from(users)).filter((u) => allowed.includes(u.email));
-  const eventIds = claimed.filter((r) => r.entityType === "tax_event").map((r) => r.entityId!);
-  const events = eventIds.length
-    ? await db.select().from(taxEvents).where(inArray(taxEvents.id, eventIds))
-    : [];
-  for (const r of claimed) {
-    const event = events.find((e) => e.id === r.entityId);
-    for (const u of team) {
-      if (r.userId && r.userId !== u.id) continue;
-      const t = translatorFor(u.locale);
-      const title = event ? taxEventTitle(t, event) : r.title;
-      const detail = event
-        ? `${t("calendar.dueOn", { date: formatDateLong(event.dueDate, u.locale) })}${event.isOfficial === "official" ? ` ${t("calendar.officialFootnote")}` : ""}`
-        : [formatDateLong(r.remindAt, u.locale), r.notes].filter(Boolean).join(" · ");
-      await notify({
-        userId: u.id,
-        type: "reminder.due",
-        values: { title, detail },
-        href: r.href ?? "/calendar",
-      });
+  const sources = await sourcesOf(due);
+  let sent = 0;
+  const failures: unknown[] = [];
+  for (const r of due) {
+    const [claimed] = await db
+      .update(reminders)
+      .set({ status: "sent", sentAt: now, snoozedUntil: null })
+      .where(and(eq(reminders.id, r.id), eq(reminders.status, r.status)))
+      .returning({ id: reminders.id });
+    if (!claimed) continue;
+    const source = r.entityId ? sources.get(r.entityId) : undefined;
+    try {
+      for (const u of team) {
+        if (r.userId && r.userId !== u.id) continue;
+        const t = translatorFor(u.locale);
+        const detail = source
+          ? `${t("calendar.dueOn", { date: formatDateLong(source.date, u.locale) })}${source.official ? ` ${t("calendar.officialFootnote")}` : ""}`
+          : [formatDateLong(r.remindAt, u.locale), r.notes].filter(Boolean).join(" · ");
+        await deliver({
+          userId: u.id,
+          type: "reminder.due",
+          values: { title: source ? source.title(t) : r.title, detail },
+          href: r.href ?? "/calendar",
+        });
+      }
+      sent++;
+    } catch (e) {
+      failures.push(e);
+      await db
+        .update(reminders)
+        .set({ status: r.status, sentAt: null, snoozedUntil: r.snoozedUntil })
+        .where(eq(reminders.id, r.id));
     }
   }
-  return claimed.length;
+  if (failures.length) throw new AggregateError(failures, `${failures.length} reminders not sent`);
+  return sent;
 }

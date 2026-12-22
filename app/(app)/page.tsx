@@ -80,10 +80,14 @@ export default async function DashboardPage() {
                 date={formatDateLong(next.date, locale)}
                 text={next.title}
                 href={next.href ?? "/calendar?view=deadlines"}
-                count={rich.rich("daysLeft", {
-                  count: daysUntil(next.date),
-                  strong: (c) => <strong>{c}</strong>,
-                })}
+                count={
+                  next.date < today
+                    ? t("tasks.overdue")
+                    : rich.rich("daysLeft", {
+                        count: daysUntil(next.date),
+                        strong: (c) => <strong>{c}</strong>,
+                      })
+                }
               />
             ) : (
               <>

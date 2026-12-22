@@ -25,6 +25,8 @@ import { addDays, amsterdamToUtc } from "@/lib/dates";
 import { env } from "@/lib/env";
 import { UserError } from "@/lib/errors";
 import { todayInAmsterdam } from "@/lib/format";
+import { notify } from "@/lib/notifications/service";
+import { cancelRemindersOf } from "@/lib/reminders/service";
 import { DEFAULT_CHECKLIST } from "./constants";
 import type { ApplicationValues, ProjectValues, TemplateValues } from "./schemas";
 
@@ -115,7 +117,50 @@ export const projectOptions = async () =>
       .orderBy(asc(projects.name))
   ).map((p) => ({ value: p.id, label: p.name }));
 
-/** Creates a project, its document checklist (students) and its template's tasks and reminders. */
+/** Tasks a template gave to someone other than who caused it; tell them after the commit. */
+export interface Delegated {
+  projectId: string;
+  projectName: string;
+  /** Recipient → titles. */
+  tasks: Map<string, string[]>;
+}
+/** One message per person and project, not one per task. */
+export async function notifyTemplateTasks(d: Delegated | null, actorId: string) {
+  if (!d) return;
+  const [actor] = await db.select().from(users).where(eq(users.id, actorId));
+  for (const [userId, titles] of d.tasks)
+    await notify({
+      userId,
+      type: "task.delegated",
+      message: "tasks_delegated",
+      values: {
+        name: actor?.name ?? actor?.email ?? "",
+        project: d.projectName,
+        count: String(titles.length),
+        titles: titles.slice(0, 5).join(" · "),
+      },
+      href: `/projects/${d.projectId}?tab=tasks`,
+      actorId,
+    });
+}
+
+/** The template asked for, or else the one linked to the service. */
+async function templateFor(tx: Tx, v: { templateId?: string | null; serviceId?: string | null }) {
+  if (v.templateId || !v.serviceId) return v.templateId ?? null;
+  const [t] = await tx
+    .select({ id: projectTemplates.id })
+    .from(projectTemplates)
+    .where(and(eq(projectTemplates.serviceId, v.serviceId), eq(projectTemplates.active, true)))
+    .orderBy(asc(projectTemplates.createdAt))
+    .limit(1);
+  return t?.id ?? null;
+}
+
+/**
+ * Creates a project, its document checklist (students) and its
+ * template's tasks and reminders. `onDelegated` receives what to tell the
+ * other person once the transaction has committed.
+ */
 export async function createProject(
   tx: Tx,
   v: Omit<Partial<typeof projects.$inferInsert>, "tradeNameId"> & {
@@ -124,6 +169,7 @@ export async function createProject(
     tradeNameId?: string | null;
   },
   userId: string,
+  onDelegated?: (d: Delegated | null) => void,
 ): Promise<string> {
   let tradeNameId = v.tradeNameId;
   if (!tradeNameId) {
@@ -131,15 +177,7 @@ export async function createProject(
     tradeNameId = first?.id;
   }
   if (!tradeNameId) throw new UserError("projects.errors.noTradeName");
-  let templateId = v.templateId ?? null;
-  if (!templateId && v.serviceId) {
-    const [t] = await tx
-      .select({ id: projectTemplates.id })
-      .from(projectTemplates)
-      .where(and(eq(projectTemplates.serviceId, v.serviceId), eq(projectTemplates.active, true)))
-      .limit(1);
-    templateId = t?.id ?? null;
-  }
+  const templateId = await templateFor(tx, v);
   const [p] = await tx
     .insert(projects)
     .values({
@@ -176,25 +214,36 @@ export async function createProject(
           .values(missing.map((type) => ({ contactId: c.id, projectId: p.id, type })));
     }
   }
-  await applyTemplate(tx, p.id, userId);
+  const delegated = await applyTemplate(tx, p.id, userId, true);
+  onDelegated?.(delegated);
   return p.id;
 }
 
 export async function saveProject(v: ProjectValues, userId: string) {
   const { id, customer, ...rest } = v;
-  const values = { ...rest, ...customer };
-  return db.transaction(async (tx) => {
-    if (!id) return createProject(tx, values, userId);
+  let delegated: Delegated | null = null;
+  const projectId = await db.transaction(async (tx) => {
+    if (!id)
+      return createProject(tx, { ...rest, ...customer }, userId, (d) => {
+        delegated = d;
+      });
     const [before] = await tx.select().from(projects).where(eq(projects.id, id)).for("update");
     if (!before || before.deletedAt) throw new UserError("common.notFound");
-    const [after] = await tx.update(projects).set(values).where(eq(projects.id, id)).returning();
+    const templateId = await templateFor(tx, rest);
+    const [after] = await tx
+      .update(projects)
+      .set({ ...rest, ...customer, templateId })
+      .where(eq(projects.id, id))
+      .returning();
     await recordAudit(
       { userId, action: "update", entityType: "project", entityId: id, before, after },
       tx,
     );
-    await applyTemplate(tx, id, userId);
+    delegated = await applyTemplate(tx, id, userId, templateId !== before.templateId);
     return id;
   });
+  await notifyTemplateTasks(delegated, userId);
+  return projectId;
 }
 export async function saveProjectNotes(id: string, notes: string | null) {
   await db.update(projects).set({ notes }).where(eq(projects.id, id));
@@ -214,16 +263,7 @@ export async function deleteProject(id: string, userId: string) {
       .update(applications)
       .set({ deletedAt: now })
       .where(and(eq(applications.projectId, id), isNull(applications.deletedAt)));
-    await tx
-      .update(reminders)
-      .set({ status: "cancelled" })
-      .where(
-        and(
-          eq(reminders.entityType, "project"),
-          eq(reminders.entityId, id),
-          inArray(reminders.status, ["pending", "snoozed"]),
-        ),
-      );
+    await cancelRemindersOf(tx, "project", id);
     await recordAudit(
       { userId, action: "delete", entityType: "project", entityId: id, before },
       tx,
@@ -261,22 +301,27 @@ export async function saveTemplate(v: TemplateValues, userId: string) {
       ? await tx.update(projectTemplates).set(values).where(eq(projectTemplates.id, id)).returning()
       : await tx.insert(projectTemplates).values(values).returning();
     if (!t) throw new UserError("common.notFound");
-    if (id) {
+    // Steps keep their id: the tasks they generated in each project are tied to it.
+    const old = await tx
+      .select({ id: projectTemplateItems.id })
+      .from(projectTemplateItems)
+      .where(eq(projectTemplateItems.templateId, t.id));
+    const gone = old.map((o) => o.id).filter((o) => !items.some((i) => i.id === o));
+    if (gone.length) {
       // Tasks already generated keep living on their own; only the link to the old item goes.
-      const old = tx
-        .select({ id: projectTemplateItems.id })
-        .from(projectTemplateItems)
-        .where(eq(projectTemplateItems.templateId, id));
       await tx
         .update(tasks)
         .set({ templateItemId: null })
-        .where(inArray(tasks.templateItemId, old));
-      await tx.delete(projectTemplateItems).where(eq(projectTemplateItems.templateId, id));
+        .where(inArray(tasks.templateItemId, gone));
+      await tx.delete(projectTemplateItems).where(inArray(projectTemplateItems.id, gone));
     }
-    if (items.length)
-      await tx
-        .insert(projectTemplateItems)
-        .values(items.map((i, sortOrder) => ({ ...i, templateId: t.id, sortOrder })));
+    for (const [sortOrder, { id: itemId, ...i }] of items.entries())
+      if (itemId && old.some((o) => o.id === itemId))
+        await tx
+          .update(projectTemplateItems)
+          .set({ ...i, sortOrder })
+          .where(eq(projectTemplateItems.id, itemId));
+      else await tx.insert(projectTemplateItems).values({ ...i, templateId: t.id, sortOrder });
     await recordAudit(
       {
         userId,
@@ -323,19 +368,26 @@ async function anchors(tx: Tx, p: typeof projects.$inferSelect) {
 }
 
 /**
- * Generates the template's tasks and reminders with relative dates. Safe to
- * run again: each item has its own key per project, and a task created
- * before its anchor date was known gets its due date once it is.
+ * Generates the template's tasks and reminders with relative dates. A project
+ * gets its tasks once, when the template is chosen (`create`): later changes to
+ * the template only reach new projects. Running it again fills in dates that
+ * were not known yet, such as the first deadline.
  */
-export async function applyTemplate(tx: Tx, projectId: string, userId: string) {
+async function applyTemplate(
+  tx: Tx,
+  projectId: string,
+  userId: string,
+  create: boolean,
+): Promise<Delegated | null> {
   const [p] = await tx.select().from(projects).where(eq(projects.id, projectId));
-  if (!p?.templateId) return;
+  if (!p?.templateId || p.status === "completed" || p.status === "cancelled") return null;
   const items = await tx
     .select()
     .from(projectTemplateItems)
     .where(eq(projectTemplateItems.templateId, p.templateId))
     .orderBy(asc(projectTemplateItems.sortOrder));
-  if (!items.length) return;
+  if (!items.length) return null;
+  const delegated: Delegated = { projectId, projectName: p.name, tasks: new Map() };
   const dates = await anchors(tx, p);
   const allowed = env().ALLOWED_EMAILS;
   const team = (await tx.select().from(users)).filter((u) => allowed.includes(u.email));
@@ -350,6 +402,14 @@ export async function applyTemplate(tx: Tx, projectId: string, userId: string) {
     if (item.type === "reminder") {
       if (!due) continue;
       const remindAt = amsterdamToUtc(due, "08:00");
+      const sourceKey = `tpl:${p.id}:${item.id}:reminder`;
+      if (!create && item.anchor === "project_start") {
+        await tx
+          .update(reminders)
+          .set({ remindAt })
+          .where(and(eq(reminders.sourceKey, sourceKey), eq(reminders.status, "pending")));
+        continue;
+      }
       await tx
         .insert(reminders)
         .values({
@@ -360,7 +420,7 @@ export async function applyTemplate(tx: Tx, projectId: string, userId: string) {
           entityType: "project",
           entityId: p.id,
           href: `/projects/${p.id}`,
-          sourceKey: `tpl:${p.id}:${p.templateId}:${index}:reminder`,
+          sourceKey,
           createdBy: userId,
         })
         .onConflictDoUpdate({
@@ -371,42 +431,47 @@ export async function applyTemplate(tx: Tx, projectId: string, userId: string) {
       continue;
     }
     for (const [n, assigneeId] of people.entries()) {
-      const [created] = await tx
-        .insert(tasks)
-        .values({
-          title: item.title,
-          description: item.description ? `<p>${escapeText(item.description)}</p>` : null,
-          projectId: p.id,
-          contactId: p.customerContactId,
-          organisationId: p.customerOrganisationId,
-          assigneeId,
-          creatorId: userId,
-          dueAt: due ? amsterdamToUtc(due, "12:00") : null,
-          priority: item.priority,
-          templateItemId: item.id,
-          sourceKey: `tpl:${p.id}:${p.templateId}:${index}:${n}`,
-          sortOrder: index,
-        })
-        .onConflictDoNothing({ target: tasks.sourceKey })
-        .returning({ id: tasks.id });
+      const [created] = !create
+        ? []
+        : await tx
+            .insert(tasks)
+            .values({
+              title: item.title,
+              description: item.description ? `<p>${escapeText(item.description)}</p>` : null,
+              projectId: p.id,
+              contactId: p.customerContactId,
+              organisationId: p.customerOrganisationId,
+              assigneeId,
+              creatorId: userId,
+              dueAt: due ? amsterdamToUtc(due, "12:00") : null,
+              priority: item.priority,
+              templateItemId: item.id,
+              sourceKey: `tpl:${p.id}:${item.id}:${n}`,
+              sortOrder: index,
+            })
+            .onConflictDoNothing({ target: tasks.sourceKey })
+            .returning({ id: tasks.id });
       if (created) {
         await tx
           .insert(taskAssignments)
           .values({ taskId: created.id, toUserId: assigneeId, changedBy: userId });
         await tx.insert(taskWatchers).values({ taskId: created.id, userId }).onConflictDoNothing();
+        if (assigneeId !== userId)
+          delegated.tasks.set(assigneeId, [...(delegated.tasks.get(assigneeId) ?? []), item.title]);
       } else if (due)
         await tx
           .update(tasks)
           .set({ dueAt: amsterdamToUtc(due, "12:00") })
           .where(
             and(
-              eq(tasks.sourceKey, `tpl:${p.id}:${p.templateId}:${index}:${n}`),
+              eq(tasks.sourceKey, `tpl:${p.id}:${item.id}:${n}`),
               isNull(tasks.dueAt),
               sql`${tasks.status} <> 'done'`,
             ),
           );
     }
   }
+  return delegated;
 }
 const escapeText = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -432,8 +497,17 @@ export async function listApplications(projectId: string) {
     : [];
   return apps.map((a) => ({ ...a, deadlines: deadlines.filter((d) => d.applicationId === a.id) }));
 }
+export async function projectOfApplication(id: string) {
+  const [a] = await db
+    .select({ projectId: applications.projectId })
+    .from(applications)
+    .where(and(eq(applications.id, id), isNull(applications.deletedAt)));
+  return a?.projectId ?? null;
+}
 export async function saveApplication(v: ApplicationValues, userId: string) {
-  const { id, projectId, deadlines, ...values } = v;
+  const { id, projectId, deadlines, ...rest } = v;
+  // The date field is hidden without numerus fixus but still sends what it held.
+  const values = { ...rest, selectionDate: rest.numerusFixus ? rest.selectionDate : null };
   await db.transaction(async (tx) => {
     const [p] = await tx.select().from(projects).where(eq(projects.id, projectId));
     if (!p || p.deletedAt) throw new UserError("common.notFound");
@@ -475,7 +549,7 @@ export async function saveApplication(v: ApplicationValues, userId: string) {
       },
       tx,
     );
-    await applyTemplate(tx, projectId, userId);
+    await applyTemplate(tx, projectId, userId, false);
   });
 }
 export async function setApplicationStatus(
@@ -498,13 +572,19 @@ export async function setApplicationStatus(
   });
 }
 export async function deleteApplication(id: string, userId: string) {
-  const [before] = await db
-    .update(applications)
-    .set({ deletedAt: new Date() })
-    .where(and(eq(applications.id, id), isNull(applications.deletedAt)))
-    .returning();
-  if (!before) throw new UserError("common.notFound");
-  await recordAudit({ userId, action: "delete", entityType: "application", entityId: id, before });
+  await db.transaction(async (tx) => {
+    const [before] = await tx
+      .update(applications)
+      .set({ deletedAt: new Date() })
+      .where(and(eq(applications.id, id), isNull(applications.deletedAt)))
+      .returning();
+    if (!before) throw new UserError("common.notFound");
+    await cancelRemindersOf(tx, "application", id);
+    await recordAudit(
+      { userId, action: "delete", entityType: "application", entityId: id, before },
+      tx,
+    );
+  });
 }
 export async function toggleDeadline(id: string, done: boolean) {
   await db

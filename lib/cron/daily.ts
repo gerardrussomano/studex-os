@@ -10,21 +10,24 @@ import { getSetting } from "@/lib/settings";
 import { runOnce } from "./run";
 
 /**
- * The morning run. Vercel Cron works in UTC, so it is scheduled at both 06:00
- * and 07:00 UTC; whichever is the first at or after 08:00 in Amsterdam does the
- * work and the other finds everything done. Each step stands alone: one that
- * fails doesn't stop the rest and is retried by the next run.
+ * The scheduled run. Vercel Cron works in UTC and may be up to an hour late, so
+ * vercel.json lists every hour from 06:00 to 18:00 UTC. The first run of the day
+ * brings the calendar up to date; every run sends the reminders due within the
+ * hour; the first at or after the digest hour (Amsterdam) sends the digests.
+ * Each step stands alone: one that fails doesn't stop the rest and is retried
+ * by the next run.
  */
 export async function runDaily(now = new Date()) {
   const { date: today, hour } = amsterdamParts(now);
+  if (hour < 7) return { today, status: "too_early" as const };
   const schedule = await getSetting("digest.schedule");
-  if (hour < schedule.dailyHour) return { today, status: "too_early" as const };
   const results: Record<string, string> = {};
   const step = async (job: string, key: string, fn: () => Promise<unknown>) => {
     results[`${job}:${key}`] = await runOnce(job, key, fn);
   };
   await step("sync-calendar", today, () => syncReminders(today));
-  await step("send-reminders", today, () => sendDueReminders(now));
+  await step("send-reminders", `${today}T${hour}`, () => sendDueReminders(now));
+  if (hour < schedule.dailyHour) return { today, status: "done" as const, results };
   const team = (await db.select().from(users)).filter((u) =>
     isAllowedEmail(u.email, env().ALLOWED_EMAILS),
   );

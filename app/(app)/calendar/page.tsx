@@ -13,7 +13,7 @@ import { ParamChips } from "@/components/ui/param-controls";
 import { getTeam, requireUser } from "@/lib/auth/session";
 import { getBrandFilter } from "@/lib/brand-filter";
 import { LAYERS, parseLayers } from "@/lib/calendar/layers";
-import { calendarItems } from "@/lib/calendar/service";
+import { calendarItems, overdueDeadlines } from "@/lib/calendar/service";
 import {
   addDays,
   addMonths,
@@ -56,18 +56,19 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     agenda: [date, addDays(date, 30)],
     deadlines: [today, addDays(today, 420)],
   }[view];
-  const [items, due] = await Promise.all([
+  const whose =
+    who === "mine" ? { userId: user.id } : who === "other" ? { notUserId: user.id } : {};
+  const dated = layers.filter((l) => l === "student" || l === "finance" || l === "tax");
+  const [items, due, late] = await Promise.all([
     calendarItems(t, {
       from: range[0],
       to: range[1],
-      layers:
-        view === "deadlines"
-          ? layers.filter((l) => l === "student" || l === "finance" || l === "tax")
-          : layers,
+      layers: view === "deadlines" ? dated : layers,
       brand,
-      ...(who === "mine" ? { userId: user.id } : who === "other" ? { notUserId: user.id } : {}),
+      ...whose,
     }),
     remindersForToday(t, user.id),
+    view === "deadlines" ? overdueDeadlines(t, today, { layers: dated, brand, ...whose }) : [],
   ]);
   const url = (changes: Record<string, string>) => {
     const q = new URLSearchParams(
@@ -168,12 +169,24 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             ))}
           </ul>
         </>
-      ) : !items.length ? (
+      ) : !items.length && !late.length ? (
         <EmptyState title={t("calendar.emptyTitle")} body={t("calendar.emptyBody")} />
       ) : view === "agenda" ? (
         <Agenda items={items} />
       ) : (
         <div className="grid gap-10">
+          {late.length ? (
+            <section aria-labelledby="late">
+              <h2 id="late" className="mb-2 type-subtitle text-navy-ink">
+                {t("calendar.overdueTitle")}
+              </h2>
+              <ul className="border-t border-line">
+                {late.map((i) => (
+                  <AgendaRow key={i.id} item={i} showDate />
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {(["tax", "student", "finance"] as const).map((l) => {
             const mine = items.filter((i) => i.layer === l && !i.done);
             return mine.length ? (

@@ -23,9 +23,12 @@ export const deleteContactAction = action(idInput, async ({ id }, user) => {
   return { redirectTo: "/contacts", message: "common.deleted" };
 });
 export const moveLeadAction = action(moveLeadSchema, async (v, user) => {
-  const { projectId } = await moveLead(v, user.id);
+  const { projectId, created } = await moveLead(v, user.id);
   return projectId
-    ? { redirectTo: `/projects/${projectId}`, message: "crm.wonCreated" }
+    ? {
+        redirectTo: `/projects/${projectId}`,
+        message: created ? "crm.wonCreated" : "crm.wonExisting",
+      }
     : { message: "crm.moved" };
 });
 export const saveOrganisationAction = action(organisationSchema, async (v, user) => ({

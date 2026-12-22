@@ -20,6 +20,7 @@ export async function TemplateForm({
   ]);
   const f = (k: string) => t(`projects.templates.${k}`);
   const row = {
+    id: "",
     type: "task",
     title: "",
     anchor: "project_start",
@@ -41,6 +42,7 @@ export async function TemplateForm({
               description: x.description ?? "",
               active: x.active,
               items: x.items.map((i) => ({
+                id: i.id,
                 type: i.type,
                 title: i.title,
                 anchor: i.anchor,

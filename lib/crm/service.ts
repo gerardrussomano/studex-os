@@ -14,6 +14,7 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db, type Tx } from "@/lib/db";
 import {
   activities,
@@ -32,12 +33,14 @@ import {
   tags,
   tasks,
   tradeNames,
+  users,
 } from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
 import type { BrandFilter } from "@/lib/brand-filter";
 import { amsterdamToUtc } from "@/lib/dates";
 import { UserError } from "@/lib/errors";
-import { createProject } from "@/lib/projects/service";
+import { cancelRemindersOf } from "@/lib/reminders/service";
+import { createProject, type Delegated, notifyTemplateTasks } from "@/lib/projects/service";
 import type { LeadStage } from "./constants";
 import type { ContactValues, OrganisationValues } from "./schemas";
 
@@ -114,6 +117,38 @@ export async function listContacts(f: ContactFilters, all = false) {
   const [{ n }] = await db.select({ n: count() }).from(contacts).where(where);
   return { rows, total: n, page, pages: Math.max(1, Math.ceil(n / PAGE_SIZE)) };
 }
+/** What the export adds to the contact row: owner, payer and certificates. */
+export async function exportDetails(ids: string[]) {
+  const map = new Map<
+    string,
+    {
+      owner: string | null;
+      payer: string | null;
+      certificates: (typeof languageCertificates.$inferSelect)[];
+    }
+  >();
+  if (!ids.length) return map;
+  const payer = alias(contacts, "payer");
+  const [rows, certificates] = await Promise.all([
+    db
+      .select({
+        id: contacts.id,
+        owner: users.email,
+        payer: sql<
+          string | null
+        >`coalesce(${organisations.name}, nullif(concat_ws(' ', ${payer.firstName}, ${payer.lastName}), ''))`,
+      })
+      .from(contacts)
+      .leftJoin(users, eq(users.id, contacts.ownerUserId))
+      .leftJoin(payer, eq(payer.id, contacts.payerContactId))
+      .leftJoin(organisations, eq(organisations.id, contacts.payerOrganisationId))
+      .where(inArray(contacts.id, ids)),
+    db.select().from(languageCertificates).where(inArray(languageCertificates.contactId, ids)),
+  ]);
+  for (const r of rows)
+    map.set(r.id, { ...r, certificates: certificates.filter((c) => c.contactId === r.id) });
+  return map;
+}
 export async function tagsByContact(ids: string[]) {
   const map = new Map<string, string[]>();
   if (!ids.length) return map;
@@ -186,9 +221,13 @@ async function setTags(tx: Tx, kind: "contact" | "organisation", id: string, nam
   }
 }
 
-export async function saveContact(v: ContactValues, userId: string): Promise<string> {
+export async function saveContact(
+  v: ContactValues,
+  userId: string,
+  within: Pick<Tx, "transaction"> = db,
+): Promise<string> {
   const { id, tags: tagNames, certificates, isLead, gdprConsentAt, ...rest } = v;
-  return db.transaction(async (tx) => {
+  return within.transaction(async (tx) => {
     const [before] = id
       ? await tx.select().from(contacts).where(eq(contacts.id, id)).for("update")
       : [];
@@ -244,10 +283,16 @@ export async function deleteContact(id: string, userId: string) {
         and(
           eq(projects.customerContactId, id),
           isNull(projects.deletedAt),
-          eq(projects.status, "active"),
+          inArray(projects.status, ["active", "on_hold"]),
         ),
       );
     if (open.n > 0) throw new UserError("crm.errors.hasProjects");
+    const [pays] = await tx
+      .select({ n: count() })
+      .from(contacts)
+      .where(and(eq(contacts.payerContactId, id), isNull(contacts.deletedAt)));
+    if (pays.n > 0) throw new UserError("crm.errors.isPayer");
+    await cancelRemindersOf(tx, "contact", id);
     await tx.update(contacts).set({ deletedAt: new Date() }).where(eq(contacts.id, id));
     await recordAudit(
       { userId, action: "delete", entityType: "contact", entityId: id, before },
@@ -263,8 +308,9 @@ export async function deleteContact(id: string, userId: string) {
 export async function moveLead(
   input: { id: string; stage: LeadStage; reason: string | null },
   userId: string,
-): Promise<{ projectId?: string }> {
-  return db.transaction(async (tx) => {
+): Promise<{ projectId?: string; created?: boolean }> {
+  let delegated: Delegated | null = null;
+  const result = await db.transaction(async (tx) => {
     const [c] = await tx
       .select()
       .from(contacts)
@@ -296,27 +342,46 @@ export async function moveLead(
       tx,
     );
     if (!won) return {};
+    // A business contact is won for their company, which is who gets the invoices.
+    const customer =
+      c.kind === "business" && c.organisationId
+        ? { customerOrganisationId: c.organisationId }
+        : { customerContactId: c.id };
     const [existing] = await tx
       .select({ id: projects.id })
       .from(projects)
-      .where(and(eq(projects.customerContactId, c.id), isNull(projects.deletedAt)))
+      .where(
+        and(
+          customer.customerOrganisationId
+            ? eq(projects.customerOrganisationId, customer.customerOrganisationId)
+            : eq(projects.customerContactId, c.id),
+          inArray(projects.status, ["active", "on_hold"]),
+          isNull(projects.deletedAt),
+        ),
+      )
+      .orderBy(desc(projects.createdAt))
       .limit(1);
-    if (existing) return { projectId: existing.id };
+    if (existing) return { projectId: existing.id, created: false };
     const projectId = await createProject(
       tx,
       {
         name: fullName(c),
         tradeNameId: c.tradeNameId,
-        customerContactId: c.id,
+        ...customer,
         ownerUserId: c.ownerUserId ?? userId,
       },
       userId,
+      (d) => {
+        delegated = d;
+      },
     );
-    return { projectId };
+    return { projectId, created: true };
   });
+  await notifyTemplateTasks(delegated, userId);
+  return result;
 }
 
-export async function pipeline(brand: BrandFilter) {
+export async function pipeline(brand: BrandFilter, owner?: string) {
   return db
     .select({
       id: contacts.id,
@@ -335,6 +400,7 @@ export async function pipeline(brand: BrandFilter) {
       and(
         isNull(contacts.deletedAt),
         isNotNull(contacts.leadStage),
+        owner ? eq(contacts.ownerUserId, owner) : undefined,
         brandWhere(contacts.tradeNameId, brand),
       ),
     )
@@ -435,10 +501,16 @@ export async function deleteOrganisation(id: string, userId: string) {
         and(
           eq(projects.customerOrganisationId, id),
           isNull(projects.deletedAt),
-          eq(projects.status, "active"),
+          inArray(projects.status, ["active", "on_hold"]),
         ),
       );
     if (open.n > 0) throw new UserError("crm.errors.hasProjects");
+    const [pays] = await tx
+      .select({ n: count() })
+      .from(contacts)
+      .where(and(eq(contacts.payerOrganisationId, id), isNull(contacts.deletedAt)));
+    if (pays.n > 0) throw new UserError("crm.errors.isPayer");
+    await cancelRemindersOf(tx, "organisation", id);
     await tx.update(organisations).set({ deletedAt: new Date() }).where(eq(organisations.id, id));
     await recordAudit(
       { userId, action: "delete", entityType: "organisation", entityId: id, before },

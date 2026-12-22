@@ -4,22 +4,22 @@
     "tagline": "El sistema intern de Studex Academic Consulting"
   },
   "common": {
-    "save": "Desar els canvis",
+    "save": "Desa els canvis",
     "saving": "Desant…",
     "saved": "Canvis desats.",
-    "cancel": "Cancel·lar",
-    "edit": "Editar",
-    "back": "Tornar",
-    "close": "Tancar",
-    "search": "Cercar",
+    "cancel": "Cancel·la",
+    "edit": "Edita",
+    "back": "Torna",
+    "close": "Tanca",
+    "search": "Cerca",
     "optional": "opcional",
     "required": "Aquest camp és obligatori.",
-    "viewAll": "Veure-ho tot",
+    "viewAll": "Mostra-ho tot",
     "all": "Totes",
     "yes": "Sí",
     "no": "No",
-    "signOut": "Tancar la sessió",
-    "skipToContent": "Saltar al contingut",
+    "signOut": "Tanca la sessió",
+    "skipToContent": "Salta al contingut",
     "menu": "Menú",
     "more": "Més",
     "errorGeneric": "No hem pogut desar els canvis. Revisa els camps marcats i torna-ho a provar.",
@@ -70,7 +70,7 @@
     "documents": "Documents",
     "settings": "Configuració",
     "account": "El teu compte",
-    "quickAdd": "Afegir ràpid"
+    "quickAdd": "Afegeix ràpid"
   },
   "brandFilter": {
     "label": "Marca comercial",
@@ -87,15 +87,15 @@
   "auth": {
     "title": "Entra a Studex OS.",
     "subtitle": "Només per a l'equip fundador de Studex. Entra amb Google o t'enviem un enllaç d'accés per correu.",
-    "google": "Entrar amb Google",
+    "google": "Entra amb Google",
     "or": "o",
     "emailLabel": "Correu electrònic",
     "emailPlaceholder": "nom@studexconsulting.eu",
-    "sendLink": "Enviar l'enllaç d'accés",
+    "sendLink": "Envia l'enllaç d'accés",
     "sending": "Enviant…",
     "checkTitle": "Revisa el correu.",
     "checkBody": "Si l'adreça té accés, t'hem enviat un enllaç. Caduca en 15 minuts i només funciona una vegada.",
-    "backToLogin": "Tornar a l'inici de sessió",
+    "backToLogin": "Torna a l'inici de sessió",
     "errors": {
       "AccessDenied": "Aquesta adreça no té accés a Studex OS. Entra amb el compte de l'equip fundador.",
       "Verification": "L'enllaç ha caducat o ja s'ha fet servir. Demana'n un de nou.",
@@ -104,7 +104,7 @@
       "Default": "No hem pogut iniciar la sessió. Torna-ho a provar.",
       "SessionExpired": "La teva sessió ja no és vàlida. Torna a entrar."
     },
-    "metaTitle": "Entrar",
+    "metaTitle": "Entra",
     "noMethods": "L'inici de sessió encara no està configurat. Afegeix el client OAuth de Google o una clau de Resend a les variables d'entorn."
   },
   "dashboard": {
@@ -129,8 +129,8 @@
     },
     "setupTitle": "Completa les dades de l'empresa.",
     "setupBody": "Les factures necessiten el número de KvK, el BTW-id, l'adreça i l'IBAN.",
-    "setupAction": "Completar les dades",
-    "allDeadlines": "Veure tots els terminis"
+    "setupAction": "Completa les dades",
+    "allDeadlines": "Mostra tots els terminis"
   },
   "placeholder": {
     "eyebrow": "En construcció",
@@ -191,8 +191,8 @@
         "language": "Idioma",
         "terms": "Termini de pagament"
       },
-      "edit": "Editar la marca",
-      "editTitle": "Editar {name}",
+      "edit": "Edita la marca",
+      "editTitle": "Edita {name}",
       "name": "Nom comercial",
       "brand": "Sistema de disseny dels seus documents",
       "brandStudex": "Studex",
@@ -303,7 +303,7 @@
         "mileageHelp": "S'aplica als viatges nous. Confirma-ho amb el teu assessor.",
         "officialHelp": "En canviar-ho s'aplica a totes les regles oficials.",
         "dailyHour": "Hora del resum diari",
-        "dailyHourHelp": "Hora d'Amsterdam. L'enviament automàtic surt a les 8 o les 9 segons l'època de l'any, així que una hora més tardana no s'envia.",
+        "dailyHourHelp": "Hora d’Amsterdam, entre les 7 i les 18. Pot arribar fins a una hora després.",
         "weeklyWeekday": "Dia del resum setmanal",
         "shift": "Si el termini cau en festiu o cap de setmana, avisa per al dia laborable anterior",
         "monthsAfter": "Mesos després del període",
@@ -326,7 +326,9 @@
         "taxType": "Impost",
         "reference": "Referència de la carta",
         "instalments": "Terminis",
-        "addInstalment": "Afegeix un termini"
+        "addInstalment": "Afegeix un termini",
+        "whenKor": "Declarar l’IVA també amb la KOR activa",
+        "whenKorHelp": "Pregunta al teu assessor si cal."
       }
     },
     "profile": {
@@ -372,11 +374,11 @@
     "intro": "Pàgina oculta per revisar tokens, tipografia i components. Tot surt de brand/studex/tokens.json."
   },
   "quickAdd": {
-    "title": "Afegir ràpid",
+    "title": "Afegeix ràpid",
     "hint": "Drecera: tecla N.",
-    "task": "Crear una tasca",
-    "hours": "Registrar hores",
-    "receipt": "Pujar un tiquet"
+    "task": "Crea una tasca",
+    "hours": "Registra hores",
+    "receipt": "Puja un tiquet"
   },
   "email": {
     "magicLink": {
@@ -442,7 +444,7 @@
     "7": "Diumenge"
   },
   "periods": {
-    "month": "{month} {year}",
+    "month": "{month} de {year}",
     "quarter": "T{q} {year}"
   },
   "taxEvents": {
@@ -508,7 +510,8 @@
       "onePayer": "Tria una persona o una organització, no totes dues.",
       "ownPayer": "Deixa el camp buit si paga la mateixa persona.",
       "lostReason": "Escriu el motiu.",
-      "hasProjects": "Té projectes actius. Tanca'ls abans d'eliminar-lo."
+      "hasProjects": "Té projectes actius. Tanca'ls abans d'eliminar-lo.",
+      "isPayer": "Paga les factures d’una altra persona. Canvia abans qui paga."
     },
     "sections": {
       "basics": "Dades bàsiques",
@@ -608,8 +611,13 @@
       "done": "{count, plural, one {# contacte importat.} other {# contactes importats.}}",
       "noNameColumn": "Falta una columna amb el nom (firstName o Nom).",
       "columns": "Columnes que reconeixem",
-      "columnsBody": "Només és obligatori el nom. També entenem capçaleres en espanyol i català, com Nom, Cognoms o Correu. El CSV que exportes aquí es pot tornar a importar."
-    }
+      "columnsBody": "Només és obligatori el nom. També entenem capçaleres en espanyol i català, com Nom, Cognoms o Correu. El CSV que exportes aquí es pot tornar a importar.",
+      "tooMany": "El fitxer té més de 1.000 contactes. Divideix-lo en parts.",
+      "unknownStage": "No coneixem aquesta etapa.",
+      "unknownValue": "No coneixem aquest valor. Fes servir un dels que ofereix el formulari."
+    },
+    "wonExisting": "Guanyat. Ja tenia un projecte obert: és aquest.",
+    "allOwners": "De tots dos"
   },
   "timeline": {
     "title": "Activitat",
@@ -727,7 +735,8 @@
       "notes": "Notes",
       "emptyTitle": "Encara no hi ha sol·licituds.",
       "emptyBody": "Afegeix la primera universitat. Els terminis apareixeran al calendari.",
-      "deleteConfirm": "S'eliminarà la sol·licitud amb els terminis i els avisos."
+      "deleteConfirm": "S'eliminarà la sol·licitud amb els terminis i els avisos.",
+      "deadlineTime": "Hora"
     },
     "documentTypes": {
       "passport": "Passaport",
@@ -775,7 +784,8 @@
         "admission": "Amb l'admissió",
         "date": "En una data",
         "manual": "A mà"
-      }
+      },
+      "total": "El pla suma el {percent} % del preu."
     },
     "templates": {
       "title": "Plantilles",
@@ -933,7 +943,7 @@
       "tax": "Impostos"
     },
     "who": "De qui",
-    "mine": "El meu",
+    "mine": "Les meves coses",
     "week": "Setmana",
     "weekOf": "Setmana {week}, des del {date}",
     "from": "Des del {date}",
@@ -970,7 +980,13 @@
     "feedRevokeConfirm": "L'adreça actual deixarà de funcionar a tots els teus calendaris.",
     "errors": {
       "oneLayer": "Tria almenys una capa."
-    }
+    },
+    "overdueTitle": "Terminis vençuts",
+    "editReminder": "Edita l’avís",
+    "deleteReminder": "Elimina l’avís",
+    "deleteReminderConfirm": "S’eliminarà l’avís «{title}».",
+    "overdueOn": "Va vèncer el {date}.",
+    "reminderTimeHelp": "Arriba més o menys a aquesta hora, entre les 7 i les 19."
   },
   "notifications": {
     "title": "Notificacions",
@@ -1021,6 +1037,10 @@
       "invoice_paid": {
         "title": "Factura {number} pagada",
         "body": "{name} ha pagat {amount}."
+      },
+      "tasks_delegated": {
+        "title": "{name} t’ha assignat {count} tasques de «{project}»",
+        "body": "{titles}"
       }
     }
   },

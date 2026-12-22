@@ -90,6 +90,13 @@ export default async function TaxSettingsPage() {
       { ...num("monthsAfter", f("fields.monthsAfter")), help: f("fields.monthsAfterHelp") },
       { ...num("day", f("fields.dayOfMonth")), help: f("fields.lastDayHelp") },
       ...monthDay("yearlyMonth", "yearlyDay", f("fields.yearlyReturn")),
+      {
+        name: "whenKor",
+        label: f("fields.whenKor"),
+        help: f("fields.whenKorHelp"),
+        type: "checkbox",
+        wide: true,
+      },
     ],
     income_tax: [
       ...monthDay("opensMonth", "opensDay", f("fields.opens")),
@@ -135,7 +142,7 @@ export default async function TaxSettingsPage() {
       label: f("fields.instalments"),
       type: "rows",
       addLabel: f("fields.addInstalment"),
-      newRow: { dueDate: "", amountCents: "" },
+      newRow: { id: "", dueDate: "", amountCents: "" },
       fields: [
         { name: "dueDate", label: t("common.date"), type: "date" },
         { name: "amountCents", label: t("common.amount"), type: "money" },
@@ -386,7 +393,7 @@ export default async function TaxSettingsPage() {
               userId: "",
               reference: "",
               note: "",
-              instalments: [{ dueDate: "", amountCents: "" }],
+              instalments: [{ id: "", dueDate: "", amountCents: "" }],
             }}
             sections={[{ fields: assessmentFields }]}
           />
@@ -425,6 +432,7 @@ export default async function TaxSettingsPage() {
                     reference: a.reference ?? "",
                     note: a.note ?? "",
                     instalments: a.instalments.map((i) => ({
+                      id: i.id,
                       dueDate: i.dueDate,
                       amountCents: moneyInput(i.amountCents),
                     })),

@@ -34,10 +34,11 @@ import type { BrandFilter } from "@/lib/brand-filter";
 import { addDays, amsterdamParts, amsterdamToUtc } from "@/lib/dates";
 import { UserError } from "@/lib/errors";
 import { todayInAmsterdam } from "@/lib/format";
+import { cancelRemindersOf } from "@/lib/reminders/service";
 import { notify } from "@/lib/notifications/service";
 import { sanitizeRichText } from "@/lib/rich-text";
 import type { TaskStatus } from "./constants";
-import { nextOccurrence, recurrenceRule } from "./recurrence";
+import { nextOccurrence, recurrenceOf, recurrenceRule } from "./recurrence";
 import type { TaskValues } from "./schemas";
 
 export type TaskScope = "mine" | "delegated" | "other" | "all";
@@ -48,8 +49,9 @@ export interface TaskFilters {
   label?: string;
   brand?: BrandFilter;
   projectId?: string;
-  /** open = not done; done = only done. */
-  state?: "open" | "done" | "all";
+  /** open = not done; done = only done; recent = open plus those finished since `doneSince`. */
+  state?: "open" | "done" | "recent" | "all";
+  doneSince?: string;
   from?: string;
   to?: string;
   limit?: number;
@@ -85,6 +87,12 @@ export async function listTasks(f: TaskFilters) {
         f.scope === "other" ? ne(tasks.assigneeId, f.userId) : undefined,
         f.state === "open" ? ne(tasks.status, "done") : undefined,
         f.state === "done" ? eq(tasks.status, "done") : undefined,
+        f.state === "recent"
+          ? or(
+              ne(tasks.status, "done"),
+              f.doneSince ? gte(tasks.completedAt, amsterdamToUtc(f.doneSince)) : undefined,
+            )
+          : undefined,
         f.projectId ? eq(tasks.projectId, f.projectId) : undefined,
         f.q ? ilike(tasks.title, `%${f.q.trim().replace(/[\\%_]/g, "\\$&")}%`) : undefined,
         f.brand && f.brand !== "all"
@@ -231,7 +239,16 @@ export async function saveTask(v: TaskValues, userId: string): Promise<string> {
     }
     const [before] = await tx.select().from(tasks).where(eq(tasks.id, id)).for("update");
     if (!before || before.deletedAt) throw new UserError("common.notFound");
-    const [task] = await tx.update(tasks).set(values).where(eq(tasks.id, id)).returning();
+    // Rebuilding the rule takes the day from the due date, which for the 31st is the 28th in
+    // February: keep the rule unless the repetition or the date was really changed.
+    const sameRepetition =
+      recurrenceOf(before.recurrenceRule) === (recurrence || null) &&
+      (before.dueAt ? amsterdamParts(before.dueAt).date : null) === dueDate;
+    const [task] = await tx
+      .update(tasks)
+      .set(sameRepetition ? { ...values, recurrenceRule: before.recurrenceRule } : values)
+      .where(eq(tasks.id, id))
+      .returning();
     const changed = before.assigneeId !== task.assigneeId;
     if (changed)
       await tx.insert(taskAssignments).values({
@@ -354,12 +371,15 @@ export async function setTaskStatus(id: string, status: TaskStatus, userId: stri
 }
 
 export async function deleteTask(id: string) {
-  const [t] = await db
-    .update(tasks)
-    .set({ deletedAt: new Date() })
-    .where(and(eq(tasks.id, id), isNull(tasks.deletedAt)))
-    .returning({ id: tasks.id });
-  if (!t) throw new UserError("common.notFound");
+  await db.transaction(async (tx) => {
+    const [t] = await tx
+      .update(tasks)
+      .set({ deletedAt: new Date() })
+      .where(and(eq(tasks.id, id), isNull(tasks.deletedAt)))
+      .returning({ id: tasks.id });
+    if (!t) throw new UserError("common.notFound");
+    await cancelRemindersOf(tx, "task", id);
+  });
 }
 export async function addComment(taskId: string, body: string, userId: string) {
   const t = await getTask(taskId);

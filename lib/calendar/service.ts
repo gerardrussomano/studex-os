@@ -1,8 +1,7 @@
 import "server-only";
-import { and, asc, eq, gte, inArray, isNotNull, isNull, lte } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
-  applications,
   contacts,
   invoices,
   organisations,
@@ -23,6 +22,7 @@ import {
   expiringDocuments,
   listReminders,
   openDeadlines,
+  selectionDates,
 } from "@/lib/reminders/service";
 import { listTasks } from "@/lib/tasks/service";
 import { taxEventTitle } from "@/lib/tax-calendar/titles";
@@ -42,6 +42,9 @@ export interface CalendarItem {
   effectiveDate?: string;
   taxEventId?: string;
   reminderId?: string;
+  /** Written by hand, so it can be edited or deleted. */
+  editable?: boolean;
+  notes?: string | null;
   userId?: string | null;
 }
 
@@ -111,6 +114,8 @@ export async function calendarItems(
           href: r.href,
           done: r.status === "done",
           reminderId: r.id,
+          editable: r.sourceKey === null,
+          notes: r.notes,
           userId: r.userId,
         });
       }
@@ -119,29 +124,7 @@ export async function calendarItems(
     const [deadlines, documents, selections] = await Promise.all([
       openDeadlines(f.from, f.to),
       expiringDocuments(f.from, f.to),
-      db
-        .select({
-          id: applications.id,
-          date: applications.selectionDate,
-          university: applications.university,
-          projectId: applications.projectId,
-          first: contacts.firstName,
-          last: contacts.lastName,
-          owner: projects.ownerUserId,
-          tradeNameId: projects.tradeNameId,
-        })
-        .from(applications)
-        .innerJoin(projects, eq(projects.id, applications.projectId))
-        .innerJoin(contacts, eq(contacts.id, applications.studentContactId))
-        .where(
-          and(
-            isNull(applications.deletedAt),
-            isNull(projects.deletedAt),
-            isNotNull(applications.selectionDate),
-            gte(applications.selectionDate, f.from),
-            lte(applications.selectionDate, f.to),
-          ),
-        ),
+      selectionDates(f.from, f.to),
     ]);
     for (const d of deadlines)
       if (mine(d.ownerUserId) && inBrand(d.tradeNameId))
@@ -168,21 +151,16 @@ export async function calendarItems(
           userId: d.ownerUserId,
         });
     for (const s of selections)
-      if (mine(s.owner) && inBrand(s.tradeNameId))
+      if (mine(s.ownerUserId) && inBrand(s.tradeNameId))
         out.push({
           id: `selection-${s.id}`,
           layer: "student",
-          date: s.date!,
+          date: s.dueDate,
           time: null,
-          title: deadlineTitle(t, {
-            student: [s.first, s.last].filter(Boolean).join(" "),
-            university: s.university,
-            kind: "selection",
-            label: "",
-          }),
+          title: deadlineTitle(t, s),
           href: `/projects/${s.projectId}?tab=applications`,
           done: false,
-          userId: s.owner,
+          userId: s.ownerUserId,
         });
   }
   if (layers.has("finance")) {
@@ -303,18 +281,37 @@ export async function calendarItems(
   );
 }
 
-/** The closest open tax or student deadline (dashboard card, weekly email). */
+/** Open official and student deadlines whose date has passed: they stay in sight until ticked. */
+export async function overdueDeadlines(
+  t: AnyTranslator,
+  today: string,
+  f: { brand?: BrandFilter; userId?: string; notUserId?: string; layers?: readonly Layer[] } = {},
+) {
+  const items = await calendarItems(t, {
+    layers: ["tax", "student"],
+    ...f,
+    from: addDays(today, -365),
+    to: addDays(today, -1),
+  });
+  return items.filter(
+    (i) =>
+      !i.done &&
+      (i.layer === "finance" ? i.id.startsWith("invoice-") : i.official || isDeadline(i)),
+  );
+}
+const isDeadline = (i: CalendarItem) =>
+  i.id.startsWith("deadline-") || i.id.startsWith("document-");
+
+/** The most pressing open tax or student deadline: an overdue one first (dashboard card, weekly email). */
 export async function nextDeadline(
   t: AnyTranslator,
   today: string,
   brand: BrandFilter = "all",
   onlyTax = false,
 ) {
-  const items = await calendarItems(t, {
-    from: today,
-    to: addDays(today, 730),
-    layers: onlyTax ? ["tax"] : ["tax", "student"],
-    brand,
-  });
+  const layers: Layer[] = onlyTax ? ["tax"] : ["tax", "student"];
+  const [overdue] = await overdueDeadlines(t, today, { brand, layers });
+  if (overdue) return overdue;
+  const items = await calendarItems(t, { from: today, to: addDays(today, 730), layers, brand });
   return items.find((i) => !i.done && (i.layer === "student" || i.official)) ?? null;
 }

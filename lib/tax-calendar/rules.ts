@@ -15,6 +15,8 @@ export const vatReturnParams = z.object({
   }),
   yearly: monthDay,
   requiredWithoutTurnover: z.boolean().default(true),
+  /** Whether returns are still filed with the KOR active: to confirm with the accountant. */
+  whenKor: z.boolean().default(true),
 });
 export const incomeTaxParams = z.object({ opens: monthDay, due: monthDay });
 export const incomeTaxExtensionParams = z.object({

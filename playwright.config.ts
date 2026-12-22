@@ -11,7 +11,11 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
-  use: { baseURL: `http://localhost:${PORT}`, trace: "off" },
+  use: {
+    actionTimeout: 10_000,
+    baseURL: `http://localhost:${PORT}`,
+    trace: "off",
+  },
   webServer: {
     command: `pnpm start -p ${PORT}`,
     url: `http://localhost:${PORT}/login`,

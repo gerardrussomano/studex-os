@@ -159,6 +159,7 @@ export async function seedCrm({ db, s, ana, marc, studex, faro }: DemoCtx) {
       active: true,
       items: [
         {
+          id: null,
           type: "task",
           title: "Sesión de orientación",
           anchor: "project_start",
@@ -168,6 +169,7 @@ export async function seedCrm({ db, s, ana, marc, studex, faro }: DemoCtx) {
           description: "Definir estudios, ciudades y presupuesto.",
         },
         {
+          id: null,
           type: "task",
           title: "Lista corta de universidades",
           anchor: "project_start",
@@ -177,6 +179,7 @@ export async function seedCrm({ db, s, ana, marc, studex, faro }: DemoCtx) {
           description: null,
         },
         {
+          id: null,
           type: "task",
           title: "Primera revisión de la carta de motivación",
           anchor: "first_deadline",
@@ -186,6 +189,7 @@ export async function seedCrm({ db, s, ana, marc, studex, faro }: DemoCtx) {
           description: null,
         },
         {
+          id: null,
           type: "task",
           title: "Comprobar documentos en Studielink",
           anchor: "first_deadline",
@@ -195,6 +199,7 @@ export async function seedCrm({ db, s, ana, marc, studex, faro }: DemoCtx) {
           description: null,
         },
         {
+          id: null,
           type: "reminder",
           title: "Buscar alojamiento",
           anchor: "target_intake",

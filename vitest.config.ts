@@ -22,7 +22,7 @@ export default defineConfig({
       APP_URL: "http://localhost:3000",
       FILES_DIR: ".data/test-files",
     },
-    // DB tests share one test database: run files one at a time
-    fileParallelism: false,
+    setupFiles: ["tests/helpers/worker-db.ts"],
+    maxWorkers: 4,
   },
 });

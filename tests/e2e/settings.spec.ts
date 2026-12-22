@@ -46,7 +46,7 @@ test("the UI language can be switched to Catalan and back", async ({ page }) => 
   await page.getByRole("button", { name: "Guardar cambios" }).first().click();
   await expect(page.getByRole("heading", { name: "El teu perfil" })).toBeVisible();
   await page.getByLabel("Idioma de l'aplicació").selectOption("es");
-  await page.getByRole("button", { name: "Desar els canvis" }).first().click();
+  await page.getByRole("button", { name: "Desa els canvis" }).first().click();
   await expect(page.getByRole("heading", { name: "Tu perfil" })).toBeVisible();
 });
 

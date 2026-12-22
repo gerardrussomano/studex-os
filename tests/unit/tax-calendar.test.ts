@@ -213,3 +213,17 @@ it("keys are unique per rule, period and person", () => {
   const keys = all.map((e) => `${e.ruleCode}|${e.periodKey}|${e.userId}`);
   expect(new Set(keys).size).toBe(keys.length);
 });
+
+describe("KOR and the VAT return", () => {
+  const rules = (whenKor: boolean) =>
+    DEFAULT_TAX_RULES.map((r) =>
+      r.code === "vat_return" ? { ...r, params: { ...r.params, whenKor } } : r,
+    );
+  it("keeps the returns by default, and drops them with their preparation when the rule says so", () => {
+    expect(of("vat_return", [2027], config({ korEnabled: true })).length).toBe(3);
+    const off = config({ korEnabled: true, rules: rules(false) });
+    expect(of("vat_return", [2027], off)).toEqual([]);
+    expect(of("internal_vat_prep", [2027], off)).toEqual([]);
+    expect(of("vat_return", [2027], config({ rules: rules(false) })).length).toBe(3);
+  });
+});

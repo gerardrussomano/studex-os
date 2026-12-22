@@ -17,7 +17,9 @@ export { channelPrefs } from "./types";
  */
 export async function notify(n: {
   userId: string;
+  /** Which preference applies, and the message unless `message` says otherwise. */
   type: NotificationType;
+  message?: string;
   /** Values for notifications.<type>.title / .body */
   values: Record<string, string>;
   href: string;
@@ -26,7 +28,7 @@ export async function notify(n: {
   const [user] = await db.select().from(users).where(eq(users.id, n.userId));
   if (!user) return;
   const t = translatorFor(user.locale);
-  const key = `notifications.types.${n.type.replace(".", "_")}`;
+  const key = `notifications.types.${n.message ?? n.type.replace(".", "_")}`;
   const title = t(`${key}.title`, n.values);
   const body = t(`${key}.body`, n.values);
   const pref = channelPrefs(user.notificationPrefs, n.type);

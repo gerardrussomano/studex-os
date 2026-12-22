@@ -6,6 +6,7 @@ import { i18n } from "@/lib/i18n/server";
 import type { CalendarItem } from "@/lib/calendar/service";
 import { cn } from "@/lib/utils";
 import { LayerMark } from "./layer-mark";
+import { ReminderEdit } from "./reminder-edit";
 
 /** One dated row. Official tax dates carry their footnote. */
 export async function AgendaRow({ item: i, showDate }: { item: CalendarItem; showDate?: boolean }) {
@@ -53,14 +54,28 @@ export async function AgendaRow({ item: i, showDate }: { item: CalendarItem; sho
           off={{ id: i.taxEventId, done: false }}
           label={t("tasks.markDone", { title: i.title })}
         />
-      ) : i.reminderId && !i.done ? (
-        <ActionCheckbox
-          action={completeReminderAction}
-          checked={false}
-          on={{ id: i.reminderId }}
-          off={{ id: i.reminderId }}
-          label={t("tasks.markDone", { title: i.title })}
-        />
+      ) : i.reminderId ? (
+        <span className="flex items-center">
+          {i.editable && !i.done ? (
+            <ReminderEdit
+              reminder={{
+                id: i.reminderId,
+                title: i.title,
+                notes: i.notes ?? null,
+                date: i.date,
+                time: i.time ?? "09:00",
+                userId: i.userId ?? null,
+              }}
+            />
+          ) : null}
+          <ActionCheckbox
+            action={completeReminderAction}
+            checked={i.done}
+            on={{ id: i.reminderId, done: true }}
+            off={{ id: i.reminderId, done: false }}
+            label={t("tasks.markDone", { title: i.title })}
+          />
+        </span>
       ) : null}
     </li>
   );

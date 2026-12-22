@@ -3,8 +3,8 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import * as schema from "@/db/schema";
 
-export const TEST_DB_URL =
-  process.env.TEST_DATABASE_URL ?? "postgres://studex:studex@localhost:5432/studex_test";
+/** One database per Vitest worker (set in tests/helpers/worker-db.ts), so files run side by side. */
+export const TEST_DB_URL = process.env.DATABASE_URL!;
 
 export async function freshDb() {
   const sql = postgres(TEST_DB_URL, { max: 10, onnotice: () => {} });

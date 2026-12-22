@@ -104,6 +104,7 @@ export const templateSchema = z.object({
   items: z
     .array(
       z.object({
+        id: optUuid,
         type: z.enum(["task", "reminder"]),
         title: reqText(),
         anchor: z.enum(TEMPLATE_ANCHORS),
@@ -134,6 +135,10 @@ export const instalmentsSchema = z.object({
         .refine((v) => (v.percent === null) !== (v.amountCents === null), {
           path: ["percent"],
           message: "projects.errors.percentOrAmount",
+        })
+        .refine((v) => v.trigger !== "date" || v.dueDate, {
+          path: ["dueDate"],
+          message: "common.required",
         }),
     )
     .max(24)

@@ -10,7 +10,7 @@ import { getBrandFilter } from "@/lib/brand-filter";
 import { CONTACT_KINDS, LEAD_SOURCES, LEAD_STAGES } from "@/lib/crm/constants";
 import { allTags, fullName, listContacts, tagsByContact } from "@/lib/crm/service";
 import { i18n, pageTitle } from "@/lib/i18n/server";
-import { enumOptions, nameOf, pageParam, type Params } from "@/lib/ui/options";
+import { enumOptions, nameOf, pageParam, type Params, teamOptions } from "@/lib/ui/options";
 import { z } from "zod";
 import { CrmTabs } from "./crm-tabs";
 
@@ -88,6 +88,13 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
             value={filters.source ?? ""}
             emptyLabel={t("crm.allSources")}
             options={enumOptions(t, "crm.sources", LEAD_SOURCES)}
+          />
+          <ParamSelect
+            name="owner"
+            label={t("common.owner")}
+            value={filters.owner ?? ""}
+            emptyLabel={t("crm.allOwners")}
+            options={teamOptions(team)}
           />
           {tags.length ? (
             <ParamSelect

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { z } from "zod";
 import { db } from "@/lib/db";
 import {
@@ -171,12 +171,25 @@ export async function saveAssessment(v: z.output<typeof assessmentSchema>, userI
           .returning()
       : await tx.insert(provisionalAssessments).values(values).returning();
     if (!a) throw new UserError("common.notFound");
-    await tx
-      .delete(provisionalAssessmentInstalments)
-      .where(eq(provisionalAssessmentInstalments.assessmentId, a.id));
-    await tx
-      .insert(provisionalAssessmentInstalments)
-      .values(instalments.map((i) => ({ ...i, assessmentId: a.id })));
+    // Instalments keep their id: the calendar's "done" marks are tied to it.
+    const old = (
+      await tx
+        .select({ id: provisionalAssessmentInstalments.id })
+        .from(provisionalAssessmentInstalments)
+        .where(eq(provisionalAssessmentInstalments.assessmentId, a.id))
+    ).map((o) => o.id);
+    const gone = old.filter((o) => !instalments.some((i) => i.id === o));
+    if (gone.length)
+      await tx
+        .delete(provisionalAssessmentInstalments)
+        .where(inArray(provisionalAssessmentInstalments.id, gone));
+    for (const { id: instalmentId, ...i } of instalments)
+      if (instalmentId && old.includes(instalmentId))
+        await tx
+          .update(provisionalAssessmentInstalments)
+          .set(i)
+          .where(eq(provisionalAssessmentInstalments.id, instalmentId));
+      else await tx.insert(provisionalAssessmentInstalments).values({ ...i, assessmentId: a.id });
     // Entering a letter means the instalments should be in the calendar.
     await tx
       .update(taxRules)

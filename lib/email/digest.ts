@@ -2,7 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { users } from "@/db/schema";
-import { calendarItems, nextDeadline } from "@/lib/calendar/service";
+import { calendarItems, nextDeadline, overdueDeadlines } from "@/lib/calendar/service";
 import { addDays } from "@/lib/dates";
 import { env } from "@/lib/env";
 import { formatDateLong, formatDateShort } from "@/lib/format";
@@ -29,9 +29,10 @@ export async function buildDailyDigest(userId: string, today: string) {
   if (!user) return null;
   const t = translatorFor(user.locale);
   const url = (href: string | null) => (href ? `${env().APP_URL}${href}` : undefined);
-  const [tasks, reminders, deadlines] = await Promise.all([
+  const [tasks, reminders, late, upcoming] = await Promise.all([
     listTasks({ scope: "mine", userId, state: "open", to: today }),
     remindersForToday(t, userId),
+    overdueDeadlines(t, today, { userId }),
     calendarItems(t, {
       from: today,
       to: addDays(today, 7),
@@ -39,6 +40,7 @@ export async function buildDailyDigest(userId: string, today: string) {
       userId,
     }),
   ]);
+  const deadlines = [...late, ...upcoming];
   const sections: Section[] = [
     {
       title: t("digest.tasks"),
@@ -56,7 +58,7 @@ export async function buildDailyDigest(userId: string, today: string) {
       title: t("digest.reminders"),
       rows: reminders.map((r) => ({
         text: r.title,
-        detail: r.notes ?? undefined,
+        detail: r.deadline ? formatDateLong(r.deadline, user.locale) : (r.notes ?? undefined),
         url: url(r.href),
       })),
     },
@@ -66,7 +68,7 @@ export async function buildDailyDigest(userId: string, today: string) {
         .filter((d) => !d.done)
         .map((d) => ({
           text: d.title,
-          detail: formatDateLong(d.date, user.locale),
+          detail: `${d.date < today ? `${t("tasks.overdue")}: ` : ""}${formatDateLong(d.date, user.locale)}`,
           url: url(d.href),
         })),
     },

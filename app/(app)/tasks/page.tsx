@@ -11,14 +11,7 @@ import { LinkTabs } from "@/components/ui/link-tabs";
 import { ParamChips, ParamSearch, ParamSelect } from "@/components/ui/param-controls";
 import { getTeam, requireUser } from "@/lib/auth/session";
 import { getBrandFilter } from "@/lib/brand-filter";
-import {
-  addDays,
-  addMonths,
-  amsterdamParts,
-  isIsoDate,
-  monthGrid,
-  startOfMonth,
-} from "@/lib/dates";
+import { addDays, addMonths, isIsoDate, monthGrid, startOfMonth } from "@/lib/dates";
 import { formatDateShort, todayInAmsterdam } from "@/lib/format";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { allLabels, listTasks, type TaskScope } from "@/lib/tasks/service";
@@ -49,15 +42,14 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
     q: p.q,
     label: p.label,
     brand,
-    state: view === "list" ? state : "all",
+    // The board shows recently finished work, not the whole history.
+    ...(view === "list"
+      ? { state }
+      : view === "board"
+        ? { state: "recent" as const, doneSince: addDays(today, -14) }
+        : { state: "all" as const }),
     ...(view === "calendar" ? { from: grid[0], to: grid.at(-1) } : {}),
   });
-  // The board shows recently finished work, not the whole history.
-  const recent = addDays(today, -14);
-  const board = tasks.filter(
-    (x) =>
-      x.status !== "done" || (x.completedAt ? amsterdamParts(x.completedAt).date : "") > recent,
-  );
   const url = (changes: Record<string, string>) => {
     const q = new URLSearchParams(
       Object.entries(p).filter((e): e is [string, string] => Boolean(e[1])),
@@ -149,7 +141,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         </div>
       ) : view === "board" ? (
         <TaskBoard
-          tasks={board.map((x) => ({
+          tasks={tasks.map((x) => ({
             id: x.id,
             title: x.title,
             status: x.status,
