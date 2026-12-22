@@ -31,5 +31,6 @@ export async function sendMagicLinkEmail({ to, url }: { to: string; url: string 
     cta: { label: t("cta"), url },
     footnote: t("footnote"),
   });
-  await sendEmail({ to, subject: heading, html, text, templateKey: "auth.magic_link" });
+  const res = await sendEmail({ to, subject: heading, html, text, templateKey: "auth.magic_link" });
+  if (!res.ok) throw new Error(`Magic link not sent: ${res.error}`);
 }

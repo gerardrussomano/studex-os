@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { SECRET, signIn } from "./helpers";
+import { SECRET, signIn, signInFresh } from "./helpers";
 
 test("unauthenticated visitors are sent to the sign-in page", async ({ page }) => {
   await page.goto("/settings/company");
@@ -18,7 +18,7 @@ test("API routes answer 401 without a session", async ({ request }) => {
 });
 
 test("an address outside ALLOWED_EMAILS cannot get a session", async ({ page }) => {
-  const res = await signIn(page, "eve@example.com");
+  const res = await signInFresh(page, "eve@example.com");
   expect(res.headers()["location"] ?? "").toMatch(/error/);
   await page.goto("/");
   await expect(page).toHaveURL(/\/login/);

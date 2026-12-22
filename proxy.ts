@@ -68,12 +68,15 @@ export default auth((req) => {
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", csp);
   const res = NextResponse.next({ request: { headers } });
-  res.headers.set("Content-Security-Policy", csp);
+  // Stored files set their own, stricter policy (see app/api/files/[id]).
+  if (!pathname.startsWith("/api/files/")) res.headers.set("Content-Security-Policy", csp);
   return res;
 });
 
 // Prefetches go through the proxy too: skipping them by header would let any
 // request with "Purpose: prefetch" past the auth gate.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|brand/|fonts/|robots.txt).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|brand/|icons/|fonts/|robots.txt|manifest.webmanifest|sw.js|offline.html).*)",
+  ],
 };

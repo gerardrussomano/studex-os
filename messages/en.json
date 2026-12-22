@@ -25,7 +25,37 @@
     "errorGeneric": "We couldn't save your changes. Check the highlighted fields and try again.",
     "invalidField": "Check this field.",
     "comingInPhase": "Coming in phase {phase}.",
-    "placeholderLogo": "Placeholder logo"
+    "placeholderLogo": "Placeholder logo",
+    "unexpected": "Something went wrong. Please try again.",
+    "notFound": "That record no longer exists.",
+    "amount": "Amount",
+    "both": "Both",
+    "choose": "Choose…",
+    "commaSeparated": "Separate values with commas.",
+    "confirmTitle": "Are you sure?",
+    "copied": "Copied.",
+    "copy": "Copy",
+    "copyFailed": "We couldn't copy it. Select it and copy it by hand.",
+    "date": "Date",
+    "time": "Time",
+    "delete": "Delete",
+    "deleted": "Deleted.",
+    "exclVat": "Excluding VAT.",
+    "exportCsv": "Export CSV",
+    "inactive": "Inactive",
+    "loading": "Loading…",
+    "next": "Next",
+    "previous": "Previous",
+    "pageOf": "Page {page} of {pages}",
+    "pagination": "Pagination",
+    "noResults": "No results.",
+    "noResultsBody": "Change the search or the filters.",
+    "none": "None",
+    "owner": "Owner",
+    "removeRow": "Remove row",
+    "today": "Today",
+    "unknown": "Not specified",
+    "view": "View"
   },
   "nav": {
     "primary": "Main navigation",
@@ -84,7 +114,7 @@
     "nextDeadline": "Next deadline",
     "daysLeft": "{count, plural, =0 {It's today} one {<strong>#</strong> day left} other {<strong>#</strong> days left}}",
     "noDeadlineTitle": "No deadlines yet.",
-    "noDeadlineBody": "Once the tax calendar and applications are on, the closest deadline shows here.",
+    "noDeadlineBody": "Set the company start date in Settings and add applications: the closest deadline will show here.",
     "sections": {
       "tasks": "My tasks",
       "money": "Money",
@@ -92,14 +122,15 @@
       "pipeline": "Pipeline"
     },
     "empty": {
-      "tasks": "Tasks and delegation arrive in phase 2.",
+      "tasks": "Nothing due in the next 7 days.",
       "money": "Invoicing, expenses and estimated VAT arrive in phases 4 and 5.",
       "hours": "Time tracking and the hours criterion arrive in phase 3.",
       "pipeline": "The customer pipeline arrives in phase 2."
     },
     "setupTitle": "Complete the company details.",
     "setupBody": "Invoices need the KvK number, the BTW-id, the address and the IBAN.",
-    "setupAction": "Complete details"
+    "setupAction": "Complete details",
+    "allDeadlines": "See all deadlines"
   },
   "placeholder": {
     "eyebrow": "Under construction",
@@ -230,7 +261,73 @@
       "configured": "Configured",
       "freq_monthly": "Monthly",
       "freq_quarterly": "Quarterly",
-      "freq_yearly": "Yearly"
+      "freq_yearly": "Yearly",
+      "on": "On",
+      "off": "Off",
+      "day": "day",
+      "month": "month",
+      "sections": {
+        "vat": "VAT",
+        "kor": "KOR",
+        "texts": "Legal texts on invoices",
+        "general": "General values"
+      },
+      "korIntro": "With the KOR on, no VAT is charged and invoices carry the exemption text.",
+      "textsIntro": "Printed on invoices with this kind of line. Ask your accountant for the exact wording.",
+      "rulesIntro": "The tax calendar is calculated from these rules. If the law changes, change them here.",
+      "remindersAt": "Reminders at {days} days",
+      "overrides": "Exact income tax date",
+      "overridesIntro": "If the Belastingdienst letter gives a different date, enter it here for that year.",
+      "addOverride": "Add date",
+      "assessments": "Provisional assessments",
+      "assessmentsIntro": "Copy the dates and amounts from the letter. They'll appear in the calendar.",
+      "addAssessment": "Add assessment",
+      "deleteAssessment": "The assessment, its instalments and reminders will be deleted.",
+      "instalmentCount": "{count, plural, one {# instalment} other {# instalments}}",
+      "taxTypes": {
+        "income_tax": "Income tax (inkomstenbelasting)",
+        "zvw": "Healthcare contribution (Zvw)",
+        "other": "Other"
+      },
+      "fields": {
+        "standardRate": "Standard rate",
+        "reducedRate": "Reduced rate",
+        "korEnabled": "We use the KOR",
+        "korThreshold": "Turnover threshold",
+        "korThresholdHelp": "Confirm it with your accountant.",
+        "korWarnAt": "Warn at",
+        "korText": "Exemption text",
+        "reverseText": "Reverse charge",
+        "exemptText": "Exempt service",
+        "mileage": "Mileage rate per km",
+        "mileageHelp": "Applies to new trips. Confirm it with your accountant.",
+        "officialHelp": "Changing this applies to every official rule.",
+        "dailyHour": "Daily summary hour",
+        "dailyHourHelp": "Amsterdam time. The automatic run happens at 8 or 9 depending on the season, so a later hour won't be sent.",
+        "weeklyWeekday": "Weekly summary day",
+        "shift": "If a deadline falls on a weekend or holiday, remind for the working day before",
+        "monthsAfter": "Months after the period",
+        "monthsAfterHelp": "1 is the following month.",
+        "dayOfMonth": "Day of the month",
+        "lastDayHelp": "31 means the last day of the month.",
+        "yearlyReturn": "Yearly return",
+        "opens": "Opens",
+        "due": "Due",
+        "extendedTo": "Extended to",
+        "korApply": "Days ahead to apply",
+        "korWithdraw": "Days ahead to leave",
+        "korHelp": "Left empty, no reminder is created.",
+        "daysBefore": "Days before the VAT deadline",
+        "year": "Year",
+        "taxYear": "Tax year",
+        "taxYearHelp": "The year the income belongs to, not the filing year.",
+        "person": "Person",
+        "exactDate": "Exact date",
+        "taxType": "Tax",
+        "reference": "Letter reference",
+        "instalments": "Instalments",
+        "addInstalment": "Add instalment"
+      }
     },
     "profile": {
       "title": "Your profile",
@@ -254,7 +351,13 @@
     "nextNumberDown": "Invoices were already issued in this series this year: the system controls the number so there are no gaps or duplicates.",
     "terms": "Between 0 and 120 days.",
     "date": "Enter a valid date.",
-    "soleProprietorRequired": "Choose the owner of the eenmanszaak."
+    "soleProprietorRequired": "Choose the owner of the eenmanszaak.",
+    "tooLong": "The text is too long.",
+    "time": "Enter a valid time.",
+    "money": "Enter a valid amount, for example 1.250,50.",
+    "moneyPositive": "The amount can't be negative.",
+    "number": "Enter a valid number.",
+    "endBeforeStart": "The end date is before the start date."
   },
   "status": {
     "ok": "Up to date",
@@ -283,5 +386,659 @@
       "cta": "Sign in to Studex OS",
       "footnote": "If you didn't ask for it, ignore this email. Nobody else can sign in with your address."
     }
+  },
+  "files": {
+    "notConfigured": "The file store isn't connected in Vercel yet.",
+    "empty": "The file is empty.",
+    "tooBig": "The file is larger than 4 MB.",
+    "badType": "That file type isn't accepted here.",
+    "locked": "This document is kept by law and can't be deleted.",
+    "upload": "Upload file",
+    "uploaded": "File uploaded.",
+    "uploading": "Uploading…",
+    "none": "No files.",
+    "version": "version {n}",
+    "remove": "Remove",
+    "removeConfirm": "\"{name}\" will be removed.",
+    "removed": "File removed."
+  },
+  "richText": {
+    "toolbar": "Formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "bullets": "List",
+    "numbers": "Numbered list"
+  },
+  "months": {
+    "1": "January",
+    "2": "February",
+    "3": "March",
+    "4": "April",
+    "5": "May",
+    "6": "June",
+    "7": "July",
+    "8": "August",
+    "9": "September",
+    "10": "October",
+    "11": "November",
+    "12": "December"
+  },
+  "weekdays": {
+    "1": "Mon",
+    "2": "Tue",
+    "3": "Wed",
+    "4": "Thu",
+    "5": "Fri",
+    "6": "Sat",
+    "7": "Sun"
+  },
+  "weekdaysLong": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "periods": {
+    "month": "{month} {year}",
+    "quarter": "Q{q} {year}"
+  },
+  "taxEvents": {
+    "vat_return": "VAT return and payment, {period}",
+    "income_tax": "Income tax return {period}",
+    "income_tax_opens": "Income tax return {period} opens",
+    "income_tax_extension": "Last day to request an extension for income tax {period}",
+    "icp": "ICP return, {period}",
+    "kor_apply": "Last day to apply for the KOR from {period}",
+    "kor_withdraw": "Last day to leave the KOR from {period}",
+    "kor": "KOR, {period}",
+    "provisional_assessment": "Provisional assessment instalment {period}: {amount}",
+    "internal_reconcile": "Reconcile bank and receipts, {period}",
+    "internal_vat_prep": "Prepare the VAT report, {period}",
+    "internal_year_end": "Year-end close {period}: receipts, unpaid invoices and hours"
+  },
+  "crm": {
+    "tabs": {
+      "people": "People",
+      "organisations": "Organisations",
+      "pipeline": "Pipeline"
+    },
+    "pipelineTitle": "Pipeline",
+    "pipelineLead": "Drag a card, or use its selector, to change its stage.",
+    "search": "Search by name, email or city",
+    "newContact": "New contact",
+    "createContact": "Create contact",
+    "editContact": "Edit contact",
+    "newOrganisation": "New organisation",
+    "createOrganisation": "Create organisation",
+    "editOrganisation": "Edit organisation",
+    "deleteConfirm": "\"{name}\" will be removed from the lists. Its invoices and history are kept.",
+    "count": "{count, plural, one {# contact} other {# contacts}}",
+    "allKinds": "All types",
+    "allStages": "All stages",
+    "allSources": "All sources",
+    "allTags": "All tags",
+    "emptyTitle": "No contacts yet.",
+    "emptyBody": "Create the first one or import a CSV.",
+    "emptyOrganisationsTitle": "No organisations yet.",
+    "emptyOrganisationsBody": "Faro clients and other companies go here.",
+    "moved": "Stage updated.",
+    "wonCreated": "Won. The project has been created.",
+    "lostTitle": "Mark as lost",
+    "lostBody": "Note the reason: it helps improve the next proposals.",
+    "markLost": "Mark as lost",
+    "since": "Since {date}",
+    "noLeads": "No leads",
+    "noProjects": "No projects.",
+    "noPeople": "No contact people.",
+    "people": "Contact people",
+    "addPerson": "Add person",
+    "paysThemselves": "Pays for themselves",
+    "paysFor": "Pays for:",
+    "noConsent": "The data consent date (GDPR) is missing.",
+    "anonymised": "Data anonymised on {date}.",
+    "addCertificate": "Add certificate",
+    "educationExample": "Final year of secondary school",
+    "isLeadHelp": "Shows in the pipeline.",
+    "gdprHelp": "The day they agreed to us keeping their data.",
+    "vatHelp": "With the country code. Needed for reverse-charge VAT.",
+    "errors": {
+      "onePayer": "Choose a person or an organisation, not both.",
+      "ownPayer": "Leave this empty if they pay for themselves.",
+      "lostReason": "Enter the reason.",
+      "hasProjects": "It has active projects. Close them before deleting it."
+    },
+    "sections": {
+      "basics": "Basic details",
+      "student": "Profile",
+      "studentHint": "What's needed to guide the application.",
+      "payer": "Who pays",
+      "payerHint": "Invoices are addressed to whoever pays, such as a parent.",
+      "address": "Address",
+      "addressHint": "Required on invoices.",
+      "follow": "Follow-up"
+    },
+    "fields": {
+      "name": "Name",
+      "contact": "Contact",
+      "kind": "Type",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "phone": "Phone",
+      "phoneIsWhatsapp": "Uses WhatsApp on this number",
+      "preferredLanguage": "Language for invoices and emails",
+      "dateOfBirth": "Date of birth",
+      "nationality": "Nationality",
+      "school": "School",
+      "educationLevel": "Year or level",
+      "target": "Goal",
+      "targetField": "Target field of study",
+      "targetStartYear": "Target start year",
+      "budget": "Budget",
+      "certificates": "Language certificates",
+      "certType": "Certificate",
+      "certScore": "Score",
+      "certDate": "Test date",
+      "payerContact": "Person who pays",
+      "payerOrganisation": "Organisation that pays",
+      "organisation": "Organisation",
+      "address": "Address",
+      "addressLine1": "Street and number",
+      "addressLine2": "Flat, unit",
+      "postalCode": "Postcode",
+      "city": "City",
+      "country": "Country",
+      "isLead": "This is a lead",
+      "stage": "Stage",
+      "source": "Source",
+      "sourceDetail": "Source detail",
+      "gdprConsent": "GDPR consent",
+      "tags": "Tags",
+      "notes": "Notes",
+      "lostReason": "Reason",
+      "customerSince": "Customer since",
+      "legalName": "Legal name",
+      "kvkNumber": "KvK or company registration",
+      "vatNumber": "VAT number",
+      "website": "Website"
+    },
+    "kinds": {
+      "student": "Student",
+      "parent": "Parent",
+      "business": "Business",
+      "other": "Other"
+    },
+    "stages": {
+      "new": "New",
+      "call_booked": "Free first call booked",
+      "call_done": "Call done",
+      "proposal_sent": "Proposal sent",
+      "won": "Won",
+      "lost": "Lost"
+    },
+    "sources": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "referral": "Referral",
+      "website": "Website",
+      "whatsapp": "WhatsApp",
+      "event": "Event",
+      "school": "School",
+      "other": "Other"
+    },
+    "certTypes": {
+      "ielts": "IELTS",
+      "toefl": "TOEFL",
+      "cambridge": "Cambridge",
+      "other": "Other"
+    },
+    "import": {
+      "action": "Import CSV",
+      "title": "Import contacts",
+      "lead": "We check the file first. Nothing is saved until you confirm.",
+      "file": "CSV file",
+      "noFile": "Choose a file.",
+      "summary": "Ready to import: {ready}. Already here: {duplicates}. With errors: {errors}.",
+      "unknown": "These columns aren't used: {columns}.",
+      "line": "Line {line}:",
+      "confirm": "{count, plural, =0 {Import contacts} one {Import # contact} other {Import # contacts}}",
+      "done": "{count, plural, one {# contact imported.} other {# contacts imported.}}",
+      "noNameColumn": "A name column is missing (firstName or Nombre).",
+      "columns": "Columns we recognise",
+      "columnsBody": "Only the name is required. Spanish and Catalan headers such as Nombre, Apellidos or Correo also work. The CSV exported here can be imported back."
+    }
+  },
+  "timeline": {
+    "title": "Activity",
+    "add": "Add note",
+    "type": "Type",
+    "summary": "Summary",
+    "detail": "Detail",
+    "empty": "No activity yet.",
+    "deleteConfirm": "This note will be deleted.",
+    "stageChange": "from {from} to {to}",
+    "types": {
+      "note": "Note",
+      "email": "Email",
+      "call": "Call",
+      "meeting": "Meeting",
+      "task": "Task",
+      "file": "File",
+      "invoice": "Invoice",
+      "quote": "Quote",
+      "payment": "Payment",
+      "stage_change": "Stage change",
+      "system": "System"
+    }
+  },
+  "projects": {
+    "new": "New project",
+    "create": "Create project",
+    "edit": "Edit project",
+    "search": "Search by project or customer",
+    "allStatuses": "All statuses",
+    "allOwners": "All owners",
+    "openTasks": "Open tasks",
+    "nextTasks": "Next tasks",
+    "noTasks": "No open tasks.",
+    "sections": "Project sections",
+    "emptyTitle": "No projects yet.",
+    "emptyBody": "They're created when you win a lead in the pipeline, or by hand from here.",
+    "deleteConfirm": "The project, its open tasks and its applications will be deleted. Hours and invoices are kept.",
+    "templateFromService": "The service's own, if it has one",
+    "templateHelp": "Creates its tasks and reminders with relative dates.",
+    "tabs": {
+      "summary": "Summary",
+      "tasks": "Tasks",
+      "applications": "Applications",
+      "documents": "Documents",
+      "hours": "Hours",
+      "invoices": "Invoices",
+      "notes": "Notes"
+    },
+    "statuses": {
+      "active": "Active",
+      "on_hold": "On hold",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "pricing": {
+      "fixed": "Fixed price",
+      "hourly": "Hourly"
+    },
+    "fields": {
+      "name": "Project",
+      "customer": "Customer",
+      "service": "Service",
+      "template": "Template",
+      "status": "Status",
+      "startDate": "Start",
+      "endDate": "End",
+      "pricingType": "Pricing",
+      "fixedPrice": "Price",
+      "hourlyRate": "Hourly rate"
+    },
+    "errors": {
+      "noTradeName": "Set up a trade name in Settings first.",
+      "noStudent": "Applications belong to a person's project, not an organisation's.",
+      "percentOrAmount": "Enter a percentage or an amount, just one of them.",
+      "instalmentInvoiced": "An instalment that's been invoiced can't be removed."
+    },
+    "applicationStatuses": {
+      "researching": "Researching",
+      "preparing": "Preparing",
+      "submitted": "Submitted",
+      "offer": "Offer",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "waitlist": "Waitlist"
+    },
+    "portals": {
+      "studielink": "Studielink",
+      "university_portal": "University portal",
+      "other": "Other"
+    },
+    "deadlineKinds": {
+      "application": "Application",
+      "documents": "Documents",
+      "selection": "Selection",
+      "decision": "Decision",
+      "enrolment": "Enrolment",
+      "other": "Other deadline"
+    },
+    "applications": {
+      "add": "Add application",
+      "university": "University",
+      "programme": "Programme",
+      "country": "Country",
+      "intake": "Intake",
+      "intakeHelp": "Year and month, for example 2027-09.",
+      "portal": "Portal",
+      "status": "Status",
+      "numerusFixus": "Numerus fixus",
+      "selectionDate": "Selection date",
+      "deadlines": "Deadlines",
+      "addDeadline": "Add deadline",
+      "deadlineKind": "Deadline type",
+      "deadlineLabel": "Name",
+      "notes": "Notes",
+      "emptyTitle": "No applications yet.",
+      "emptyBody": "Add the first university. Its deadlines will appear in the calendar.",
+      "deleteConfirm": "The application, its deadlines and its reminders will be deleted."
+    },
+    "documentTypes": {
+      "passport": "Passport",
+      "id_card": "ID card",
+      "diploma": "Diploma",
+      "transcript": "Transcript",
+      "motivation_letter": "Motivation letter",
+      "cv": "CV",
+      "language_certificate": "Language certificate",
+      "reference_letter": "Reference letter",
+      "portfolio": "Portfolio",
+      "other": "Other document"
+    },
+    "documentStatuses": {
+      "missing": "Missing",
+      "received": "Received",
+      "approved": "Approved"
+    },
+    "documents": {
+      "checklist": "Student documents",
+      "projectFiles": "Project files",
+      "add": "Add document",
+      "type": "Document",
+      "label": "Custom name",
+      "status": "Status",
+      "expiresOn": "Expires on",
+      "notes": "Notes",
+      "expires": "Expires on {date}",
+      "expired": "Expired on {date}"
+    },
+    "instalments": {
+      "title": "Payment plan",
+      "edit": "Edit plan",
+      "help": "Each instalment is a percentage of the price or a fixed amount, excluding VAT.",
+      "add": "Add instalment",
+      "label": "Description",
+      "percent": "Percentage",
+      "amount": "Amount",
+      "trigger": "When",
+      "empty": "No payment plan.",
+      "atStart": "At the start",
+      "atAdmission": "On admission",
+      "triggers": {
+        "start": "At the start",
+        "admission": "On admission",
+        "date": "On a date",
+        "manual": "Manually"
+      }
+    },
+    "templates": {
+      "title": "Templates",
+      "lead": "Standard tasks and reminders created automatically in each project.",
+      "new": "New template",
+      "name": "Name",
+      "service": "Service",
+      "serviceHelp": "Projects for this service use the template automatically.",
+      "active": "Active",
+      "description": "Description",
+      "items": "Steps",
+      "itemsHelp": "Days count from the reference date: -14 is two weeks before.",
+      "addItem": "Add step",
+      "itemTitle": "Title",
+      "itemType": "Type",
+      "offset": "Days",
+      "offsetHelp": "Negative for before.",
+      "anchor": "Reference",
+      "assignTo": "For",
+      "types": {
+        "task": "Task",
+        "reminder": "Reminder"
+      },
+      "anchors": {
+        "project_start": "Project start",
+        "target_intake": "Intake",
+        "first_deadline": "First application deadline"
+      },
+      "people": {
+        "owner": "Owner",
+        "other": "The other person",
+        "both": "Both"
+      },
+      "emptyTitle": "No templates yet.",
+      "emptyBody": "Create one per plan and stop retyping the same tasks."
+    }
+  },
+  "tasks": {
+    "new": "New task",
+    "create": "Create task",
+    "created": "Task created.",
+    "edit": "Edit task",
+    "search": "Search tasks",
+    "scope": "Whose",
+    "scopes": {
+      "mine": "My tasks",
+      "delegated": "Delegated by me",
+      "other": "{name}'s",
+      "all": "All"
+    },
+    "views": {
+      "list": "List",
+      "board": "Board",
+      "calendar": "Calendar"
+    },
+    "open": "Open",
+    "done": "Done",
+    "allLabels": "All labels",
+    "markDone": "Mark as done: {title}",
+    "overdue": "Overdue",
+    "overdueSince": "Overdue since {date}",
+    "checklistCount": "{done} of {total}",
+    "emptyColumn": "No tasks",
+    "empty": {
+      "mine": {
+        "title": "You have no open tasks.",
+        "body": "Create one with the button or the N key."
+      },
+      "delegated": {
+        "title": "You haven't delegated anything.",
+        "body": "Assign a task to the other person and it stays here until it's done."
+      },
+      "other": {
+        "title": "No open tasks.",
+        "body": "All up to date."
+      },
+      "all": {
+        "title": "No open tasks.",
+        "body": "Create the first one."
+      },
+      "done": {
+        "title": "No finished tasks yet.",
+        "body": "They'll show up here once finished."
+      }
+    },
+    "statuses": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "waiting": "Waiting",
+      "done": "Done"
+    },
+    "priorities": {
+      "urgent": "Urgent",
+      "high": "High",
+      "normal": "Normal",
+      "low": "Low"
+    },
+    "recurrences": {
+      "daily": "Every day",
+      "weekly": "Every week",
+      "biweekly": "Every two weeks",
+      "monthly": "Every month",
+      "quarterly": "Every quarter",
+      "yearly": "Every year"
+    },
+    "noRepeat": "Doesn't repeat",
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "assignee": "Assigned to",
+      "creator": "Created by",
+      "dueDate": "Due date",
+      "dueTime": "Time",
+      "priority": "Priority",
+      "status": "Status",
+      "recurrence": "Repeats",
+      "project": "Project",
+      "contact": "Contact",
+      "organisation": "Organisation",
+      "labels": "Labels"
+    },
+    "delegateHelp": "If it's for the other person, we'll notify them.",
+    "deleteConfirm": "The task will be deleted.",
+    "noDescription": "No description.",
+    "checklist": "Checklist",
+    "checklistItem": "New step",
+    "addChecklist": "Add step",
+    "comments": "Comments",
+    "newComment": "New comment",
+    "comment": "Comment",
+    "commented": "Comment added.",
+    "details": "Details",
+    "attachments": "Attachments",
+    "history": "Assignment history",
+    "assigned": "{by} assigned it to {to}",
+    "reassigned": "{by} moved it from {from} to {to}",
+    "errors": {
+      "recurringNeedsDate": "A repeating task needs a due date.",
+      "timeNeedsDate": "Add the date too."
+    }
+  },
+  "calendar": {
+    "views": {
+      "month": "Month",
+      "week": "Week",
+      "agenda": "Agenda",
+      "deadlines": "Deadlines"
+    },
+    "layersLabel": "Layers",
+    "layers": {
+      "tasks": "Tasks",
+      "reminders": "Reminders",
+      "student": "Student deadlines",
+      "finance": "Finance",
+      "tax": "Tax"
+    },
+    "who": "Whose",
+    "mine": "Mine",
+    "week": "Week",
+    "weekOf": "Week {week}, from {date}",
+    "from": "From {date}",
+    "moreItems": "{count} more",
+    "emptyTitle": "Nothing on these dates.",
+    "emptyBody": "Change the period or turn on more layers.",
+    "todayReminders": "Today's reminders",
+    "addReminder": "Add reminder",
+    "reminderTitle": "What to remember",
+    "reminderSaved": "Reminder saved.",
+    "for": "For",
+    "forBoth": "Both",
+    "done": "Done",
+    "snoozed": "Reminder snoozed.",
+    "snoozeDays": "{count, plural, one {Snooze # day} other {Snooze # days}}",
+    "snoozeShort": "+{count} d",
+    "dueOn": "The deadline is {date}.",
+    "workingDay": "This falls on a weekend or holiday. Do it by {date} at the latest.",
+    "officialFootnote": "Date based on the Belastingdienst rules. Check your exact date in Mijn Belastingdienst Zakelijk.",
+    "documentExpires": "{name}: {document} expires",
+    "invoiceDue": "Invoice {number} is due",
+    "recurringInvoice": "Recurring invoice: {name}",
+    "expectedPayment": "Expected payment: {name}",
+    "subscribe": "See it in Google or Apple Calendar",
+    "feedTitle": "Calendar on your phone",
+    "feedBody": "A secret address to subscribe from Google or Apple Calendar. Anyone who has it can see your calendar, so don't share it.",
+    "feedAddress": "Calendar address",
+    "feedOnce": "Copy it now: it won't be shown again.",
+    "feedCreate": "Create address",
+    "feedRegenerate": "Create a new address",
+    "feedSaveLayers": "Save layers",
+    "feedRevoke": "Turn off",
+    "feedRevoked": "Address turned off.",
+    "feedRevokeConfirm": "The current address will stop working in all your calendars.",
+    "errors": {
+      "oneLayer": "Choose at least one layer."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bell": "{count, plural, =0 {Notifications} one {Notifications: # unread} other {Notifications: # unread}}",
+    "unread": "unread",
+    "markAll": "Mark all as read",
+    "markOne": "Read",
+    "marked": "Marked as read.",
+    "emptyTitle": "No notifications.",
+    "emptyBody": "Delegated tasks, comments and reminders will appear here.",
+    "open": "Open in Studex OS",
+    "footnote": "Choose which emails you get in Settings, Your profile.",
+    "prefsTitle": "Notifications",
+    "prefsBody": "What notifies you, and where.",
+    "byEmail": "by email",
+    "inApp": "in the app",
+    "prefs": {
+      "task_delegated": "Delegated task, {channel}",
+      "task_commented": "Comment on a task, {channel}",
+      "task_completed": "Finished task, {channel}",
+      "reminder_due": "Reminder, {channel}",
+      "quote_accepted": "Accepted quote, {channel}",
+      "invoice_paid": "Paid invoice, {channel}",
+      "digest_daily": "Morning summary, {channel}",
+      "digest_weekly": "Monday finance summary, {channel}"
+    },
+    "types": {
+      "task_delegated": {
+        "title": "{name} assigned you \"{title}\"",
+        "body": "Open it to see the details."
+      },
+      "task_commented": {
+        "title": "{name} commented on \"{title}\"",
+        "body": "{comment}"
+      },
+      "task_completed": {
+        "title": "{name} finished \"{title}\"",
+        "body": "The task you were following is done."
+      },
+      "reminder_due": {
+        "title": "Reminder: {title}",
+        "body": "{detail}"
+      },
+      "quote_accepted": {
+        "title": "{name} accepted quote {number}",
+        "body": "A draft invoice is ready."
+      },
+      "invoice_paid": {
+        "title": "Invoice {number} paid",
+        "body": "{name} paid {amount}."
+      }
+    }
+  },
+  "digest": {
+    "dailyTitle": "Your day, {date}",
+    "dailyIntro": "Here's today's work and the deadlines for the next 7 days.",
+    "dailyEmpty": "No tasks, reminders or upcoming deadlines today.",
+    "tasks": "Tasks",
+    "reminders": "Reminders",
+    "deadlines": "Upcoming deadlines",
+    "open": "Open Studex OS",
+    "weeklyTitle": "Finance for the week, {date}",
+    "weeklyIntro": "The money overview and the next tax deadline.",
+    "nextTax": "Next tax deadline"
+  },
+  "time": {
+    "criterion": "Hours criterion",
+    "myTarget": "Your yearly hours target",
+    "myTargetHelp": "Empty: the general target in Settings."
   }
 }

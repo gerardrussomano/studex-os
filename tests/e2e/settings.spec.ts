@@ -43,10 +43,10 @@ test("a prefix already used by another trade name is refused", async ({ page }) 
 test("the UI language can be switched to Catalan and back", async ({ page }) => {
   await page.goto("/settings/profile");
   await page.getByLabel("Idioma de la aplicación").selectOption("ca");
-  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await page.getByRole("button", { name: "Guardar cambios" }).first().click();
   await expect(page.getByRole("heading", { name: "El teu perfil" })).toBeVisible();
   await page.getByLabel("Idioma de l'aplicació").selectOption("es");
-  await page.getByRole("button", { name: "Desar els canvis" }).click();
+  await page.getByRole("button", { name: "Desar els canvis" }).first().click();
   await expect(page.getByRole("heading", { name: "Tu perfil" })).toBeVisible();
 });
 

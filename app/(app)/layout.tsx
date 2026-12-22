@@ -1,7 +1,11 @@
 import { getTranslations } from "next-intl/server";
-import { requireUser } from "@/lib/auth/session";
+import { getTeam, requireUser } from "@/lib/auth/session";
 import { Sidebar } from "@/components/layout/sidebar";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { NotificationBell } from "@/components/layout/bell";
+import { unreadCount } from "@/lib/notifications/service";
+import { projectOptions } from "@/lib/projects/service";
+import { teamOptions } from "@/lib/ui/options";
 import { QuickAdd } from "@/components/layout/quick-add";
 import { StudexLogo } from "@/components/brand/logo";
 import Link from "next/link";
@@ -9,7 +13,12 @@ import Link from "next/link";
 /** Authenticated shell: navy-900 sidebar on desktop, top bar + bottom nav on phones. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const t = await getTranslations();
+  const [t, unread, team, projects] = await Promise.all([
+    getTranslations(),
+    unreadCount(user.id),
+    getTeam(),
+    projectOptions(),
+  ]);
   return (
     <div className="flex min-h-dvh">
       <a
@@ -21,6 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Sidebar
         user={{ name: user.name, email: user.email, initials: user.initials }}
         shortcutEnabled={user.keyboardShortcuts}
+        unread={unread}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between border-b border-line bg-paper px-4 lg:hidden">
@@ -31,12 +41,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               placeholderLabel={t("common.placeholderLogo")}
             />
           </Link>
-          <span
-            role="img"
-            aria-label={user.name ?? user.email}
-            className="grid size-9 place-items-center rounded-full bg-navy text-[0.8rem] font-semibold text-white"
-          >
-            {user.initials}
+          <span className="flex items-center gap-2">
+            <NotificationBell unread={unread} label={t("notifications.bell", { count: unread })} />
+            <span
+              role="img"
+              aria-label={user.name ?? user.email}
+              className="grid size-9 place-items-center rounded-full bg-navy text-[0.8rem] font-semibold text-white"
+            >
+              {user.initials}
+            </span>
           </span>
         </header>
         <main
@@ -48,7 +61,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </main>
       </div>
       <MobileNav />
-      <QuickAdd shortcutEnabled={user.keyboardShortcuts} />
+      <QuickAdd
+        shortcutEnabled={user.keyboardShortcuts}
+        userId={user.id}
+        team={teamOptions(team)}
+        projects={projects}
+      />
     </div>
   );
 }

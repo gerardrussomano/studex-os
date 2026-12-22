@@ -21,9 +21,11 @@ export interface OutgoingEmail {
 /**
  * Sends through Resend and records it in email_log. Without RESEND_API_KEY
  * the email is printed to the server console, but only locally: on Vercel
- * sending fails instead (and the magic-link sign-in is switched off).
+ * sending returns ok: false instead (and the magic-link sign-in is off).
  */
-export async function sendEmail(msg: OutgoingEmail): Promise<{ ok: boolean; id?: string }> {
+export async function sendEmail(
+  msg: OutgoingEmail,
+): Promise<{ ok: boolean; id?: string; logId?: string; error?: string }> {
   const { RESEND_API_KEY, EMAIL_FROM } = env();
   const [log] = await db
     .insert(emailLog)
@@ -38,12 +40,16 @@ export async function sendEmail(msg: OutgoingEmail): Promise<{ ok: boolean; id?:
 
   if (!RESEND_API_KEY && process.env.VERCEL) {
     // Never print emails (they may hold sign-in links) to deployment logs.
-    throw new Error("Email is not configured: set RESEND_API_KEY");
+    await db
+      .update(emailLog)
+      .set({ status: "failed", error: "RESEND_API_KEY is not set" })
+      .where(eqId(log.id));
+    return { ok: false, error: "not_configured" };
   }
   if (!RESEND_API_KEY) {
     console.info(`[email:dev] to=${msg.to} subject="${msg.subject}"\n${msg.text}`);
     await db.update(emailLog).set({ status: "sent" }).where(eqId(log.id));
-    return { ok: true };
+    return { ok: true, logId: log.id };
   }
   const resend = new Resend(RESEND_API_KEY);
   const { data, error } = await resend.emails.send({
@@ -63,7 +69,7 @@ export async function sendEmail(msg: OutgoingEmail): Promise<{ ok: boolean; id?:
         : { status: "sent", providerMessageId: data?.id },
     )
     .where(eqId(log.id));
-  return { ok: !error, id: data?.id };
+  return { ok: !error, id: data?.id, logId: log.id, error: error?.message };
 }
 
 function eqId(id: string) {

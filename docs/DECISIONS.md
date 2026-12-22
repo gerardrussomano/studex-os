@@ -1,4 +1,4 @@
-# Decisions and assumptions (Phase 1)
+# Decisions and assumptions
 
 PROMPT.md asks for questions whose answers change the data model. Phase 1 ran without a round-trip, so these are the assumptions taken, each designed to be cheap to change. **Please confirm or correct them before Phase 2.**
 
@@ -26,8 +26,18 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 17. **Single-key shortcut.** `N` opens quick add; each user can switch single-key shortcuts off in Perfil (WCAG 2.1.4).
 18. **Status extension tokens.** The brand palette has no warning/overdue/info colours or tinted backgrounds, which the calendar layers and invoice states need. They were added to `brand/studex/tokens.json` marked `"extension": true`, all meeting AA on white. Status is never shown by colour alone (always text + icon).
 
+## Phase 2: CRM, projects, tasks, calendar
+
+19. **One daily cron endpoint** (`/api/cron/daily`, Bearer `CRON_SECRET`) is scheduled at 06:00 and 07:00 UTC, because Vercel Cron has no time zones. It does its work once per Amsterdam day, from the hour set in Ajustes. Each step is recorded in `cron_runs`, so a retry never sends twice.
+20. **Generated reminders** (tax, student deadlines, expiring documents) carry a source key, so recalculating moves them instead of duplicating them. They fire at 08:00 Amsterdam and count from the working day before when a deadline falls on a weekend or holiday. Nothing is created for dates already past.
+21. **Official tax lead times are shared:** changing the days for one official rule changes them all. Entering a provisional assessment turns that rule on.
+22. **All-day tasks** are stored at 12:00 Amsterdam, so a change of summer time never moves them to another day.
+23. **The iCal address is shown once;** only its hash is stored. Creating a new one stops the old one.
+24. **CSV import** skips rows whose email already exists and saves nothing until confirmed.
+25. **Winning a lead creates one project** unless there is an active one. Losing needs a reason.
+26. **Calendar layers** differ by shape as well as colour. The task board shows finished tasks for 14 days.
+
 ## Open items
 
 - **Logos**: `brand/*/logos` contains no files yet; placeholders render instead. Drop the SVGs in and run `pnpm tokens`.
-- **Vercel preview deploy** was not done: no Vercel/Neon credentials in the build environment. See README → Deploying.
 - **Seed data** (company name, KvK, addresses, the two users) is fictional; edit it in Settings.

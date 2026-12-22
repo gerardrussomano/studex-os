@@ -16,7 +16,7 @@ export function SettingsNav() {
   const t = useTranslations("settings.nav");
   const pathname = usePathname();
   return (
-    <nav aria-label={t("label")} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <nav aria-label={t("label")} className="relative -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <ul className="flex gap-6 border-b border-line">
         {ITEMS.map((i) => {
           const active = pathname === i.href || pathname.startsWith(`${i.href}/`);

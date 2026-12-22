@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { LogOut, Plus } from "lucide-react";
+import { NotificationBell } from "./bell";
 import { openQuickAdd } from "./quick-add";
 import { NAV, isActive } from "@/lib/nav";
 import { StudexLogo } from "@/components/brand/logo";
@@ -14,15 +15,17 @@ import { signOutAction } from "@/app/(app)/actions";
 export function Sidebar({
   user,
   shortcutEnabled,
+  unread,
 }: {
   user: { name: string | null; email: string; initials: string };
   shortcutEnabled: boolean;
+  unread: number;
 }) {
   const pathname = usePathname();
   const t = useTranslations();
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-navy-900 text-on-dark lg:flex">
-      <div className="px-6 pt-6 pb-8">
+      <div className="flex items-center justify-between py-6 pr-3 pl-6">
         <Link
           href="/"
           className="inline-flex rounded-sm focus-visible:outline-sky"
@@ -30,6 +33,7 @@ export function Sidebar({
         >
           <StudexLogo variant="white" placeholderLabel={t("common.placeholderLogo")} />
         </Link>
+        <NotificationBell dark unread={unread} label={t("notifications.bell", { count: unread })} />
       </div>
       <div className="px-3 pb-3">
         <button

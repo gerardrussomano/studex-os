@@ -54,12 +54,17 @@ Every variable is documented in `.env.example`.
 ## Tests
 
 ```bash
-pnpm test        # Vitest: unit + DB tests (DB tests use TEST_DATABASE_URL, default postgres://studex:studex@localhost:5432/studex_test, and reset its schema)
-pnpm test:e2e    # Playwright, desktop + Pixel 7; builds must exist (pnpm build). Needs E2E_AUTH_SECRET.
-pnpm check       # typecheck + lint (incl. hex lint) + format check + tests
+pnpm test                 # unit + database tests (needs a local studex_test database)
+pnpm build && pnpm test:e2e            # browser tests, desktop and mobile side by side
+pnpm test:e2e phase2                   # only the files that match
 ```
 
-In environments with a preinstalled Chromium, set `PW_CHROMIUM=/path/to/chrome`.
+`pnpm test:e2e` clones a seeded template into `studex_e2e_*` databases and starts one server per
+part, so the tests run in parallel and never touch your development data. It needs a local
+`DATABASE_URL` whose user may create databases, plus `E2E_AUTH_SECRET`.
+
+`pnpm db:seed:demo` fills an empty local database with fictional students, projects and tasks. It
+refuses to run on Vercel or against a hosted database.
 
 ## Deploying to Vercel + Neon
 

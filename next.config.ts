@@ -20,11 +20,15 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Everything but the app's own file route, which PDF previews embed (same origin only).
+      {
+        source: "/((?!api/files/).*)",
+        headers: [{ key: "X-Frame-Options", value: "DENY" }],
+      },
       {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",

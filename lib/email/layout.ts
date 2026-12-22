@@ -20,6 +20,8 @@ export interface EmailShellInput {
   paragraphs: string[];
   cta?: { label: string; url: string };
   footnote?: string;
+  /** Lists under the text (digests): a small heading and one hairline row per item. */
+  sections?: { title: string; rows: { text: string; detail?: string; url?: string }[] }[];
 }
 
 export function renderEmailShell(input: EmailShellInput): string {
@@ -52,6 +54,17 @@ export function renderEmailShell(input: EmailShellInput): string {
   const cta = input.cta
     ? `<p style="margin:24px 0;"><a href="${escapeHtml(input.cta.url)}" style="display:inline-block;padding:14px 22px;background:${btnBg};color:${btnFg};border-radius:${radius};font:600 16px/1.2 ${sans};text-decoration:none;">${escapeHtml(input.cta.label)}</a></p>`
     : "";
+  const sections = (input.sections ?? [])
+    .map(
+      (s) =>
+        `<h2 style="margin:28px 0 8px;font:600 12.5px/1.6 ${sans};letter-spacing:.14em;text-transform:uppercase;color:${accent};">${escapeHtml(s.title)}</h2><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${s.rows
+          .map(
+            (r) =>
+              `<tr><td style="padding:10px 0;border-top:1px solid ${line};font:400 15px/1.5 ${sans};color:${body};">${r.url ? `<a href="${escapeHtml(r.url)}" style="color:${ink};font-weight:600;text-decoration:none;">${escapeHtml(r.text)}</a>` : `<span style="color:${ink};font-weight:600;">${escapeHtml(r.text)}</span>`}${r.detail ? `<br><span style="color:${muted};">${escapeHtml(r.detail)}</span>` : ""}</td></tr>`,
+          )
+          .join("")}</table>`,
+    )
+    .join("");
   const eyebrow = input.eyebrow
     ? `<p style="margin:0 0 12px;font:600 12.5px/1.6 ${sans};letter-spacing:.14em;text-transform:uppercase;color:${accent};">${escapeHtml(input.eyebrow)}</p>`
     : "";
@@ -64,6 +77,6 @@ export function renderEmailShell(input: EmailShellInput): string {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:560px;background:${panel};border:1px solid ${line};border-radius:${panelRadius};" cellpadding="0" cellspacing="0"><tr><td style="padding:36px 32px;">
 ${eyebrow}<h1 style="margin:0 0 20px;font:${headingWeight} 28px/1.2 ${headingFont};letter-spacing:-0.01em;color:${ink};">${escapeHtml(input.heading)}</h1>
-${paras}${cta}${foot}
+${paras}${sections}${cta}${foot}
 </td></tr></table></td></tr></table></body></html>`;
 }

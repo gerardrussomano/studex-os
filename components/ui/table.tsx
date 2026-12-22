@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  */
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
-    <div className="-mx-1 overflow-x-auto px-1">
+    <div className="relative -mx-1 overflow-x-auto px-1">
       <table className={cn("w-full border-collapse text-[0.97rem]", className)} {...props} />
     </div>
   );

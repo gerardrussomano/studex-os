@@ -1,9 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Camera, Plus, SquareCheckBig, Timer } from "lucide-react";
+import { Plus, SquareCheckBig } from "lucide-react";
 import { useEffect, useState } from "react";
+import { quickTaskAction } from "@/app/(app)/tasks/actions";
+import { EntityForm, type Option } from "@/components/forms/entity-form";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+
+type View = "menu" | "task";
+const items = [{ key: "task", icon: SquareCheckBig }] as const;
 
 /** Opens quick add from anywhere (e.g. the sidebar button). */
 export const QUICK_ADD_EVENT = "studex:quick-add";
@@ -13,12 +18,26 @@ export function openQuickAdd() {
 
 /**
  * Quick-add: keyboard `N` on desktop (unless switched off in Perfil), floating button (shadow-float, the only
- * floating element) on phones. Phase 1 wires the entry points; each action
- * lands with its module (tasks → 2, hours → 3, receipts → 4).
+ * floating element) on phones.
  */
-export function QuickAdd({ shortcutEnabled }: { shortcutEnabled: boolean }) {
+export function QuickAdd({
+  shortcutEnabled,
+  userId,
+  team,
+  projects,
+}: {
+  shortcutEnabled: boolean;
+  userId: string;
+  team: Option[];
+  projects: Option[];
+}) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
+  const [view, setView] = useState<View>("menu");
+  const close = () => {
+    setOpen(false);
+    setView("menu");
+  };
 
   useEffect(() => {
     const open = () => setOpen(true);
@@ -41,12 +60,6 @@ export function QuickAdd({ shortcutEnabled }: { shortcutEnabled: boolean }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [shortcutEnabled]);
 
-  const items = [
-    { icon: SquareCheckBig, label: t("quickAdd.task"), phase: 2 },
-    { icon: Timer, label: t("quickAdd.hours"), phase: 3 },
-    { icon: Camera, label: t("quickAdd.receipt"), phase: 4 },
-  ];
-
   return (
     <>
       <button
@@ -58,21 +71,71 @@ export function QuickAdd({ shortcutEnabled }: { shortcutEnabled: boolean }) {
       >
         <Plus className="size-6" aria-hidden="true" />
       </button>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={(o) => {
+          setOpen(o);
+          if (!o) setView("menu");
+        }}
+      >
         <DialogContent
-          title={t("quickAdd.title")}
-          description={shortcutEnabled ? t("quickAdd.hint") : undefined}
+          title={view === "menu" ? t("quickAdd.title") : t(`quickAdd.${view}`)}
+          {...(shortcutEnabled && view === "menu"
+            ? { description: t("quickAdd.hint") }
+            : { "aria-describedby": undefined })}
           closeLabel={t("common.close")}
         >
-          <ul className="border-t border-line">
-            {items.map(({ icon: Icon, label, phase }) => (
-              <li key={label} className="flex items-center gap-4 border-b border-line py-4">
-                <Icon className="size-5 text-sky-ink" aria-hidden="true" />
-                <span className="flex-1 font-medium text-navy-ink">{label}</span>
-                <span className="text-sm text-muted">{t("common.comingInPhase", { phase })}</span>
-              </li>
-            ))}
-          </ul>
+          {view === "menu" ? (
+            <ul className="border-t border-line">
+              {items.map(({ key, icon: Icon }) => (
+                <li key={key} className="border-b border-line">
+                  <button
+                    type="button"
+                    onClick={() => setView(key)}
+                    className="flex w-full items-center gap-4 py-4 text-left font-medium text-navy-ink hover:underline"
+                  >
+                    <Icon className="size-5 text-sky-ink" aria-hidden="true" />
+                    {t(`quickAdd.${key}`)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : view === "task" ? (
+            <EntityForm
+              variant="plain"
+              action={quickTaskAction}
+              onDone={close}
+              submitLabel={t("quickAdd.task")}
+              defaults={{ title: "", assigneeId: userId, dueDate: "", projectId: "" }}
+              sections={[
+                {
+                  fields: [
+                    { name: "title", label: t("tasks.fields.title"), wide: true },
+                    {
+                      name: "assigneeId",
+                      label: t("tasks.fields.assignee"),
+                      type: "select",
+                      options: team,
+                    },
+                    {
+                      name: "dueDate",
+                      label: t("tasks.fields.dueDate"),
+                      type: "date",
+                      optional: true,
+                    },
+                    {
+                      name: "projectId",
+                      label: t("tasks.fields.project"),
+                      type: "select",
+                      optional: true,
+                      emptyOption: t("common.none"),
+                      options: projects,
+                    },
+                  ],
+                },
+              ]}
+            />
+          ) : null}
         </DialogContent>
       </Dialog>
     </>

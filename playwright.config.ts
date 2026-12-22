@@ -15,7 +15,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm start -p ${PORT}`,
     url: `http://localhost:${PORT}/login`,
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.E2E_ISOLATED,
     timeout: 60_000,
   },
   projects: [

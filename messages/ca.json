@@ -25,7 +25,37 @@
     "errorGeneric": "No hem pogut desar els canvis. Revisa els camps marcats i torna-ho a provar.",
     "invalidField": "Revisa aquest camp.",
     "comingInPhase": "Arriba a la fase {phase}.",
-    "placeholderLogo": "Logo provisional"
+    "placeholderLogo": "Logo provisional",
+    "unexpected": "Alguna cosa ha fallat. Torna-ho a provar.",
+    "notFound": "Aquest registre ja no existeix.",
+    "amount": "Import",
+    "both": "Tots dos",
+    "choose": "Tria…",
+    "commaSeparated": "Separa els valors amb comes.",
+    "confirmTitle": "Segur?",
+    "copied": "Copiat.",
+    "copy": "Copia",
+    "copyFailed": "No ho hem pogut copiar. Selecciona-ho i copia-ho a mà.",
+    "date": "Data",
+    "time": "Hora",
+    "delete": "Elimina",
+    "deleted": "Eliminat.",
+    "exclVat": "Sense IVA.",
+    "exportCsv": "Exporta CSV",
+    "inactive": "Inactiva",
+    "loading": "Carregant…",
+    "next": "Següent",
+    "previous": "Anterior",
+    "pageOf": "Pàgina {page} de {pages}",
+    "pagination": "Paginació",
+    "noResults": "Sense resultats.",
+    "noResultsBody": "Canvia la cerca o els filtres.",
+    "none": "Cap",
+    "owner": "Responsable",
+    "removeRow": "Treu la fila",
+    "today": "Avui",
+    "unknown": "Sense especificar",
+    "view": "Vista"
   },
   "nav": {
     "primary": "Navegació principal",
@@ -84,7 +114,7 @@
     "nextDeadline": "Proper termini",
     "daysLeft": "{count, plural, =0 {És avui} one {Falta <strong>#</strong> dia} other {Falten <strong>#</strong> dies}}",
     "noDeadlineTitle": "Encara no hi ha terminis.",
-    "noDeadlineBody": "Quan activem el calendari fiscal i les sol·licituds, aquí veuràs el termini més proper.",
+    "noDeadlineBody": "Posa la data d'inici de l'empresa a Configuració i afegeix sol·licituds: aquí veuràs el termini més proper.",
     "sections": {
       "tasks": "Les meves tasques",
       "money": "Diners",
@@ -92,14 +122,15 @@
       "pipeline": "Pipeline"
     },
     "empty": {
-      "tasks": "Les tasques i la delegació arriben a la fase 2.",
+      "tasks": "Res pendent per als propers 7 dies.",
       "money": "La facturació, les despeses i l'IVA estimat arriben a les fases 4 i 5.",
       "hours": "El registre d'hores i l'urencriterium arriben a la fase 3.",
       "pipeline": "El pipeline de clients arriba a la fase 2."
     },
     "setupTitle": "Completa les dades de l'empresa.",
     "setupBody": "Les factures necessiten el número de KvK, el BTW-id, l'adreça i l'IBAN.",
-    "setupAction": "Completar les dades"
+    "setupAction": "Completar les dades",
+    "allDeadlines": "Veure tots els terminis"
   },
   "placeholder": {
     "eyebrow": "En construcció",
@@ -230,7 +261,73 @@
       "configured": "Configurat",
       "freq_monthly": "Mensual",
       "freq_quarterly": "Trimestral",
-      "freq_yearly": "Anual"
+      "freq_yearly": "Anual",
+      "on": "Activa",
+      "off": "Inactiva",
+      "day": "dia",
+      "month": "mes",
+      "sections": {
+        "vat": "IVA",
+        "kor": "KOR",
+        "texts": "Textos legals a les factures",
+        "general": "Valors generals"
+      },
+      "korIntro": "Amb la KOR activa no es cobra IVA i les factures porten el text d'exempció.",
+      "textsIntro": "S'imprimeixen a les factures amb línies d'aquest tipus. Demana el text exacte al teu assessor.",
+      "rulesIntro": "El calendari fiscal es calcula amb aquestes regles. Si canvien les normes, canvia-les aquí.",
+      "remindersAt": "Avisos als {days} dies",
+      "overrides": "Data exacta de la renda",
+      "overridesIntro": "Si la carta de la Belastingdienst indica una altra data, posa-la aquí per a aquell any.",
+      "addOverride": "Afegeix una data",
+      "assessments": "Liquidacions provisionals",
+      "assessmentsIntro": "Copia els terminis i els imports de la carta. Apareixeran al calendari.",
+      "addAssessment": "Afegeix una liquidació",
+      "deleteAssessment": "S'eliminarà la liquidació amb els terminis i avisos.",
+      "instalmentCount": "{count, plural, one {# termini} other {# terminis}}",
+      "taxTypes": {
+        "income_tax": "Renda (inkomstenbelasting)",
+        "zvw": "Assegurança mèdica (Zvw)",
+        "other": "Una altra"
+      },
+      "fields": {
+        "standardRate": "Tipus general",
+        "reducedRate": "Tipus reduït",
+        "korEnabled": "Apliquem la KOR",
+        "korThreshold": "Límit de facturació",
+        "korThresholdHelp": "Confirma-ho amb el teu assessor.",
+        "korWarnAt": "Avisa en arribar al",
+        "korText": "Text d'exempció",
+        "reverseText": "Inversió del subjecte passiu",
+        "exemptText": "Servei exempt",
+        "mileage": "Quilometratge per km",
+        "mileageHelp": "S'aplica als viatges nous. Confirma-ho amb el teu assessor.",
+        "officialHelp": "En canviar-ho s'aplica a totes les regles oficials.",
+        "dailyHour": "Hora del resum diari",
+        "dailyHourHelp": "Hora d'Amsterdam. L'enviament automàtic surt a les 8 o les 9 segons l'època de l'any, així que una hora més tardana no s'envia.",
+        "weeklyWeekday": "Dia del resum setmanal",
+        "shift": "Si el termini cau en festiu o cap de setmana, avisa per al dia laborable anterior",
+        "monthsAfter": "Mesos després del període",
+        "monthsAfterHelp": "1 és el mes següent.",
+        "dayOfMonth": "Dia del mes",
+        "lastDayHelp": "31 és l'últim dia del mes.",
+        "yearlyReturn": "Declaració anual",
+        "opens": "Obertura",
+        "due": "Data límit",
+        "extendedTo": "Amb pròrroga fins a",
+        "korApply": "Dies d'antelació per sol·licitar-la",
+        "korWithdraw": "Dies d'antelació per sortir-ne",
+        "korHelp": "Sense omplir, no es crea l'avís.",
+        "daysBefore": "Dies abans del termini d'IVA",
+        "year": "Any",
+        "taxYear": "Any fiscal",
+        "taxYearHelp": "L'any dels ingressos, no el del lliurament.",
+        "person": "Persona",
+        "exactDate": "Data exacta",
+        "taxType": "Impost",
+        "reference": "Referència de la carta",
+        "instalments": "Terminis",
+        "addInstalment": "Afegeix un termini"
+      }
     },
     "profile": {
       "title": "El teu perfil",
@@ -254,7 +351,13 @@
     "nextNumberDown": "Ja hi ha factures emeses aquest any en aquesta sèrie: el número el controla el sistema perquè no hi hagi forats ni duplicats.",
     "terms": "Entre 0 i 120 dies.",
     "date": "Escriu una data vàlida.",
-    "soleProprietorRequired": "Tria qui és el titular de l'eenmanszaak."
+    "soleProprietorRequired": "Tria qui és el titular de l'eenmanszaak.",
+    "tooLong": "El text és massa llarg.",
+    "time": "Escriu una hora vàlida.",
+    "money": "Escriu un import vàlid, per exemple 1.250,50.",
+    "moneyPositive": "L'import no pot ser negatiu.",
+    "number": "Escriu un número vàlid.",
+    "endBeforeStart": "La data de fi és anterior a la d'inici."
   },
   "status": {
     "ok": "Al dia",
@@ -283,5 +386,659 @@
       "cta": "Entra a Studex OS",
       "footnote": "Si no l'has demanat tu, ignora aquest correu. Ningú més pot entrar amb la teva adreça."
     }
+  },
+  "files": {
+    "notConfigured": "El magatzem de fitxers encara no està connectat a Vercel.",
+    "empty": "El fitxer és buit.",
+    "tooBig": "El fitxer supera els 4 MB.",
+    "badType": "Aquest tipus de fitxer no s'admet aquí.",
+    "locked": "Aquest document es conserva per llei i no es pot eliminar.",
+    "upload": "Puja un fitxer",
+    "uploaded": "Fitxer pujat.",
+    "uploading": "Pujant…",
+    "none": "Sense fitxers.",
+    "version": "versió {n}",
+    "remove": "Treu",
+    "removeConfirm": "Es traurà «{name}».",
+    "removed": "Fitxer tret."
+  },
+  "richText": {
+    "toolbar": "Format",
+    "bold": "Negreta",
+    "italic": "Cursiva",
+    "bullets": "Llista",
+    "numbers": "Llista numerada"
+  },
+  "months": {
+    "1": "gener",
+    "2": "febrer",
+    "3": "març",
+    "4": "abril",
+    "5": "maig",
+    "6": "juny",
+    "7": "juliol",
+    "8": "agost",
+    "9": "setembre",
+    "10": "octubre",
+    "11": "novembre",
+    "12": "desembre"
+  },
+  "weekdays": {
+    "1": "Dl",
+    "2": "Dt",
+    "3": "Dc",
+    "4": "Dj",
+    "5": "Dv",
+    "6": "Ds",
+    "7": "Dg"
+  },
+  "weekdaysLong": {
+    "1": "Dilluns",
+    "2": "Dimarts",
+    "3": "Dimecres",
+    "4": "Dijous",
+    "5": "Divendres",
+    "6": "Dissabte",
+    "7": "Diumenge"
+  },
+  "periods": {
+    "month": "{month} {year}",
+    "quarter": "T{q} {year}"
+  },
+  "taxEvents": {
+    "vat_return": "Declaració i pagament de l'IVA, {period}",
+    "income_tax": "Declaració de la renda {period}",
+    "income_tax_opens": "S'obre la declaració de la renda {period}",
+    "income_tax_extension": "Últim dia per demanar pròrroga de la renda {period}",
+    "icp": "Declaració ICP, {period}",
+    "kor_apply": "Últim dia per sol·licitar la KOR des de {period}",
+    "kor_withdraw": "Últim dia per sortir de la KOR des de {period}",
+    "kor": "KOR, {period}",
+    "provisional_assessment": "Termini de la liquidació provisional {period}: {amount}",
+    "internal_reconcile": "Conciliar banc i tiquets, {period}",
+    "internal_vat_prep": "Preparar l'informe d'IVA, {period}",
+    "internal_year_end": "Tancament de l'any {period}: tiquets, factures pendents i hores"
+  },
+  "crm": {
+    "tabs": {
+      "people": "Persones",
+      "organisations": "Organitzacions",
+      "pipeline": "Pipeline"
+    },
+    "pipelineTitle": "Pipeline",
+    "pipelineLead": "Arrossega una targeta o fes servir el selector per canviar-la d'etapa.",
+    "search": "Cerca per nom, correu o ciutat",
+    "newContact": "Nou contacte",
+    "createContact": "Crea el contacte",
+    "editContact": "Edita el contacte",
+    "newOrganisation": "Nova organització",
+    "createOrganisation": "Crea l'organització",
+    "editOrganisation": "Edita l'organització",
+    "deleteConfirm": "S'eliminarà «{name}» de les llistes. Les factures i l'historial es conserven.",
+    "count": "{count, plural, one {# contacte} other {# contactes}}",
+    "allKinds": "Tots els tipus",
+    "allStages": "Totes les etapes",
+    "allSources": "Tots els orígens",
+    "allTags": "Totes les etiquetes",
+    "emptyTitle": "Encara no hi ha contactes.",
+    "emptyBody": "Crea el primer o importa un CSV.",
+    "emptyOrganisationsTitle": "Encara no hi ha organitzacions.",
+    "emptyOrganisationsBody": "Aquí hi van els clients de Faro i altres empreses.",
+    "moved": "Etapa actualitzada.",
+    "wonCreated": "Guanyat. Hem creat el projecte.",
+    "lostTitle": "Marca com a perdut",
+    "lostBody": "Apunta el motiu: ajuda a millorar les properes propostes.",
+    "markLost": "Marca com a perdut",
+    "since": "Des del {date}",
+    "noLeads": "Sense contactes",
+    "noProjects": "Sense projectes.",
+    "noPeople": "Sense persones de contacte.",
+    "people": "Persones de contacte",
+    "addPerson": "Afegeix una persona",
+    "paysThemselves": "Paga la mateixa persona",
+    "paysFor": "Paga per:",
+    "noConsent": "Falta la data de consentiment de dades (RGPD).",
+    "anonymised": "Dades anonimitzades el {date}.",
+    "addCertificate": "Afegeix un certificat",
+    "educationExample": "2n de Batxillerat",
+    "isLeadHelp": "Apareix al pipeline.",
+    "gdprHelp": "Dia en què va acceptar que en guardem les dades.",
+    "vatHelp": "Amb el codi del país. Cal per a la inversió del subjecte passiu.",
+    "errors": {
+      "onePayer": "Tria una persona o una organització, no totes dues.",
+      "ownPayer": "Deixa el camp buit si paga la mateixa persona.",
+      "lostReason": "Escriu el motiu.",
+      "hasProjects": "Té projectes actius. Tanca'ls abans d'eliminar-lo."
+    },
+    "sections": {
+      "basics": "Dades bàsiques",
+      "student": "Perfil",
+      "studentHint": "El que cal per orientar la sol·licitud.",
+      "payer": "Qui paga",
+      "payerHint": "Les factures van a nom de qui paga, per exemple la mare o el pare.",
+      "address": "Adreça",
+      "addressHint": "Obligatòria a les factures.",
+      "follow": "Seguiment"
+    },
+    "fields": {
+      "name": "Nom",
+      "contact": "Contacte",
+      "kind": "Tipus",
+      "firstName": "Nom",
+      "lastName": "Cognoms",
+      "email": "Correu electrònic",
+      "phone": "Telèfon",
+      "phoneIsWhatsapp": "Fa servir WhatsApp en aquest número",
+      "preferredLanguage": "Idioma de factures i correus",
+      "dateOfBirth": "Data de naixement",
+      "nationality": "Nacionalitat",
+      "school": "Centre d'estudis",
+      "educationLevel": "Curs o nivell",
+      "target": "Objectiu",
+      "targetField": "Què vol estudiar",
+      "targetStartYear": "Any d'inici",
+      "budget": "Pressupost",
+      "certificates": "Certificats d'idioma",
+      "certType": "Certificat",
+      "certScore": "Nota",
+      "certDate": "Data de l'examen",
+      "payerContact": "Persona que paga",
+      "payerOrganisation": "Organització que paga",
+      "organisation": "Organització",
+      "address": "Adreça",
+      "addressLine1": "Carrer i número",
+      "addressLine2": "Pis, porta",
+      "postalCode": "Codi postal",
+      "city": "Ciutat",
+      "country": "País",
+      "isLead": "És un client potencial",
+      "stage": "Etapa",
+      "source": "Origen",
+      "sourceDetail": "Detall de l'origen",
+      "gdprConsent": "Consentiment RGPD",
+      "tags": "Etiquetes",
+      "notes": "Notes",
+      "lostReason": "Motiu",
+      "customerSince": "Client des de",
+      "legalName": "Raó social",
+      "kvkNumber": "KvK o registre mercantil",
+      "vatNumber": "NIF-IVA",
+      "website": "Web"
+    },
+    "kinds": {
+      "student": "Estudiant",
+      "parent": "Familiar",
+      "business": "Empresa",
+      "other": "Altre"
+    },
+    "stages": {
+      "new": "Nou",
+      "call_booked": "Primera trucada gratuïta reservada",
+      "call_done": "Trucada feta",
+      "proposal_sent": "Proposta enviada",
+      "won": "Guanyat",
+      "lost": "Perdut"
+    },
+    "sources": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "referral": "Recomanació",
+      "website": "Web",
+      "whatsapp": "WhatsApp",
+      "event": "Esdeveniment",
+      "school": "Centre d'estudis",
+      "other": "Altre"
+    },
+    "certTypes": {
+      "ielts": "IELTS",
+      "toefl": "TOEFL",
+      "cambridge": "Cambridge",
+      "other": "Altre"
+    },
+    "import": {
+      "action": "Importa CSV",
+      "title": "Importa contactes",
+      "lead": "Primer revisem el fitxer. No es desa res fins que ho confirmis.",
+      "file": "Fitxer CSV",
+      "noFile": "Tria un fitxer.",
+      "summary": "A punt per importar: {ready}. Ja existien: {duplicates}. Amb errors: {errors}.",
+      "unknown": "No fem servir aquestes columnes: {columns}.",
+      "line": "Línia {line}:",
+      "confirm": "{count, plural, =0 {Importa contactes} one {Importa # contacte} other {Importa # contactes}}",
+      "done": "{count, plural, one {# contacte importat.} other {# contactes importats.}}",
+      "noNameColumn": "Falta una columna amb el nom (firstName o Nom).",
+      "columns": "Columnes que reconeixem",
+      "columnsBody": "Només és obligatori el nom. També entenem capçaleres en espanyol i català, com Nom, Cognoms o Correu. El CSV que exportes aquí es pot tornar a importar."
+    }
+  },
+  "timeline": {
+    "title": "Activitat",
+    "add": "Afegeix una nota",
+    "type": "Tipus",
+    "summary": "Resum",
+    "detail": "Detall",
+    "empty": "Encara sense activitat.",
+    "deleteConfirm": "S'eliminarà aquesta nota.",
+    "stageChange": "de {from} a {to}",
+    "types": {
+      "note": "Nota",
+      "email": "Correu",
+      "call": "Trucada",
+      "meeting": "Reunió",
+      "task": "Tasca",
+      "file": "Fitxer",
+      "invoice": "Factura",
+      "quote": "Pressupost",
+      "payment": "Pagament",
+      "stage_change": "Canvi d'etapa",
+      "system": "Sistema"
+    }
+  },
+  "projects": {
+    "new": "Nou projecte",
+    "create": "Crea el projecte",
+    "edit": "Edita el projecte",
+    "search": "Cerca per projecte o client",
+    "allStatuses": "Tots els estats",
+    "allOwners": "Tots els responsables",
+    "openTasks": "Tasques obertes",
+    "nextTasks": "Properes tasques",
+    "noTasks": "Sense tasques obertes.",
+    "sections": "Seccions del projecte",
+    "emptyTitle": "Encara no hi ha projectes.",
+    "emptyBody": "Es creen sols en guanyar un contacte al pipeline, o a mà des d'aquí.",
+    "deleteConfirm": "S'eliminarà el projecte amb les tasques obertes i les sol·licituds. Les hores i les factures es conserven.",
+    "templateFromService": "La del servei, si en té",
+    "templateHelp": "Crea les seves tasques i avisos amb dates relatives.",
+    "tabs": {
+      "summary": "Resum",
+      "tasks": "Tasques",
+      "applications": "Sol·licituds",
+      "documents": "Documents",
+      "hours": "Hores",
+      "invoices": "Factures",
+      "notes": "Notes"
+    },
+    "statuses": {
+      "active": "Actiu",
+      "on_hold": "En pausa",
+      "completed": "Acabat",
+      "cancelled": "Cancel·lat"
+    },
+    "pricing": {
+      "fixed": "Preu tancat",
+      "hourly": "Per hores"
+    },
+    "fields": {
+      "name": "Projecte",
+      "customer": "Client",
+      "service": "Servei",
+      "template": "Plantilla",
+      "status": "Estat",
+      "startDate": "Inici",
+      "endDate": "Fi",
+      "pricingType": "Tipus de preu",
+      "fixedPrice": "Preu",
+      "hourlyRate": "Tarifa per hora"
+    },
+    "errors": {
+      "noTradeName": "Primer configura una marca comercial a Configuració.",
+      "noStudent": "Les sol·licituds són per a projectes d'una persona, no d'una organització.",
+      "percentOrAmount": "Escriu un percentatge o un import, només un.",
+      "instalmentInvoiced": "Un termini ja facturat no es pot treure."
+    },
+    "applicationStatuses": {
+      "researching": "Investigant",
+      "preparing": "Preparant",
+      "submitted": "Enviada",
+      "offer": "Oferta",
+      "accepted": "Acceptada",
+      "rejected": "Rebutjada",
+      "waitlist": "Llista d'espera"
+    },
+    "portals": {
+      "studielink": "Studielink",
+      "university_portal": "Portal de la universitat",
+      "other": "Altre"
+    },
+    "deadlineKinds": {
+      "application": "Sol·licitud",
+      "documents": "Lliurament de documents",
+      "selection": "Prova de selecció",
+      "decision": "Resposta",
+      "enrolment": "Matrícula",
+      "other": "Un altre termini"
+    },
+    "applications": {
+      "add": "Afegeix una sol·licitud",
+      "university": "Universitat",
+      "programme": "Programa",
+      "country": "País",
+      "intake": "Inici del curs",
+      "intakeHelp": "Any i mes, per exemple 2027-09.",
+      "portal": "Portal",
+      "status": "Estat",
+      "numerusFixus": "Numerus fixus",
+      "selectionDate": "Data de selecció",
+      "deadlines": "Terminis",
+      "addDeadline": "Afegeix un termini",
+      "deadlineKind": "Tipus de termini",
+      "deadlineLabel": "Nom",
+      "notes": "Notes",
+      "emptyTitle": "Encara no hi ha sol·licituds.",
+      "emptyBody": "Afegeix la primera universitat. Els terminis apareixeran al calendari.",
+      "deleteConfirm": "S'eliminarà la sol·licitud amb els terminis i els avisos."
+    },
+    "documentTypes": {
+      "passport": "Passaport",
+      "id_card": "Document d'identitat",
+      "diploma": "Títol",
+      "transcript": "Expedient acadèmic",
+      "motivation_letter": "Carta de motivació",
+      "cv": "Currículum",
+      "language_certificate": "Certificat d'idioma",
+      "reference_letter": "Carta de recomanació",
+      "portfolio": "Portfolio",
+      "other": "Un altre document"
+    },
+    "documentStatuses": {
+      "missing": "Falta",
+      "received": "Rebut",
+      "approved": "Aprovat"
+    },
+    "documents": {
+      "checklist": "Documents de l'estudiant",
+      "projectFiles": "Fitxers del projecte",
+      "add": "Afegeix un document",
+      "type": "Document",
+      "label": "Nom propi",
+      "status": "Estat",
+      "expiresOn": "Caduca el",
+      "notes": "Notes",
+      "expires": "Caduca el {date}",
+      "expired": "Va caducar el {date}"
+    },
+    "instalments": {
+      "title": "Pla de pagaments",
+      "edit": "Edita el pla",
+      "help": "Cada termini és un percentatge del preu o un import fix, sense IVA.",
+      "add": "Afegeix un termini",
+      "label": "Concepte",
+      "percent": "Percentatge",
+      "amount": "Import",
+      "trigger": "Quan",
+      "empty": "Sense pla de pagaments.",
+      "atStart": "En començar",
+      "atAdmission": "Amb l'admissió",
+      "triggers": {
+        "start": "En començar",
+        "admission": "Amb l'admissió",
+        "date": "En una data",
+        "manual": "A mà"
+      }
+    },
+    "templates": {
+      "title": "Plantilles",
+      "lead": "Tasques i avisos estàndard que es creen sols a cada projecte.",
+      "new": "Nova plantilla",
+      "name": "Nom",
+      "service": "Servei",
+      "serviceHelp": "Els projectes d'aquest servei fan servir la plantilla sense triar-la.",
+      "active": "Activa",
+      "description": "Descripció",
+      "items": "Passos",
+      "itemsHelp": "Els dies compten des de la referència: -14 és dues setmanes abans.",
+      "addItem": "Afegeix un pas",
+      "itemTitle": "Títol",
+      "itemType": "Tipus",
+      "offset": "Dies",
+      "offsetHelp": "Negatiu si és abans.",
+      "anchor": "Referència",
+      "assignTo": "Per a",
+      "types": {
+        "task": "Tasca",
+        "reminder": "Avís"
+      },
+      "anchors": {
+        "project_start": "Inici del projecte",
+        "target_intake": "Inici del curs",
+        "first_deadline": "Primer termini de sol·licitud"
+      },
+      "people": {
+        "owner": "Responsable",
+        "other": "L'altra persona",
+        "both": "Tots dos"
+      },
+      "emptyTitle": "Encara no hi ha plantilles.",
+      "emptyBody": "Crea'n una per pla i oblida't de repetir les mateixes tasques."
+    }
+  },
+  "tasks": {
+    "new": "Nova tasca",
+    "create": "Crea la tasca",
+    "created": "Tasca creada.",
+    "edit": "Edita la tasca",
+    "search": "Cerca tasques",
+    "scope": "De qui",
+    "scopes": {
+      "mine": "Les meves tasques",
+      "delegated": "Delegades per mi",
+      "other": "De {name}",
+      "all": "Totes"
+    },
+    "views": {
+      "list": "Llista",
+      "board": "Tauler",
+      "calendar": "Calendari"
+    },
+    "open": "Obertes",
+    "done": "Fetes",
+    "allLabels": "Totes les etiquetes",
+    "markDone": "Marca com a fet: {title}",
+    "overdue": "Vençuda",
+    "overdueSince": "Vençuda des del {date}",
+    "checklistCount": "{done} de {total}",
+    "emptyColumn": "Sense tasques",
+    "empty": {
+      "mine": {
+        "title": "No tens tasques obertes.",
+        "body": "Crea'n una amb el botó o amb la tecla N."
+      },
+      "delegated": {
+        "title": "No has delegat res.",
+        "body": "Assigna una tasca a l'altra persona i la veuràs aquí fins que l'acabi."
+      },
+      "other": {
+        "title": "No té tasques obertes.",
+        "body": "Tot al dia."
+      },
+      "all": {
+        "title": "No hi ha tasques obertes.",
+        "body": "Crea la primera."
+      },
+      "done": {
+        "title": "Encara no hi ha tasques fetes.",
+        "body": "Apareixeran aquí en acabar-les."
+      }
+    },
+    "statuses": {
+      "todo": "Per fer",
+      "in_progress": "En curs",
+      "waiting": "En espera",
+      "done": "Feta"
+    },
+    "priorities": {
+      "urgent": "Urgent",
+      "high": "Alta",
+      "normal": "Normal",
+      "low": "Baixa"
+    },
+    "recurrences": {
+      "daily": "Cada dia",
+      "weekly": "Cada setmana",
+      "biweekly": "Cada dues setmanes",
+      "monthly": "Cada mes",
+      "quarterly": "Cada trimestre",
+      "yearly": "Cada any"
+    },
+    "noRepeat": "No es repeteix",
+    "fields": {
+      "title": "Títol",
+      "description": "Descripció",
+      "assignee": "Assignada a",
+      "creator": "Creada per",
+      "dueDate": "Venç el",
+      "dueTime": "Hora",
+      "priority": "Prioritat",
+      "status": "Estat",
+      "recurrence": "Es repeteix",
+      "project": "Projecte",
+      "contact": "Contacte",
+      "organisation": "Organització",
+      "labels": "Etiquetes"
+    },
+    "delegateHelp": "Si és per a l'altra persona, l'avisem.",
+    "deleteConfirm": "S'eliminarà la tasca.",
+    "noDescription": "Sense descripció.",
+    "checklist": "Llista de passos",
+    "checklistItem": "Nou pas",
+    "addChecklist": "Afegeix el pas",
+    "comments": "Comentaris",
+    "newComment": "Nou comentari",
+    "comment": "Comenta",
+    "commented": "Comentari afegit.",
+    "details": "Detalls",
+    "attachments": "Adjunts",
+    "history": "Historial d'assignació",
+    "assigned": "{by} la va assignar a {to}",
+    "reassigned": "{by} la va passar de {from} a {to}",
+    "errors": {
+      "recurringNeedsDate": "Una tasca que es repeteix necessita una data.",
+      "timeNeedsDate": "Posa-hi també la data."
+    }
+  },
+  "calendar": {
+    "views": {
+      "month": "Mes",
+      "week": "Setmana",
+      "agenda": "Agenda",
+      "deadlines": "Terminis"
+    },
+    "layersLabel": "Capes",
+    "layers": {
+      "tasks": "Tasques",
+      "reminders": "Avisos",
+      "student": "Terminis d'estudiants",
+      "finance": "Finances",
+      "tax": "Impostos"
+    },
+    "who": "De qui",
+    "mine": "El meu",
+    "week": "Setmana",
+    "weekOf": "Setmana {week}, des del {date}",
+    "from": "Des del {date}",
+    "moreItems": "{count} més",
+    "emptyTitle": "Res en aquestes dates.",
+    "emptyBody": "Canvia de període o activa més capes.",
+    "todayReminders": "Avisos d'avui",
+    "addReminder": "Afegeix un avís",
+    "reminderTitle": "Què cal recordar",
+    "reminderSaved": "Avís desat.",
+    "for": "Per a",
+    "forBoth": "Tots dos",
+    "done": "Fet",
+    "snoozed": "Avís ajornat.",
+    "snoozeDays": "{count, plural, one {Ajorna # dia} other {Ajorna # dies}}",
+    "snoozeShort": "+{count} d",
+    "dueOn": "El termini és el {date}.",
+    "workingDay": "Cau en festiu o cap de setmana. Fes-ho com a molt tard el {date}.",
+    "officialFootnote": "Data segons les normes de la Belastingdienst. Comprova la teva data exacta a Mijn Belastingdienst Zakelijk.",
+    "documentExpires": "{name}: caduca {document}",
+    "invoiceDue": "Venç la factura {number}",
+    "recurringInvoice": "Factura recurrent: {name}",
+    "expectedPayment": "Pagament previst: {name}",
+    "subscribe": "Veure'l a Google o Apple Calendar",
+    "feedTitle": "Calendari al mòbil",
+    "feedBody": "Una adreça secreta per subscriure't des de Google o Apple Calendar. Qui la tingui pot veure el teu calendari, així que no la comparteixis.",
+    "feedAddress": "Adreça del calendari",
+    "feedOnce": "Copia-la ara: no es torna a mostrar.",
+    "feedCreate": "Crea l'adreça",
+    "feedRegenerate": "Crea una adreça nova",
+    "feedSaveLayers": "Desa les capes",
+    "feedRevoke": "Desactiva",
+    "feedRevoked": "Adreça desactivada.",
+    "feedRevokeConfirm": "L'adreça actual deixarà de funcionar a tots els teus calendaris.",
+    "errors": {
+      "oneLayer": "Tria almenys una capa."
+    }
+  },
+  "notifications": {
+    "title": "Notificacions",
+    "bell": "{count, plural, =0 {Notificacions} one {Notificacions: # sense llegir} other {Notificacions: # sense llegir}}",
+    "unread": "sense llegir",
+    "markAll": "Marca-ho tot com a llegit",
+    "markOne": "Llegida",
+    "marked": "Marcat com a llegit.",
+    "emptyTitle": "Sense notificacions.",
+    "emptyBody": "Aquí veuràs tasques delegades, comentaris i avisos.",
+    "open": "Obre a Studex OS",
+    "footnote": "Tria quins correus reps a Configuració, El teu perfil.",
+    "prefsTitle": "Notificacions",
+    "prefsBody": "Què t'avisa i per on.",
+    "byEmail": "per correu",
+    "inApp": "a l'aplicació",
+    "prefs": {
+      "task_delegated": "Tasca delegada, {channel}",
+      "task_commented": "Comentari en una tasca, {channel}",
+      "task_completed": "Tasca acabada, {channel}",
+      "reminder_due": "Avís, {channel}",
+      "quote_accepted": "Pressupost acceptat, {channel}",
+      "invoice_paid": "Factura pagada, {channel}",
+      "digest_daily": "Resum de cada matí, {channel}",
+      "digest_weekly": "Resum de finances dels dilluns, {channel}"
+    },
+    "types": {
+      "task_delegated": {
+        "title": "{name} t'ha assignat «{title}»",
+        "body": "Obre-la per veure'n els detalls."
+      },
+      "task_commented": {
+        "title": "{name} ha comentat a «{title}»",
+        "body": "{comment}"
+      },
+      "task_completed": {
+        "title": "{name} ha acabat «{title}»",
+        "body": "La tasca que seguies ja està feta."
+      },
+      "reminder_due": {
+        "title": "Avís: {title}",
+        "body": "{detail}"
+      },
+      "quote_accepted": {
+        "title": "{name} ha acceptat el pressupost {number}",
+        "body": "Hem preparat un esborrany de factura."
+      },
+      "invoice_paid": {
+        "title": "Factura {number} pagada",
+        "body": "{name} ha pagat {amount}."
+      }
+    }
+  },
+  "digest": {
+    "dailyTitle": "El teu dia, {date}",
+    "dailyIntro": "Això és el que toca avui i els terminis dels propers 7 dies.",
+    "dailyEmpty": "Avui no hi ha tasques, avisos ni terminis propers.",
+    "tasks": "Tasques",
+    "reminders": "Avisos",
+    "deadlines": "Propers terminis",
+    "open": "Obre Studex OS",
+    "weeklyTitle": "Finances de la setmana, {date}",
+    "weeklyIntro": "El resum de diners i el proper termini d'impostos.",
+    "nextTax": "Proper termini d'impostos"
+  },
+  "time": {
+    "criterion": "Criteri d'hores",
+    "myTarget": "El teu objectiu d'hores a l'any",
+    "myTargetHelp": "Buit: l'objectiu general de Configuració."
   }
 }
