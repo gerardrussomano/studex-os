@@ -55,7 +55,8 @@
     "removeRow": "Treu la fila",
     "today": "Avui",
     "unknown": "Sense especificar",
-    "view": "Vista"
+    "view": "Vista",
+    "exportPdf": "Exporta en PDF"
   },
   "nav": {
     "primary": "Navegació principal",
@@ -445,7 +446,18 @@
   },
   "periods": {
     "month": "{month} de {year}",
-    "quarter": "T{q} {year}"
+    "quarter": "T{q} {year}",
+    "label": "Període",
+    "kinds": {
+      "month": "Mes",
+      "quarter": "Trimestre",
+      "year": "Any",
+      "custom": "Altres dates"
+    },
+    "from": "Des de",
+    "to": "Fins a",
+    "apply": "Aplica",
+    "range": "Del {from} al {to}"
   },
   "taxEvents": {
     "vat_return": "Declaració i pagament de l'IVA, {period}",
@@ -1059,6 +1071,114 @@
   "time": {
     "criterion": "Criteri d'hores",
     "myTarget": "El teu objectiu d'hores a l'any",
-    "myTargetHelp": "Buit: l'objectiu general de Configuració."
+    "myTargetHelp": "Buit: l'objectiu general de Configuració.",
+    "tabs": {
+      "week": "Setmana",
+      "entries": "Registres",
+      "reports": "Informes"
+    },
+    "timer": "Temporitzador",
+    "running": "Temporitzador en marxa",
+    "start": "Inicia el temporitzador",
+    "stop": "Atura",
+    "stopAndSave": "Atura i desa",
+    "started": "Temporitzador en marxa.",
+    "stopped": "Hores desades.",
+    "discard": "Descarta",
+    "discarded": "Temporitzador descartat.",
+    "discardConfirm": "Es perd el temps que porta en marxa.",
+    "fixStart": "Corregeix l’inici",
+    "fixStartHelp": "Si vas començar abans o després, canvia l’hora d’inici.",
+    "add": "Registra hores",
+    "edit": "Edita les hores",
+    "entry": "Registre d’hores",
+    "saved": "Hores desades.",
+    "deleteConfirm": "S’eliminarà aquest registre d’hores.",
+    "noProject": "Sense projecte",
+    "noCustomer": "Sense client",
+    "allProjects": "Tots els projectes",
+    "allCustomers": "Tots els clients",
+    "allActivities": "Totes les activitats",
+    "noRate": "Sense tarifa",
+    "notBillable": "No facturable",
+    "invoiced": "Facturat",
+    "unbilled": "Hores per facturar",
+    "unbilledValue": "Import per facturar",
+    "count": "{count, plural, one {# registre} other {# registres}}, {hours} h",
+    "emptyTitle": "No hi ha hores en aquest període.",
+    "emptyBody": "Inicia el temporitzador o registra hores per veure-les aquí.",
+    "emptyProject": "Les hores que registris en aquest projecte apareixeran aquí.",
+    "activities": {
+      "client_work": "Feina amb client",
+      "sales": "Vendes",
+      "marketing": "Màrqueting i contingut",
+      "admin": "Administració",
+      "training": "Formació",
+      "travel": "Desplaçament"
+    },
+    "groups": {
+      "project": "Projecte",
+      "customer": "Client",
+      "user": "Persona",
+      "activity": "Activitat",
+      "month": "Mes"
+    },
+    "fields": {
+      "person": "Persona",
+      "work": "Feina",
+      "duration": "Durada",
+      "durationHelp": "Per exemple 1:30 o 1,5. Deixa-la buida si poses les hores d’inici i fi.",
+      "start": "Inici",
+      "end": "Fi",
+      "project": "Projecte",
+      "projectHelp": "Amb un projecte, el client és el del projecte.",
+      "customer": "Client",
+      "task": "Tasca",
+      "activity": "Activitat",
+      "billable": "Facturable",
+      "rate": "Tarifa per hora",
+      "rateHelp": "Sense IVA. Buida: la tarifa per hora del projecte.",
+      "notes": "En què treballes?",
+      "hours": "Hores",
+      "value": "Import"
+    },
+    "sheet": {
+      "work": "Feina",
+      "total": "Total",
+      "addRow": "Afegeix una fila",
+      "help": "Escriu 1:30 o 1,5 i prem Retorn.",
+      "severalEntries": "Aquest dia té més d’un registre o un amb hores d’inici i fi. Edita’l a Registres."
+    },
+    "report": {
+      "title": "Hores, {period}",
+      "file": "hores",
+      "made": "Fet el {date}",
+      "groupBy": "Agrupa per",
+      "billableHours": "Hores facturables",
+      "value": "Import facturable"
+    },
+    "criterionCard": {
+      "title": "Criteri d’hores {year}",
+      "progress": "{done} de {target} h",
+      "meter": "Hores de {name} aquest any",
+      "projection": "A aquest ritme acabaràs l’any amb unes {hours} h.",
+      "noProjection": "Encara hi ha pocs dies per calcular una previsió.",
+      "needed": "Falten unes {hours} h per setmana.",
+      "estimate": "És una estimació. Comprova-la amb el vostre comptable."
+    },
+    "errors": {
+      "duration": "Escriu una durada vàlida, per exemple 1:30 o 1,5.",
+      "durationOrTimes": "Escriu la durada o les hores d’inici i fi.",
+      "endBeforeStart": "L’hora de fi ha de ser posterior a la d’inici.",
+      "invoiced": "Aquestes hores ja són en una factura i no es poden canviar.",
+      "tooLong": "El temporitzador porta més de 24 hores. Corregeix l’inici o descarta’l.",
+      "future": "L’hora d’inici no pot ser en el futur.",
+      "severalEntries": "Aquest dia té més d’un registre. Edita’ls a Registres."
+    },
+    "billable": {
+      "auto": "Segons el projecte",
+      "yes": "Sí",
+      "no": "No"
+    }
   }
 }

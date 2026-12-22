@@ -7,7 +7,8 @@ import { Search } from "lucide-react";
 import { Chip, FilterRow } from "./chip";
 import { Input, Select } from "./input";
 
-function useParamSetter() {
+/** Changes search parameters of the current page; null or "" removes one. */
+export function useParamSetter() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();

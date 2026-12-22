@@ -9,6 +9,7 @@ import { ActionButton } from "@/components/forms/action-button";
 import { ActionCheckbox } from "@/components/forms/action-checkbox";
 import { ActionSelect } from "@/components/forms/action-select";
 import { EntityForm } from "@/components/forms/entity-form";
+import { StartTimerButton } from "@/components/time/timer";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Details } from "@/components/ui/details";
@@ -67,6 +68,13 @@ export default async function TaskPage({ params }: Props) {
         title={task.title}
         actions={
           <>
+            <StartTimerButton
+              input={{
+                taskId: id,
+                activity: task.projectId ? "client_work" : "admin",
+              }}
+              label={task.title}
+            />
             <ReminderDialog entity={{ type: "task", id }} />
             <ActionButton
               action={deleteTaskAction}

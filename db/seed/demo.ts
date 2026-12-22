@@ -38,7 +38,9 @@ async function main() {
     faro: tradeNames.find((t) => t.slug === "faro")!.id,
   };
   const { seedCrm } = await import("./demo-crm");
-  await seedCrm(ctx);
+  const crm = await seedCrm(ctx);
+  const { seedTime } = await import("./demo-time");
+  await seedTime(ctx, crm);
   console.log("demo seed: ok");
 }
 main().then(

@@ -1,14 +1,20 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Plus, SquareCheckBig } from "lucide-react";
+import { Clock, Plus, SquareCheckBig } from "lucide-react";
 import { useEffect, useState } from "react";
 import { quickTaskAction } from "@/app/(app)/tasks/actions";
+import { saveEntryAction } from "@/app/(app)/time/actions";
 import { EntityForm, type Option } from "@/components/forms/entity-form";
+import { ACTIVITIES } from "@/lib/time/constants";
+import { todayInAmsterdam } from "@/lib/format";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
-type View = "menu" | "task";
-const items = [{ key: "task", icon: SquareCheckBig }] as const;
+type View = "menu" | "task" | "hours";
+const items = [
+  { key: "task", icon: SquareCheckBig },
+  { key: "hours", icon: Clock },
+] as const;
 
 /** Opens quick add from anywhere (e.g. the sidebar button). */
 export const QUICK_ADD_EVENT = "studex:quick-add";
@@ -135,7 +141,56 @@ export function QuickAdd({
                 },
               ]}
             />
-          ) : null}
+          ) : (
+            <EntityForm
+              variant="plain"
+              action={saveEntryAction}
+              onDone={close}
+              submitLabel={t("quickAdd.hours")}
+              hidden={{ userId }}
+              defaults={{
+                duration: "",
+                date: todayInAmsterdam(),
+                projectId: "",
+                activity: "client_work",
+                notes: "",
+              }}
+              sections={[
+                {
+                  fields: [
+                    {
+                      name: "duration",
+                      label: t("time.fields.duration"),
+                      placeholder: "1:30",
+                    },
+                    { name: "date", label: t("common.date"), type: "date" },
+                    {
+                      name: "projectId",
+                      label: t("time.fields.project"),
+                      type: "select",
+                      emptyOption: t("common.none"),
+                      options: projects,
+                    },
+                    {
+                      name: "activity",
+                      label: t("time.fields.activity"),
+                      type: "select",
+                      options: ACTIVITIES.map((a) => ({
+                        value: a,
+                        label: t(`time.activities.${a}`),
+                      })),
+                    },
+                    {
+                      name: "notes",
+                      label: t("time.fields.notes"),
+                      optional: true,
+                      wide: true,
+                    },
+                  ],
+                },
+              ]}
+            />
+          )}
         </DialogContent>
       </Dialog>
     </>

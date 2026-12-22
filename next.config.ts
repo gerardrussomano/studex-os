@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   poweredByHeader: false,
   typedRoutes: false,
+  // Fonts the PDF renderer reads from disk at run time.
+  outputFileTracingIncludes: {
+    "/**": ["node_modules/@fontsource/*/files/*-latin*-normal.woff"],
+  },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

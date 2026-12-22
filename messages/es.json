@@ -55,7 +55,8 @@
     "removeRow": "Quitar fila",
     "today": "Hoy",
     "unknown": "Sin especificar",
-    "view": "Vista"
+    "view": "Vista",
+    "exportPdf": "Exportar PDF"
   },
   "nav": {
     "primary": "Navegación principal",
@@ -445,7 +446,18 @@
   },
   "periods": {
     "month": "{month} de {year}",
-    "quarter": "T{q} {year}"
+    "quarter": "T{q} {year}",
+    "label": "Periodo",
+    "kinds": {
+      "month": "Mes",
+      "quarter": "Trimestre",
+      "year": "Año",
+      "custom": "Otras fechas"
+    },
+    "from": "Desde",
+    "to": "Hasta",
+    "apply": "Aplicar",
+    "range": "Del {from} al {to}"
   },
   "taxEvents": {
     "vat_return": "Declaración y pago del IVA, {period}",
@@ -1059,6 +1071,114 @@
   "time": {
     "criterion": "Criterio de horas",
     "myTarget": "Tu objetivo de horas al año",
-    "myTargetHelp": "Vacío: el objetivo general de Ajustes."
+    "myTargetHelp": "Vacío: el objetivo general de Ajustes.",
+    "tabs": {
+      "week": "Semana",
+      "entries": "Registros",
+      "reports": "Informes"
+    },
+    "timer": "Temporizador",
+    "running": "Temporizador en marcha",
+    "start": "Iniciar temporizador",
+    "stop": "Parar",
+    "stopAndSave": "Parar y guardar",
+    "started": "Temporizador en marcha.",
+    "stopped": "Horas guardadas.",
+    "discard": "Descartar",
+    "discarded": "Temporizador descartado.",
+    "discardConfirm": "Se pierde el tiempo que lleva en marcha.",
+    "fixStart": "Corregir el inicio",
+    "fixStartHelp": "Si empezaste antes o después, cambia la hora de inicio.",
+    "add": "Registrar horas",
+    "edit": "Editar horas",
+    "entry": "Registro de horas",
+    "saved": "Horas guardadas.",
+    "deleteConfirm": "Se eliminará este registro de horas.",
+    "noProject": "Sin proyecto",
+    "noCustomer": "Sin cliente",
+    "allProjects": "Todos los proyectos",
+    "allCustomers": "Todos los clientes",
+    "allActivities": "Todas las actividades",
+    "noRate": "Sin tarifa",
+    "notBillable": "No facturable",
+    "invoiced": "Facturado",
+    "unbilled": "Horas por facturar",
+    "unbilledValue": "Importe por facturar",
+    "count": "{count, plural, one {# registro} other {# registros}}, {hours} h",
+    "emptyTitle": "No hay horas en este periodo.",
+    "emptyBody": "Inicia el temporizador o registra horas para verlas aquí.",
+    "emptyProject": "Las horas que registres en este proyecto aparecerán aquí.",
+    "activities": {
+      "client_work": "Trabajo con cliente",
+      "sales": "Ventas",
+      "marketing": "Marketing y contenido",
+      "admin": "Administración",
+      "training": "Formación",
+      "travel": "Desplazamiento"
+    },
+    "groups": {
+      "project": "Proyecto",
+      "customer": "Cliente",
+      "user": "Persona",
+      "activity": "Actividad",
+      "month": "Mes"
+    },
+    "fields": {
+      "person": "Persona",
+      "work": "Trabajo",
+      "duration": "Duración",
+      "durationHelp": "Por ejemplo 1:30 o 1,5. Déjala vacía si pones las horas de inicio y fin.",
+      "start": "Inicio",
+      "end": "Fin",
+      "project": "Proyecto",
+      "projectHelp": "Con un proyecto, el cliente es el del proyecto.",
+      "customer": "Cliente",
+      "task": "Tarea",
+      "activity": "Actividad",
+      "billable": "Facturable",
+      "rate": "Tarifa por hora",
+      "rateHelp": "Sin IVA. Vacía: la tarifa por hora del proyecto.",
+      "notes": "¿En qué trabajas?",
+      "hours": "Horas",
+      "value": "Importe"
+    },
+    "sheet": {
+      "work": "Trabajo",
+      "total": "Total",
+      "addRow": "Añadir fila",
+      "help": "Escribe 1:30 o 1,5 y pulsa Intro.",
+      "severalEntries": "Este día tiene varios registros o uno con horas de inicio y fin. Edítalo en Registros."
+    },
+    "report": {
+      "title": "Horas, {period}",
+      "file": "horas",
+      "made": "Hecho el {date}",
+      "groupBy": "Agrupar por",
+      "billableHours": "Horas facturables",
+      "value": "Importe facturable"
+    },
+    "criterionCard": {
+      "title": "Criterio de horas {year}",
+      "progress": "{done} de {target} h",
+      "meter": "Horas de {name} este año",
+      "projection": "A este ritmo acabarás el año con unas {hours} h.",
+      "noProjection": "Aún hay pocos días para calcular una previsión.",
+      "needed": "Faltan unas {hours} h por semana.",
+      "estimate": "Es una estimación. Compruébala con vuestro contable."
+    },
+    "errors": {
+      "duration": "Escribe una duración válida, por ejemplo 1:30 o 1,5.",
+      "durationOrTimes": "Escribe la duración o las horas de inicio y fin.",
+      "endBeforeStart": "La hora de fin debe ser posterior a la de inicio.",
+      "invoiced": "Estas horas ya están en una factura y no se pueden cambiar.",
+      "tooLong": "El temporizador lleva más de 24 horas. Corrige el inicio o descártalo.",
+      "future": "La hora de inicio no puede estar en el futuro.",
+      "severalEntries": "Este día tiene varios registros. Edítalos en Registros."
+    },
+    "billable": {
+      "auto": "Según el proyecto",
+      "yes": "Sí",
+      "no": "No"
+    }
   }
 }

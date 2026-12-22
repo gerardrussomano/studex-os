@@ -55,7 +55,8 @@
     "removeRow": "Remove row",
     "today": "Today",
     "unknown": "Not specified",
-    "view": "View"
+    "view": "View",
+    "exportPdf": "Export PDF"
   },
   "nav": {
     "primary": "Main navigation",
@@ -445,7 +446,18 @@
   },
   "periods": {
     "month": "{month} {year}",
-    "quarter": "Q{q} {year}"
+    "quarter": "Q{q} {year}",
+    "label": "Period",
+    "kinds": {
+      "month": "Month",
+      "quarter": "Quarter",
+      "year": "Year",
+      "custom": "Other dates"
+    },
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "range": "{from} to {to}"
   },
   "taxEvents": {
     "vat_return": "VAT return and payment, {period}",
@@ -1059,6 +1071,114 @@
   "time": {
     "criterion": "Hours criterion",
     "myTarget": "Your yearly hours target",
-    "myTargetHelp": "Empty: the general target in Settings."
+    "myTargetHelp": "Empty: the general target in Settings.",
+    "tabs": {
+      "week": "Week",
+      "entries": "Entries",
+      "reports": "Reports"
+    },
+    "timer": "Timer",
+    "running": "Timer running",
+    "start": "Start timer",
+    "stop": "Stop",
+    "stopAndSave": "Stop and save",
+    "started": "Timer started.",
+    "stopped": "Hours saved.",
+    "discard": "Discard",
+    "discarded": "Timer discarded.",
+    "discardConfirm": "The time it has been running is lost.",
+    "fixStart": "Correct the start",
+    "fixStartHelp": "If you started earlier or later, change the start time.",
+    "add": "Log hours",
+    "edit": "Edit hours",
+    "entry": "Hours entry",
+    "saved": "Hours saved.",
+    "deleteConfirm": "This hours entry will be deleted.",
+    "noProject": "No project",
+    "noCustomer": "No customer",
+    "allProjects": "All projects",
+    "allCustomers": "All customers",
+    "allActivities": "All activities",
+    "noRate": "No rate",
+    "notBillable": "Not billable",
+    "invoiced": "Invoiced",
+    "unbilled": "Hours to invoice",
+    "unbilledValue": "Amount to invoice",
+    "count": "{count, plural, one {# entry} other {# entries}}, {hours} h",
+    "emptyTitle": "No hours in this period.",
+    "emptyBody": "Start the timer or log hours to see them here.",
+    "emptyProject": "Hours you log on this project will show here.",
+    "activities": {
+      "client_work": "Client work",
+      "sales": "Sales",
+      "marketing": "Marketing and content",
+      "admin": "Admin",
+      "training": "Training",
+      "travel": "Travel"
+    },
+    "groups": {
+      "project": "Project",
+      "customer": "Customer",
+      "user": "Person",
+      "activity": "Activity",
+      "month": "Month"
+    },
+    "fields": {
+      "person": "Person",
+      "work": "Work",
+      "duration": "Duration",
+      "durationHelp": "For example 1:30 or 1.5. Leave it empty if you give start and end times.",
+      "start": "Start",
+      "end": "End",
+      "project": "Project",
+      "projectHelp": "With a project, the customer is the project’s.",
+      "customer": "Customer",
+      "task": "Task",
+      "activity": "Activity",
+      "billable": "Billable",
+      "rate": "Hourly rate",
+      "rateHelp": "Excluding VAT. Empty: the project’s hourly rate.",
+      "notes": "What are you working on?",
+      "hours": "Hours",
+      "value": "Amount"
+    },
+    "sheet": {
+      "work": "Work",
+      "total": "Total",
+      "addRow": "Add row",
+      "help": "Type 1:30 or 1.5 and press Enter.",
+      "severalEntries": "This day has several entries, or one with start and end times. Edit it under Entries."
+    },
+    "report": {
+      "title": "Hours, {period}",
+      "file": "hours",
+      "made": "Made on {date}",
+      "groupBy": "Group by",
+      "billableHours": "Billable hours",
+      "value": "Billable amount"
+    },
+    "criterionCard": {
+      "title": "Hours criterion {year}",
+      "progress": "{done} of {target} h",
+      "meter": "{name}’s hours this year",
+      "projection": "At this pace the year ends at about {hours} h.",
+      "noProjection": "Too few days so far for a projection.",
+      "needed": "About {hours} h a week to go.",
+      "estimate": "This is an estimate. Check it with your accountant."
+    },
+    "errors": {
+      "duration": "Enter a valid duration, for example 1:30 or 1.5.",
+      "durationOrTimes": "Enter a duration, or start and end times.",
+      "endBeforeStart": "The end time must be after the start time.",
+      "invoiced": "These hours are already on an invoice and can’t be changed.",
+      "tooLong": "The timer has run for over 24 hours. Correct the start or discard it.",
+      "future": "The start time can’t be in the future.",
+      "severalEntries": "This day has several entries. Edit them under Entries."
+    },
+    "billable": {
+      "auto": "Depends on the project",
+      "yes": "Yes",
+      "no": "No"
+    }
   }
 }

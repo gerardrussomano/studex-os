@@ -40,6 +40,14 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 28. **Deadlines don't disappear when their date passes:** open official and student deadlines stay under "Plazos vencidos", on the dashboard and in the daily email until ticked. Reminders are cancelled as soon as their deadline is done or gone, and come back if it is reopened.
 29. **VAT returns with the KOR active** stay in the calendar by default; a switch in the rule turns them off. Confirm with the accountant.
 
+## Phase 3: time tracking
+
+30. **One running timer per person, kept on the server,** so every device shows it. Starting another saves the running one first. A timer that has run for over 24 hours must have its start corrected or be discarded. An entry belongs to the day it started.
+31. **Billable follows the project:** hours are billable by default only on projects charged by the hour, since a fixed price already includes the work. Each entry can say otherwise. The rate is copied into the entry, so changing the project's rate later changes nothing already logged.
+32. **An entry with a project takes its customer from the project.** Hours on an invoice can't be changed or deleted.
+33. **Timesheet cells** can be typed over when they hold one plain entry. Several entries, or one with start and end times, are edited in the list.
+34. **The hours projection** is the average pace since 1 January (or the company's start date, if later) and is shown after 14 days. It is labelled as an estimate to check with the accountant.
+
 ## Open items
 
 - **Logos**: `brand/*/logos` contains no files yet; placeholders render instead. Drop the SVGs in and run `pnpm tokens`.
