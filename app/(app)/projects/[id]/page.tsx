@@ -6,7 +6,7 @@ import { ActionButton } from "@/components/forms/action-button";
 import { Button } from "@/components/ui/button";
 import { LinkTabs } from "@/components/ui/link-tabs";
 import { requireUser } from "@/lib/auth/session";
-import { i18n } from "@/lib/i18n/server";
+import { i18n, titleOf } from "@/lib/i18n/server";
 import { getProject } from "@/lib/projects/service";
 import { type Params, readParams } from "@/lib/ui/options";
 import { isUuid } from "@/lib/utils";
@@ -31,7 +31,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<Params> };
 export async function generateMetadata({ params }: Props) {
   await requireUser();
   const { id } = await params;
-  return { title: isUuid(id) ? (await getProject(id))?.project.name : undefined };
+  return titleOf(isUuid(id) ? (await getProject(id))?.project.name : null);
 }
 
 export default async function ProjectPage({ params, searchParams }: Props) {

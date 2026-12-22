@@ -33,6 +33,7 @@ import {
   users,
 } from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
+import { fullName } from "@/lib/crm/name";
 import { db, type Tx } from "@/lib/db";
 import { PAGE_SIZE, pageOf } from "@/lib/documents/service";
 import { UserError } from "@/lib/errors";
@@ -249,21 +250,35 @@ export async function anonymiseContact(contactId: string, userId: string) {
       .where(
         sql`substring(${notifications.href} from '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}') in ${subjects}`,
       );
-    const [mails, team] = [
-      await emailsAbout(tx, locked, subjects, scrub.hits),
-      new Set(
-        (await tx.select({ email: users.email }).from(users)).map((u) => u.email.toLowerCase()),
-      ),
-    ];
-    for (const m of mails)
+    const team = new Set(
+      (await tx.select({ email: users.email }).from(users)).map((u) => u.email.toLowerCase()),
+    );
+    for (const m of await emailsAbout(tx, locked, subjects)) {
+      const toUs = team.has(m.to.toLowerCase());
       await tx
         .update(emailLog)
         .set({
-          to: team.has(m.to.toLowerCase()) ? m.to : alias,
-          subject: clean(m.subject),
+          to: toUs ? m.to : alias,
+          // Ours start with the name of a colleague, who may share theirs: goes whole.
+          subject: toUs ? alias : clean(m.subject),
           error: m.error ? "–" : null,
         })
         .where(eq(emailLog.id, m.id));
+    }
+    // Notifications about something else that name them in full; a first name alone may be anyone's.
+    if (locked.lastName) {
+      const whole = scrubber(
+        { firstName: fullName(locked), lastName: null, email: null, phone: null },
+        alias,
+      );
+      const ours = await tx
+        .select({ id: emailLog.id, subject: emailLog.subject })
+        .from(emailLog)
+        .where(sql`${emailLog.templateKey} like 'notification.%'`);
+      const naming = ours.filter((m) => whole.hits(m.subject)).map((m) => m.id);
+      if (naming.length)
+        await tx.update(emailLog).set({ subject: alias }).where(inArray(emailLog.id, naming));
+    }
 
     // --- What the audit log remembers of all this; who did what and when stays
     await tx.execute(sql`set local studex.anonymise = 'on'`);

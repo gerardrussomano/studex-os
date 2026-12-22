@@ -16,7 +16,7 @@ import { getTeam, requireUser } from "@/lib/auth/session";
 import { fullName, getContact } from "@/lib/crm/service";
 import { listEntityFiles } from "@/lib/files/service";
 import { formatDateLong, formatDateShort, formatMoney } from "@/lib/format";
-import { i18n } from "@/lib/i18n/server";
+import { i18n, titleOf } from "@/lib/i18n/server";
 import { nameOf } from "@/lib/ui/options";
 import { isUuid } from "@/lib/utils";
 import { deleteContactAction } from "../actions";
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props) {
   await requireUser();
   const { id } = await params;
   const c = isUuid(id) ? await getContact(id) : null;
-  return { title: c ? fullName(c) : undefined };
+  return titleOf(c && fullName(c));
 }
 
 export default async function ContactPage({ params }: Props) {

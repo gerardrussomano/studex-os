@@ -9,7 +9,7 @@ const TONE: Record<StatusTone, { text: string; dot: string }> = {
   warning: { text: "text-status-warning", dot: "bg-status-warning" },
   overdue: { text: "text-status-overdue", dot: "bg-status-overdue" },
   error: { text: "text-status-error", dot: "bg-status-error" },
-  neutral: { text: "text-muted", dot: "bg-line-strong" },
+  neutral: { text: "text-text", dot: "bg-line-strong" },
 };
 
 /**

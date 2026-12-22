@@ -13,7 +13,7 @@ import { Details } from "@/components/ui/details";
 import { getTeam, requireUser } from "@/lib/auth/session";
 import { fullName, getOrganisation } from "@/lib/crm/service";
 import { listEntityFiles } from "@/lib/files/service";
-import { i18n } from "@/lib/i18n/server";
+import { i18n, titleOf } from "@/lib/i18n/server";
 import { nameOf } from "@/lib/ui/options";
 import { isUuid } from "@/lib/utils";
 import { deleteOrganisationAction } from "../../actions";
@@ -22,7 +22,7 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props) {
   await requireUser();
   const { id } = await params;
-  return { title: isUuid(id) ? (await getOrganisation(id))?.name : undefined };
+  return titleOf(isUuid(id) ? (await getOrganisation(id))?.name : null);
 }
 
 export default async function OrganisationPage({ params }: Props) {

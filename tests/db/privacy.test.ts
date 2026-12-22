@@ -135,7 +135,11 @@ beforeAll(async () => {
   await db.insert(s.emailLog).values([
     { to: "Lucia@example.test", subject: "Hola, Lucía", status: "sent" },
     // To one of us: before notifications said what they were about, and since.
-    { to: "ana@studex.test", subject: "Tarea: Lucía", templateKey: "notification.task.delegated" },
+    {
+      to: "ana@studex.test",
+      subject: "Tarea: Lucía Ferrer",
+      templateKey: "notification.task.delegated",
+    },
     {
       to: "ana@studex.test",
       subject: "Llamar a Lucía",
@@ -143,7 +147,12 @@ beforeAll(async () => {
       entityType: "notification",
       entityId: task.id,
     },
-    { to: "ana@studex.test", subject: "Otra cosa", templateKey: "notification.task.delegated" },
+    // Someone else with the same first name.
+    {
+      to: "ana@studex.test",
+      subject: "Lucía Otero ha pagado",
+      templateKey: "notification.task.delegated",
+    },
   ]);
   await addVersion(passport.id, {
     name: "pasaporte-lucia.pdf",
@@ -191,7 +200,8 @@ describe("a person's data", () => {
     expect(data.studentDocuments).toHaveLength(1);
     expect(data.projects[0].name).toBe("Plan completo de Lucía Ferrer");
     expect(data.tasks[0].comments).toHaveLength(1);
-    expect(data.emails).toHaveLength(3);
+    expect(data.emails).toHaveLength(2);
+    expect(JSON.stringify(data)).not.toContain("Otero");
     expect(data.reminders).toHaveLength(1);
     expect(text(z, "archivos/pasaporte-lucia.pdf")).toBe("%PDF-renovado");
     expect(text(z, "archivos/v1-pasaporte-lucia.pdf")).toBe("%PDF-pasaporte");
@@ -280,7 +290,7 @@ describe("anonymising a person", () => {
     });
     await anonymiseContact(lucia, ana);
     const mails = await db.select().from(s.emailLog);
-    expect(mails.map((m) => m.subject)).toContain("Otra cosa");
+    expect(mails.map((m) => m.subject)).toContain("Lucía Otero ha pagado");
     expect(mails.filter((m) => m.to === "ana@studex.test")).toHaveLength(3);
     const [c] = await db.select().from(s.contacts).where(eq(s.contacts.id, lucia));
     expect(c).toMatchObject({ lastName: null, email: null, phone: null, dateOfBirth: null });
@@ -303,7 +313,11 @@ describe("anonymising a person", () => {
     const found: string[] = [];
     for (const { table_name } of tables) {
       const rows = await ctx.sql.unsafe(`select to_jsonb(x)::text as row from "${table_name}" x`);
-      if (rows.some((r) => /luc[ií]a|ferrer|\+34600111222|Rosa/i.test(r.row)))
+      if (
+        rows.some(
+          (r) => !r.row.includes("Otero") && /luc[ií]a|ferrer|\+34600111222|Rosa/i.test(r.row),
+        )
+      )
         found.push(table_name);
     }
     // The audit trail of the invoice itself goes with the invoice.

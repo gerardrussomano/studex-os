@@ -180,6 +180,10 @@ describe("contracts", () => {
         values: { list: "→ ✓" },
       },
     );
+    await expect(createContract({ ...base, title: "A → B", text: "x" }, ana)).rejects.toMatchObject(
+      { field: "title" },
+    );
+    await createContract({ ...base, text: "no\u2011visible\u200b" }, ana);
     const id = await createContract({ ...base, text: "Łukasz paga 10 € · col·legi" }, ana);
     expect((await readFileContent(id))?.file.originalName).toBe("Curso 2026-2027.pdf");
   });

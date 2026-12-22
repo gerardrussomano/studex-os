@@ -43,7 +43,7 @@ export async function AgendaRow({ item: i, showDate }: { item: CalendarItem; sho
           </p>
         ) : null}
         {i.official ? (
-          <p className="mt-0.5 text-[0.82rem] text-muted">{t("calendar.officialFootnote")}</p>
+          <p className="mt-0.5 text-[0.82rem] text-text">{t("calendar.officialFootnote")}</p>
         ) : null}
       </div>
       {i.taxEventId ? (

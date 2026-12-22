@@ -10,7 +10,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getFileDetail, isMovable, placeRef } from "@/lib/documents/service";
 import { PREVIEWABLE } from "@/lib/files/types";
 import { formatDateShort, formatNumber } from "@/lib/format";
-import { i18n } from "@/lib/i18n/server";
+import { i18n, titleOf } from "@/lib/i18n/server";
 import { isUuid } from "@/lib/utils";
 import { removeAndLeaveAction, updateFileAction } from "../../actions";
 
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props) {
   await requireUser();
   const { id } = await params;
   const d = isUuid(id) ? await getFileDetail(id) : null;
-  return { title: d?.file.originalName };
+  return titleOf(d?.file.originalName);
 }
 
 export default async function FilePage({ params }: Props) {

@@ -65,7 +65,7 @@ export async function TaskList({
                   {x.dueTime ? `, ${x.dueTime}` : ""}
                 </p>
               ) : null}
-              <p className="text-muted">
+              <p className="text-text">
                 <span aria-hidden="true">{x.assigneeInitials}</span>
                 <span className="sr-only">{x.assigneeName}</span>
               </p>

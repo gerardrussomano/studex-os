@@ -23,7 +23,6 @@ import { fileEntry, textEntry, zipStream } from "@/lib/book/export";
 import { db } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import type { AnyTranslator } from "@/lib/i18n/translator";
-import { scrubber } from "./scrub";
 import { among, emailsAbout, idsOf, notDeleted, personScope } from "./scope";
 
 /** Everything the app holds about one person: one JSON document and their files (GDPR art. 15, 20). */
@@ -67,7 +66,7 @@ export async function personData(contactId: string) {
     ...idsOf(quoteRows),
   ];
   const [emails, remindersAbout, trips, recurring, versions] = await Promise.all([
-    emailsAbout(db, contact, subjects, scrubber(contact, "").hits),
+    emailsAbout(db, contact, subjects),
     db.select().from(reminders).where(inArray(reminders.entityId, subjects)),
     projectIds.length
       ? db.select().from(mileageEntries).where(inArray(mileageEntries.projectId, projectIds))

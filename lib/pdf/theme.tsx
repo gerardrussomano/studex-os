@@ -206,6 +206,12 @@ export function PdfLogo({ theme }: { theme: PdfTheme }) {
   );
 }
 
+/** Pasted text without the invisible signs of a word processor, and with plain hyphens. */
+export const printable = (text: string) =>
+  text
+    .normalize("NFC")
+    .replace(/[\u2010\u2011]/g, "-")
+    .replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, "");
 /** Characters of a text that none of the brand's fonts can print. */
 export async function unprintable(brand: PdfBrand, text: string): Promise<string[]> {
   registerFonts();
@@ -223,7 +229,5 @@ export async function unprintable(brand: PdfBrand, text: string): Promise<string
       return (code: number) => fonts.some((f) => f?.hasGlyphForCodePoint(code));
     }),
   );
-  return [...new Set(text.normalize("NFC"))].filter(
-    (c) => !/\s/.test(c) && !has.every((h) => h(c.codePointAt(0)!)),
-  );
+  return [...new Set(text)].filter((c) => !/\s/.test(c) && !has.every((h) => h(c.codePointAt(0)!)));
 }

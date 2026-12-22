@@ -50,7 +50,7 @@ export default async function NotificationsPage() {
                 </Link>
                 {n.readAt ? null : <span className="sr-only"> ({t("notifications.unread")})</span>}
                 {n.body ? <p className="text-[0.95rem] text-text">{n.body}</p> : null}
-                <p className="num text-sm text-muted">
+                <p className="num text-sm text-text">
                   {formatDateShort(n.createdAt, locale)}, {formatTime(n.createdAt)}
                 </p>
               </div>

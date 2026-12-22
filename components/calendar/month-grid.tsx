@@ -51,7 +51,7 @@ export async function MonthGrid({
             <tr key={w[0]}>
               <th
                 scope="row"
-                className="num pt-2.5 pr-2 text-right align-top text-[0.75rem] font-normal text-muted"
+                className="num pt-2.5 pr-2 text-right align-top text-[0.75rem] font-normal text-text"
               >
                 {isoWeekNumber(w[0])}
               </th>
@@ -76,7 +76,7 @@ export async function MonthGrid({
                         d === today
                           ? "bg-navy font-semibold text-white"
                           : outside
-                            ? "text-muted"
+                            ? "text-text"
                             : "text-navy-ink",
                       )}
                     >

@@ -18,7 +18,7 @@ import { type DocLanguage, docTranslator, formatDocDate } from "@/lib/i18n/docum
 import { billTo, readParty, readSeller } from "@/lib/invoices/party";
 import { typedFileName } from "@/lib/files/types";
 import { renderContract } from "@/lib/pdf/contract";
-import { unprintable } from "@/lib/pdf/theme";
+import { printable, unprintable } from "@/lib/pdf/theme";
 import type { ContractTemplateValues, ContractValues } from "./schemas";
 import { signatureProvider } from "./signing";
 import { type ContractField, mergeText, parseBlocks } from "./text";
@@ -129,17 +129,20 @@ export async function createContract(v: ContractValues, userId: string): Promise
     .innerJoin(tradeNames, eq(tradeNames.id, projects.tradeNameId))
     .where(and(eq(projects.id, v.projectId), isNull(projects.deletedAt)));
   if (!template || !p) throw new UserError("common.notFound");
-  const text = v.text.normalize("NFC");
-  const bad = await unprintable(p.tradeName.brand, v.title + text);
-  if (bad.length)
-    throw new UserError("contracts.errors.characters", "text", {
-      list: bad.slice(0, 10).join(" "),
-    });
+  const title = printable(v.title);
+  const text = printable(v.text);
+  for (const [field, value] of Object.entries({ title, text })) {
+    const bad = await unprintable(p.tradeName.brand, value);
+    if (bad.length)
+      throw new UserError("contracts.errors.characters", field, {
+        list: bad.slice(0, 10).join(" "),
+      });
+  }
   const t = docTranslator(template.language);
   const data = await renderContract({
     brand: p.tradeName.brand,
     lang: template.language,
-    title: v.title.normalize("NFC"),
+    title,
     blocks: parseBlocks(text),
     footer: p.tradeName.name,
     pageLabel: (page, pages) => t("page", { page, pages }),
@@ -147,7 +150,7 @@ export async function createContract(v: ContractValues, userId: string): Promise
   return db.transaction(async (tx) => {
     const file = await saveFile(
       {
-        name: typedFileName(`${v.title}.pdf`),
+        name: typedFileName(`${title}.pdf`),
         data: new Uint8Array(data),
         contentType: "application/pdf",
         entityType: "contract",
@@ -162,7 +165,7 @@ export async function createContract(v: ContractValues, userId: string): Promise
         templateId: template.id,
         projectId: v.projectId,
         fileId: file.id,
-        mergeData: { title: v.title, text: v.text },
+        mergeData: { title, text },
         createdBy: userId,
       })
       .returning();

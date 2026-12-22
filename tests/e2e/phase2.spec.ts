@@ -91,8 +91,12 @@ test("quick add creates a task from the keyboard", async ({ page, isMobile }) =>
   test.skip(isMobile, "keyboard shortcut");
   const title = `Rápida ${uid()}`;
   await page.goto("/contacts");
-  await page.keyboard.press("n");
   const dialog = page.getByRole("dialog");
+  // The shortcut works once the page's scripts have run.
+  await expect(async () => {
+    await page.keyboard.press("n");
+    await expect(dialog).toBeVisible({ timeout: 500 });
+  }).toPass();
   await dialog.getByRole("button", { name: "Tarea" }).click();
   await dialog.getByLabel("Título").fill(title);
   await dialog.getByRole("button", { name: "Crear tarea" }).click();

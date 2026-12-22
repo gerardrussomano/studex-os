@@ -103,31 +103,21 @@ export async function personScope(tx: Tx | typeof db, contactId: string) {
     files: fileRows,
   };
 }
-/** Messages to the person, about their records, or to us and naming them. */
-export async function emailsAbout(
+/** Messages to the person or about their records. Not by name: others share it. */
+export const emailsAbout = (
   tx: Tx | typeof db,
-  contact: { email: string | null; firstName: string },
+  contact: { email: string | null },
   subjects: string[],
-  names: (s: string) => boolean,
-) {
-  const rows = await tx
+) =>
+  tx
     .select()
     .from(emailLog)
     .where(
       any(
         among(emailLog.entityId, subjects),
         contact.email ? sql`lower(${emailLog.to}) = lower(${contact.email})` : undefined,
-        // To one of us, about anything: only kept below if it names the person.
-        sql`${emailLog.templateKey} like 'notification.%'`,
       ),
     );
-  return rows.filter(
-    (r) =>
-      (r.entityId && subjects.includes(r.entityId)) ||
-      r.to.toLowerCase() === contact.email?.toLowerCase() ||
-      names(r.subject),
-  );
-}
 export type PersonScope = NonNullable<Awaited<ReturnType<typeof personScope>>>;
 export const notDeleted = <T extends { deletedAt: Date | null }>(rows: T[]) =>
   rows.filter((r) => !r.deletedAt);

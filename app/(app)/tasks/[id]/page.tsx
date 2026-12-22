@@ -17,7 +17,7 @@ import { StatusBadge } from "@/components/ui/status";
 import { getTeam, requireUser } from "@/lib/auth/session";
 import { listEntityFiles } from "@/lib/files/service";
 import { formatDateLong, formatDateShort, formatTime, todayInAmsterdam } from "@/lib/format";
-import { i18n } from "@/lib/i18n/server";
+import { i18n, titleOf } from "@/lib/i18n/server";
 import { sanitizeRichText } from "@/lib/rich-text";
 import { TASK_STATUSES } from "@/lib/tasks/constants";
 import { recurrenceOf } from "@/lib/tasks/recurrence";
@@ -39,7 +39,7 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props) {
   await requireUser();
   const { id } = await params;
-  return { title: isUuid(id) ? (await getTask(id))?.title : undefined };
+  return titleOf(isUuid(id) ? (await getTask(id))?.title : null);
 }
 
 export default async function TaskPage({ params }: Props) {

@@ -15,9 +15,9 @@ export function StatNumber({
 }) {
   return (
     <div className={cn("min-w-0", className)}>
-      <p className="type-eyebrow text-muted">{label}</p>
+      <p className="type-eyebrow text-text">{label}</p>
       <p className="num mt-2 type-stat text-navy-ink">{value}</p>
-      {hint ? <p className="mt-1 text-[0.92rem] text-muted">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-[0.92rem] text-text">{hint}</p> : null}
     </div>
   );
 }
