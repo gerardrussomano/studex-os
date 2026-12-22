@@ -99,7 +99,7 @@ export async function seedBook(ctx: DemoCtx, { projectsOf }: DemoCrm) {
       date: day(-40),
       description: "Charla en una feria de estudios",
       tradeNameId: ctx.studex,
-      amountExclCents: "150",
+      amountInclCents: "150",
       vatCode: "standard_21",
     }),
     ana,

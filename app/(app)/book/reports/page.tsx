@@ -124,6 +124,24 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 {row("result", true)}
               </TBody>
             </Table>
+            <h3 className="mt-8 mb-2 type-label text-navy-ink sm:hidden">
+              {t("book.byTradeName")}
+            </h3>
+            <ul className="border-t border-line sm:hidden">
+              {r.columns.map((c) => (
+                <li key={c.id ?? "shared"} className="border-b border-line py-3">
+                  <p className="font-medium text-navy-ink">{c.name ?? t("book.shared")}</p>
+                  <dl className="mt-1 grid grid-cols-3 gap-2 text-[0.95rem]">
+                    {(["income", "costs", "result"] as const).map((k) => (
+                      <div key={k}>
+                        <dt className="text-sm">{t(`book.pnl.${k}`)}</dt>
+                        <dd className="num text-navy-ink">{formatMoney(c[k])}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              ))}
+            </ul>
           </section>
           {r.months.length > 1 ? (
             <section aria-labelledby="months">

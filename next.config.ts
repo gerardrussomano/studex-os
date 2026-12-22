@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   typedRoutes: false,
   // Fonts the PDF renderer reads from disk at run time.
+  // Bank statements are up to 4 MB; Vercel takes 4.5 MB a request.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   outputFileTracingIncludes: {
     "/**": ["node_modules/@fontsource/*/files/*-latin*-normal.woff"],
   },

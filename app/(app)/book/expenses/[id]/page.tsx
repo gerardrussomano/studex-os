@@ -9,10 +9,13 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Notice } from "@/components/ui/status";
 import { requireUser } from "@/lib/auth/session";
 import { getExpense } from "@/lib/book/expenses";
+import { formatMoney } from "@/lib/format";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { moneyInput } from "@/lib/money";
 import { receiptReader } from "@/lib/ocr/receipt";
+import { getSetting } from "@/lib/settings";
 import { isUuid } from "@/lib/utils";
+import { rateOf, vatFromInclusive } from "@/lib/vat";
 import { archiveExpenseAction, reimburseAction } from "../../actions";
 
 export const generateMetadata = pageTitle("book.expense");
@@ -22,13 +25,22 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const e = isUuid(id) ? await getExpense(id) : null;
   if (!e) notFound();
-  const [{ t }, sections] = await Promise.all([i18n(), expenseSections(e.categoryId)]);
+  const [{ t }, sections, rates] = await Promise.all([
+    i18n(),
+    expenseSections(e.categoryId),
+    getSetting("vat.rates"),
+  ]);
+  const usual = vatFromInclusive(e.amountInclCents, rateOf(e.vatCode, rates));
   const archived = Boolean(e.archivedAt);
   return (
     <>
       <PageHeader
         eyebrow={t("book.expense")}
         title={e.supplier}
+        lead={t("book.expenseLead", {
+          amount: formatMoney(e.amountInclCents),
+          vat: formatMoney(e.vatAmountCents),
+        })}
         actions={
           <>
             {e.paidBy === "user" ? (
@@ -75,9 +87,8 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
             description: e.description ?? "",
             amountInclCents: moneyInput(e.amountInclCents),
             vatCode: e.vatCode,
-            vatAmountCents: ["standard_21", "reduced_9"].includes(e.vatCode)
-              ? moneyInput(e.vatAmountCents)
-              : "",
+            // Empty when it is the calculated amount, so it follows the total and the rate.
+            vatAmountCents: e.vatAmountCents === usual ? "" : moneyInput(e.vatAmountCents),
             paidBy: e.paidByUserId ?? "company",
             paymentMethod: e.paymentMethod ?? "",
             projectId: e.projectId ?? "",

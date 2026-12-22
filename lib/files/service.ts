@@ -159,5 +159,17 @@ export async function removeFile(fileId: string) {
     ["invoice", "quote", "bank_import"].includes(f.entityType ?? "") ||
     (f.entityType === "expense" && f.entityId);
   if (f.retainUntil || kept) throw new UserError("files.locked");
-  await db.update(files).set({ deletedAt: new Date() }).where(eq(files.id, fileId));
+  // Checked again in the update: the receipt may have been registered in between.
+  const gone = await db
+    .update(files)
+    .set({ deletedAt: new Date() })
+    .where(
+      and(
+        eq(files.id, fileId),
+        isNull(files.retainUntil),
+        f.entityType === "expense" ? isNull(files.entityId) : undefined,
+      ),
+    )
+    .returning({ id: files.id });
+  if (!gone.length) throw new UserError("files.locked");
 }

@@ -1,4 +1,4 @@
-import { type VatCode, vatFromInclusive } from "./index";
+import { lineTotals, type VatCode } from "./index";
 
 /**
  * The boxes ("rubrieken") of the Dutch btw-aangifte. Pure. The app fills the
@@ -29,7 +29,13 @@ export interface PurchaseRow {
   vatCode: VatCode;
   inclCents: number;
   vatCents: number;
+  /** Under the KOR no input VAT is deducted. */
+  kor?: boolean;
 }
+
+/** The VAT you owe yourself on a purchase with EU reverse charge. */
+export const reverseVat = (inclCents: number, rateBp: number) =>
+  lineTotals(1, inclCents, rateBp).vatCents;
 
 const SALE_BOX: Partial<Record<VatCode, VatBox>> = {
   standard_21: "1a",
@@ -42,14 +48,11 @@ export function buildVatReturn({
   sales,
   expenses,
   reverseRateBp,
-  kor,
 }: {
   sales: readonly SaleRow[];
   expenses: readonly PurchaseRow[];
   /** Rate applied to purchases with EU reverse charge. */
   reverseRateBp: number;
-  /** With the KOR no input VAT is deducted. */
-  kor: boolean;
 }) {
   const boxes: Record<VatBox, { base: number; vat: number | null }> = Object.fromEntries(
     VAT_BOXES.map((b) => [b, { base: 0, vat: ["1a", "1b", "4b"].includes(b) ? 0 : null }]),
@@ -67,17 +70,13 @@ export function buildVatReturn({
   let input = 0;
   for (const e of expenses) {
     if (e.vatCode === "reverse_charge_eu") {
-      const vat = Math.round((e.inclCents * reverseRateBp) / 10_000);
+      const vat = reverseVat(e.inclCents, reverseRateBp);
       boxes["4b"].base += e.inclCents;
       boxes["4b"].vat! += vat;
-      if (!kor) input += vat;
-    } else if (!kor) input += e.vatCents;
+      if (!e.kor) input += vat;
+    } else if (!e.kor) input += e.vatCents;
   }
   const due = boxes["1a"].vat! + boxes["1b"].vat! + boxes["4b"].vat!;
   return { boxes, due, input, balance: due - input, exemptBase };
 }
 export type VatReturn = ReturnType<typeof buildVatReturn>;
-
-/** The VAT on a receipt when nobody typed it. */
-export const defaultVat = (inclCents: number, rateBp: number) =>
-  vatFromInclusive(inclCents, rateBp);

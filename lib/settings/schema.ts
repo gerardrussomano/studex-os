@@ -20,6 +20,9 @@ export const settingsSchemas = {
   "vat.filingFrequency": z.enum(["monthly", "quarterly", "yearly"]),
   "vat.kor": z.object({
     enabled: z.boolean(),
+    /** First and last day it applies; earlier and later periods keep the normal rules. */
+    since: z.string().nullable().default(null),
+    until: z.string().nullable().default(null),
     /** Turnover threshold in cents — to be confirmed with the accountant. */
     thresholdCents: z.number().int().positive().nullable(),
     /** Dashboard warning when turnover reaches this share of the threshold. */
@@ -49,7 +52,14 @@ export type SettingValue<K extends SettingKey> = z.infer<(typeof settingsSchemas
 export const settingsDefaults: { [K in SettingKey]: SettingValue<K> } = {
   "vat.rates": { standard_21: 2100, reduced_9: 900, zero: 0 },
   "vat.filingFrequency": "quarterly",
-  "vat.kor": { enabled: false, thresholdCents: null, warnAtPercent: 80, exemptionText: {} },
+  "vat.kor": {
+    enabled: false,
+    since: null,
+    until: null,
+    thresholdCents: null,
+    warnAtPercent: 80,
+    exemptionText: {},
+  },
   "vat.reverseChargeText": {},
   "vat.exemptText": {},
   "retention.years": 7,

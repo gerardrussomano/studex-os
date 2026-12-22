@@ -330,7 +330,11 @@
         "instalments": "Plazos",
         "addInstalment": "Añadir plazo",
         "whenKor": "Declarar el IVA también con la KOR activa",
-        "whenKorHelp": "Pregunta a tu asesor si hace falta."
+        "whenKorHelp": "Pregunta a tu asesor si hace falta.",
+        "korSince": "KOR desde",
+        "korSinceHelp": "Primer día con la KOR. Los periodos anteriores no cambian.",
+        "korUntil": "KOR hasta",
+        "korUntilHelp": "Si dejáis la KOR, pon el último día en lugar de desactivarla."
       }
     },
     "profile": {
@@ -1224,7 +1228,8 @@
       "name": "Columna del nombre",
       "iban": "Columna del IBAN del otro",
       "description": "Columna del concepto",
-      "reference": "Columna de la referencia"
+      "reference": "Columna de la referencia",
+      "direction": "Columna que dice si es cargo o abono (si el importe no lleva signo)"
     },
     "import": "Importar movimientos",
     "importHelp": "Descarga el CSV de la web del banco. Los movimientos que ya estén no se duplican.",
@@ -1277,8 +1282,16 @@
       "otherAccount": "Ese archivo es de otra cuenta.",
       "format": "No reconocemos el formato. Descarga el CSV original del banco o usa «Otro banco».",
       "empty": "El archivo no tiene movimientos.",
-      "alreadyMatched": "Ya estaba vinculado. Actualiza la página."
-    }
+      "alreadyMatched": "Ya estaba vinculado. Actualiza la página.",
+      "importUsed": "Hay movimientos de esta importación ya vinculados. Deshaz antes esos vínculos.",
+      "direction": "No reconocemos si es un cargo o un abono."
+    },
+    "income": "Factura o ingreso pendiente",
+    "imports": "Últimas importaciones",
+    "batch": "{count, plural, one {# movimiento} other {# movimientos}}, {linked, plural, =0 {ninguno vinculado} one {# vinculado} other {# vinculados}}.",
+    "undoImport": "Deshacer importación",
+    "undoImportConfirm": "{count, plural, one {Se quitará el movimiento} other {Se quitarán los # movimientos}} de esta importación. Podrás importar el archivo otra vez.",
+    "importUndone": "Importación deshecha."
   },
   "payments": {
     "errors": {
@@ -1417,7 +1430,7 @@
     "emptyBody": "Sube el ticket en cuanto lo tengas: así no falta ninguno al presentar el IVA.",
     "newIncome": "Añadir otro ingreso",
     "editIncome": "Editar ingreso",
-    "incomeHelp": "Solo para lo que no se cobra con factura. Las facturas pagadas entran solas.",
+    "incomeHelp": "Solo para lo que no se cobra con factura. Pon el importe recibido, con IVA. Las facturas pagadas entran solas.",
     "incomeSaved": "Ingreso guardado.",
     "deleteIncomeConfirm": "Se eliminará el ingreso «{name}».",
     "incomeExcl": "Ingresos sin IVA",
@@ -1462,7 +1475,8 @@
         "vat": "iva",
         "pnl": "resultado",
         "bank": "banco"
-      }
+      },
+      "missing": "archivos-que-faltan"
     },
     "newCategory": "Añadir categoría",
     "editCategory": "Editar categoría",
@@ -1472,7 +1486,9 @@
       "receiptTaken": "Uno de los justificantes ya está en otro gasto.",
       "matched": "Está vinculado a un movimiento del banco. Deshaz antes el vínculo.",
       "vatAmount": "El IVA tiene que ser menor que el total y del mismo signo.",
-      "noMileageRate": "Falta la tarifa por kilómetro. Confírmala con vuestro asesor."
+      "noMileageRate": "Falta la tarifa por kilómetro. Confírmala con vuestro asesor.",
+      "vatTooHigh": "Es más IVA del que permite ese tipo sobre el total.",
+      "paidByBank": "Está vinculado a un pago del banco, así que lo pagó la empresa. Deshaz antes el vínculo."
     },
     "vat": {
       "title": "Declaración de IVA",
@@ -1508,7 +1524,10 @@
       "file": "Marcar como presentada",
       "unfile": "Marcar como no presentada",
       "noDeadline": "Este periodo no tiene fecha límite en el calendario fiscal.",
-      "seeTax": "Revisar los ajustes de impuestos"
-    }
+      "seeTax": "Revisar los ajustes de impuestos",
+      "noVatNumber": "Falta el BTW-id"
+    },
+    "expenseLead": "{amount}, de los que {vat} son IVA.",
+    "byTradeName": "Por marca"
   }
 }

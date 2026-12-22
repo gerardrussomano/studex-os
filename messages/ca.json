@@ -330,7 +330,11 @@
         "instalments": "Terminis",
         "addInstalment": "Afegeix un termini",
         "whenKor": "Declarar l’IVA també amb la KOR activa",
-        "whenKorHelp": "Pregunta al teu assessor si cal."
+        "whenKorHelp": "Pregunta al teu assessor si cal.",
+        "korSince": "KOR des de",
+        "korSinceHelp": "Primer dia amb la KOR. Els períodes anteriors no canvien.",
+        "korUntil": "KOR fins a",
+        "korUntilHelp": "Si deixeu la KOR, posa l'últim dia en lloc de desactivar-la."
       }
     },
     "profile": {
@@ -1224,7 +1228,8 @@
       "name": "Columna del nom",
       "iban": "Columna de l’IBAN de l’altre",
       "description": "Columna del concepte",
-      "reference": "Columna de la referència"
+      "reference": "Columna de la referència",
+      "direction": "Columna que diu si és càrrec o abonament (si l'import no porta signe)"
     },
     "import": "Importa moviments",
     "importHelp": "Baixa el CSV del web del banc. Els moviments que ja hi siguin no es dupliquen.",
@@ -1277,8 +1282,16 @@
       "otherAccount": "Aquest fitxer és d’un altre compte.",
       "format": "No reconeixem el format. Baixa el CSV original del banc o fes servir «Un altre banc».",
       "empty": "El fitxer no té moviments.",
-      "alreadyMatched": "Ja estava vinculat. Actualitza la pàgina."
-    }
+      "alreadyMatched": "Ja estava vinculat. Actualitza la pàgina.",
+      "importUsed": "Hi ha moviments d'aquesta importació ja vinculats. Desfés abans aquests vincles.",
+      "direction": "No reconeixem si és un càrrec o un abonament."
+    },
+    "income": "Factura o ingrés pendent",
+    "imports": "Últimes importacions",
+    "batch": "{count, plural, one {# moviment} other {# moviments}}, {linked, plural, =0 {cap vinculat} one {# vinculat} other {# vinculats}}.",
+    "undoImport": "Desfés la importació",
+    "undoImportConfirm": "{count, plural, one {Es traurà el moviment} other {Es trauran els # moviments}} d'aquesta importació. Podràs importar el fitxer una altra vegada.",
+    "importUndone": "Importació desfeta."
   },
   "payments": {
     "errors": {
@@ -1417,7 +1430,7 @@
     "emptyBody": "Puja el tiquet tan bon punt el tinguis: així no en falta cap en presentar l’IVA.",
     "newIncome": "Afegeix un altre ingrés",
     "editIncome": "Edita l’ingrés",
-    "incomeHelp": "Només per al que no es cobra amb factura. Les factures pagades hi entren soles.",
+    "incomeHelp": "Només per al que no es cobra amb factura. Posa l'import rebut, amb IVA. Les factures pagades entren soles.",
     "incomeSaved": "Ingrés desat.",
     "deleteIncomeConfirm": "S’eliminarà l’ingrés «{name}».",
     "incomeExcl": "Ingressos sense IVA",
@@ -1462,7 +1475,8 @@
         "vat": "iva",
         "pnl": "resultat",
         "bank": "banc"
-      }
+      },
+      "missing": "fitxers-que-falten"
     },
     "newCategory": "Afegeix una categoria",
     "editCategory": "Edita la categoria",
@@ -1472,7 +1486,9 @@
       "receiptTaken": "Un dels justificants ja és en una altra despesa.",
       "matched": "Està vinculada a un moviment del banc. Desfés abans el vincle.",
       "vatAmount": "L’IVA ha de ser menor que el total i del mateix signe.",
-      "noMileageRate": "Falta la tarifa per quilòmetre. Confirma-la amb el vostre assessor."
+      "noMileageRate": "Falta la tarifa per quilòmetre. Confirma-la amb el vostre assessor.",
+      "vatTooHigh": "És més IVA del que permet aquest tipus sobre el total.",
+      "paidByBank": "Està vinculat a un pagament del banc, així que el va pagar l'empresa. Desfés abans el vincle."
     },
     "vat": {
       "title": "Declaració d’IVA",
@@ -1508,7 +1524,10 @@
       "file": "Marca com a presentada",
       "unfile": "Marca com a no presentada",
       "noDeadline": "Aquest període no té data límit al calendari fiscal.",
-      "seeTax": "Revisa la configuració d’impostos"
-    }
+      "seeTax": "Revisa la configuració d’impostos",
+      "noVatNumber": "Falta el BTW-id"
+    },
+    "expenseLead": "{amount}, dels quals {vat} són IVA.",
+    "byTradeName": "Per marca"
   }
 }

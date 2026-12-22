@@ -128,9 +128,9 @@ export default async function VatPage({ searchParams }: { searchParams: Promise<
                 </THead>
                 <TBody>
                   {euCustomers.map((c) => (
-                    <Tr key={c.vatNumber}>
+                    <Tr key={c.vatNumber || c.name}>
                       <Td>{c.name}</Td>
-                      <Td className="num">{c.vatNumber}</Td>
+                      <Td className="num">{c.vatNumber || t("book.vat.noVatNumber")}</Td>
                       <Td numeric>{formatMoney(c.baseCents)}</Td>
                     </Tr>
                   ))}

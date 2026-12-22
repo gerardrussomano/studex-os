@@ -37,6 +37,8 @@ export async function saveVatSettings(v: z.output<typeof vatFormSchema>, userId:
     "vat.kor",
     {
       enabled: v.korEnabled,
+      since: v.korSince,
+      until: v.korUntil,
       thresholdCents: v.korThresholdCents,
       warnAtPercent: v.korWarnAt,
       exemptionText: langs(v, "kor"),

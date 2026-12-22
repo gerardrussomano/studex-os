@@ -38,7 +38,7 @@ test("quick add: a receipt becomes an expense to reimburse, and is reimbursed", 
   await expect(row).toContainText("121 €");
   await expect(row).not.toContainText("Sin justificante");
   await row.getByRole("link", { name: supplier }).click();
-  await expect(page.getByLabel("Importe del IVA")).toHaveValue("21,00");
+  await expect(page.getByText("121 €, de los que 21 € son IVA.")).toBeVisible();
   await page.getByRole("button", { name: "Marcar como reembolsado" }).click();
   await expect(
     page.getByRole("button", { name: "Marcar como pendiente de reembolso" }),
@@ -103,7 +103,7 @@ test("income, results, VAT and the exports", async ({ page }) => {
   await page.getByRole("button", { name: "Añadir otro ingreso" }).click();
   const d = page.getByRole("dialog");
   await d.getByLabel("Concepto").fill(text);
-  await d.getByLabel("Importe sin IVA").fill("1000");
+  await d.getByLabel("Importe con IVA").fill("1210");
   await d.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(d).toBeHidden();
   await expect(page.getByRole("row", { name: new RegExp(text) })).toContainText("1.000 €");

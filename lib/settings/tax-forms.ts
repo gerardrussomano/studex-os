@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   bool,
   intList,
+  optDate,
   optInt,
   optMoneyPositive,
   optText,
@@ -21,24 +22,33 @@ const localized = (p: string) => ({
   [`${p}_nl`]: text,
 });
 
-export const vatFormSchema = z.object({
-  filingFrequency: z.enum(["monthly", "quarterly", "yearly"]),
-  standard: reqNumber(100),
-  reduced: reqNumber(100),
-  korEnabled: bool,
-  korThresholdCents: optMoneyPositive,
-  korWarnAt: reqInt(1, 100),
-  ...localized("kor"),
-  ...localized("reverse"),
-  ...localized("exempt"),
-} as {
-  filingFrequency: z.ZodEnum<{ monthly: "monthly"; quarterly: "quarterly"; yearly: "yearly" }>;
-  standard: ReturnType<typeof reqNumber>;
-  reduced: ReturnType<typeof reqNumber>;
-  korEnabled: typeof bool;
-  korThresholdCents: typeof optMoneyPositive;
-  korWarnAt: ReturnType<typeof reqInt>;
-} & Record<`${"kor" | "reverse" | "exempt"}_${"es" | "ca" | "en" | "nl"}`, typeof text>);
+export const vatFormSchema = z
+  .object({
+    filingFrequency: z.enum(["monthly", "quarterly", "yearly"]),
+    standard: reqNumber(100),
+    reduced: reqNumber(100),
+    korEnabled: bool,
+    korSince: optDate,
+    korUntil: optDate,
+    korThresholdCents: optMoneyPositive,
+    korWarnAt: reqInt(1, 100),
+    ...localized("kor"),
+    ...localized("reverse"),
+    ...localized("exempt"),
+  } as {
+    filingFrequency: z.ZodEnum<{ monthly: "monthly"; quarterly: "quarterly"; yearly: "yearly" }>;
+    standard: ReturnType<typeof reqNumber>;
+    reduced: ReturnType<typeof reqNumber>;
+    korEnabled: typeof bool;
+    korSince: typeof optDate;
+    korUntil: typeof optDate;
+    korThresholdCents: typeof optMoneyPositive;
+    korWarnAt: ReturnType<typeof reqInt>;
+  } & Record<`${"kor" | "reverse" | "exempt"}_${"es" | "ca" | "en" | "nl"}`, typeof text>)
+  .refine((v) => !v.korSince || !v.korUntil || v.korUntil >= v.korSince, {
+    path: ["korUntil"],
+    message: "validation.date",
+  });
 
 export const generalFormSchema = z.object({
   retentionYears: reqInt(1, 30),

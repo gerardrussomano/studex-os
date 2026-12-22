@@ -4,7 +4,10 @@ import { strFromU8, unzipSync } from "fflate";
 import * as s from "@/db/schema";
 import {
   importStatement,
+  listBatches,
+  matchOptions,
   matchTransaction,
+  undoImport,
   saveAccount,
   suggestionsFor,
   undoMatch,
@@ -20,11 +23,11 @@ import {
 } from "@/lib/book/expenses";
 import { deleteIncome, saveIncome } from "@/lib/book/income";
 import { saveMileage } from "@/lib/book/mileage";
-import { profitAndLoss, vatReport } from "@/lib/book/reports";
+import { profitAndLoss, receivables, vatReport } from "@/lib/book/reports";
 import { expenseSchema, incomeSchema, mileageSchema } from "@/lib/book/schemas";
 import { db } from "@/lib/db";
 import { translatorFor } from "@/lib/i18n/translator";
-import { recordPayment } from "@/lib/invoices/payments";
+import { recordPayment, syncInvoice } from "@/lib/invoices/payments";
 import { saveFile, removeFile } from "@/lib/files/service";
 import { freshDb } from "./setup";
 
@@ -157,6 +160,10 @@ describe("expenses", () => {
     await archiveExpense(a.id, true, ana);
     await archiveExpense(b.id, true, ana);
   });
+  it("refuses more VAT than the rate allows", async () => {
+    const wrong = expense({ amountInclCents: "121", vatCode: "reduced_9", vatAmountCents: "21" });
+    await expect(saveExpense(wrong, ana)).rejects.toThrow("book.errors.vatTooHigh");
+  });
   it("tracks what the company owes each of us", async () => {
     const { id } = await saveExpense(expense({ supplier: "NS", paidBy: ana }), ana);
     expect(await owedPerPerson()).toMatchObject([{ userId: ana, cents: 12100, ids: [id] }]);
@@ -225,6 +232,9 @@ describe("bank", () => {
     expect(list[0]).toMatchObject({ kind: "expense", id, sure: true });
     await matchTransaction({ id: t.id, kind: "expense", targetId: id }, ana);
     await expect(archiveExpense(id, true, ana)).rejects.toThrow("book.errors.matched");
+    await expect(
+      saveExpense(expense({ id, supplier: "Adobe", amountInclCents: "60,49", paidBy: ana }), ana),
+    ).rejects.toThrow("book.errors.paidByBank");
     await undoMatch(t.id, ana);
     await archiveExpense(id, true, ana);
   });
@@ -234,16 +244,130 @@ describe("bank", () => {
       incomeSchema.parse({
         date: "2027-01-15",
         description: "Devolución",
-        amountExclCents: "10",
+        amountInclCents: "10",
         vatCode: "exempt",
         bankTransactionId: eva.id,
       }),
       ana,
     );
     expect((await txn("Eva")).matchStatus).toBe("matched");
+    await undoMatch(eva.id, ana);
+    const again = (await matchOptions(await txn("Eva"))).find((o) => o.id === id);
+    expect(again).toMatchObject({ kind: "income", amountCents: 1000 });
+    await matchTransaction({ id: eva.id, kind: "income", targetId: id }, ana);
+    expect((await txn("Eva")).matchStatus).toBe("matched");
     await deleteIncome(id, ana);
     expect((await txn("Eva")).matchStatus).toBe("unmatched");
   });
+});
+
+describe("bank, second review", () => {
+  const imported = async (csv: string) => {
+    await importStatement({ accountId: account, name: "x.csv", csv, dryRun: false }, ana);
+    return (await listBatches(account))[0];
+  };
+  it("is only sure of a cost when the supplier's own name matches", async () => {
+    const google = expense({ supplier: "Google Ireland Limited", amountInclCents: "50" });
+    const { id } = await saveExpense(google, ana);
+    await imported(
+      ing([
+        line("20270211", "Meta Platforms Ireland Limited", "Af", "50,00"),
+        line("20270211", "GOOGLE *Workspace", "Af", "50,00"),
+      ]),
+    );
+    const sure = async (name: string) => {
+      const t = await txn(name);
+      return (await suggestionsFor([t])).get(t.id)!.find((o) => o.id === id)?.sure;
+    };
+    expect(await sure("Meta Platforms Ireland Limited")).toBe(false);
+    expect(await sure("GOOGLE *Workspace")).toBe(true);
+    await archiveExpense(id, true, ana);
+  });
+  it("takes back an import none of whose rows is linked", async () => {
+    const b = await imported(ing([line("20270301", "Equivocado", "Bij", "1,00")]));
+    expect(b).toMatchObject({ rowCount: 1, linked: 0 });
+    await undoImport(b.id, ana);
+    expect(await txn("Equivocado")).toBeUndefined();
+    const used = await imported(ing([line("20270301", "Usado", "Bij", "1,00")]));
+    const t = await txn("Usado");
+    await saveIncome(
+      incomeSchema.parse({
+        date: "2028-03-01",
+        description: "Usado",
+        amountInclCents: "1",
+        vatCode: "exempt",
+        bankTransactionId: t.id,
+      }),
+      ana,
+    );
+    await expect(undoImport(used.id, ana)).rejects.toThrow("bank.errors.importUsed");
+  });
+  it("splits a bank receipt into net and VAT that add up", async () => {
+    const id = await saveIncome(
+      incomeSchema.parse({
+        date: "2028-01-01",
+        description: "Charla",
+        amountInclCents: "10",
+        vatCode: "standard_21",
+      }),
+      ana,
+    );
+    const [row] = await db.select().from(s.manualIncome).where(eq(s.manualIncome.id, id));
+    expect(row).toMatchObject({ amountExclCents: 826, vatAmountCents: 174 });
+  });
+});
+
+describe("credited invoices", () => {
+  const creditNote = async (of: Awaited<ReturnType<typeof invoice>>, excl: number, vat: number) => {
+    const { id: _id, number: _n, ...rest } = of;
+    n += 1;
+    await db.insert(s.invoices).values({
+      ...rest,
+      kind: "credit_note",
+      creditedInvoiceId: of.id,
+      number: `STX-CN-2028-${n}`,
+      seriesYear: 2028,
+      sequenceNumber: n,
+      subtotalExclCents: -excl,
+      vatTotalCents: -vat,
+      totalInclCents: -excl - vat,
+    });
+    await db.transaction((tx) => syncInvoice(tx, of.id));
+  };
+  it("counts what is really open, and pays back only what was paid", async () => {
+    const before = await receivables("2028-01-10");
+    const gone = await invoice({ excl: 1000, vat: 210, date: "2028-01-01" });
+    await creditNote(gone, 1000, 210);
+    const partly = await invoice({ excl: 1000, vat: 210, date: "2028-01-01" });
+    await creditNote(partly, 500, 105);
+    const after = await receivables("2028-01-10");
+    expect(after.openCents - before.openCents).toBe(605);
+    expect(after.openCount - before.openCount).toBe(1);
+    const paid = await invoice({ excl: 1000, vat: 210, date: "2028-01-01" });
+    await db.transaction((tx) =>
+      recordPayment(
+        tx,
+        { invoiceId: paid.id, amountCents: 1210, date: "2028-01-02", method: "bank_transfer" },
+        ana,
+      ),
+    );
+    await creditNote(paid, 500, 105);
+    await imported("Reembolso", "6,05");
+    const refunds = (await matchOptions(await txn("Reembolso"))).filter(
+      (o) => o.kind === "invoice",
+    );
+    expect(refunds.map((o) => o.amountCents)).toEqual([-605]);
+  });
+  const imported = (name: string, amount: string) =>
+    importStatement(
+      {
+        accountId: account,
+        name: "x.csv",
+        csv: ing([line("20280105", name, "Af", amount)]),
+        dryRun: false,
+      },
+      ana,
+    );
 });
 
 describe("mileage", () => {
@@ -303,18 +427,28 @@ describe("reports", () => {
     expect(v.report).toMatchObject({ due: 63_000, input: 2_100, balance: 60_900 });
   });
   it("deducts no VAT under the KOR: the full amount is the cost", async () => {
-    const kor = { enabled: true, thresholdCents: null, warnAtPercent: 80, exemptionText: {} };
+    const base = { enabled: true, thresholdCents: null, warnAtPercent: 80, exemptionText: {} };
+    const kor = { ...base, since: null, until: null };
     await db.insert(s.settings).values({ key: "vat.kor", value: kor });
     const p = await profitAndLoss({ from: "2027-01-01", to: "2027-03-31" });
     expect(p.total.costs).toBe(12_100 + 1_350);
+    // Starting later changes nothing about an earlier period.
+    await db
+      .update(s.settings)
+      .set({ value: { ...kor, since: "2027-04-01" } })
+      .where(eq(s.settings.key, "vat.kor"));
+    const q1 = { from: "2027-01-01", to: "2027-03-31" };
+    expect((await profitAndLoss(q1)).total.costs).toBe(10_000 + 1_350);
+    expect((await vatReport(q1)).report.input).toBe(2_100);
     await db.delete(s.settings).where(eq(s.settings.key, "vat.kor"));
   });
 });
 
 describe("accountant export", () => {
   it("puts the lists and every receipt of the period in one ZIP", async () => {
-    const f = await receipt();
-    await saveExpense(expense({ supplier: "Con/barra", fileIds: [f.id] }), ana);
+    const [f, lost] = [await receipt(), await receipt()];
+    await saveExpense(expense({ supplier: "Con/barra", fileIds: [f.id, lost.id] }), ana);
+    await db.update(s.files).set({ blobPathname: "files/gone.pdf" }).where(eq(s.files.id, lost.id));
     const stream = await accountantZip(
       translatorFor("es"),
       {
@@ -331,5 +465,9 @@ describe("accountant export", () => {
     expect(pdf).toHaveLength(1);
     expect(strFromU8(zip[csv])).toContain(pdf[0].split("/").pop()!);
     expect(strFromU8(zip[pdf[0]])).toMatch(/^%PDF/);
+    // A file that can't be read is named instead of breaking the download.
+    const missing = names.find((x) => x.includes("faltan"))!;
+    expect(strFromU8(zip[missing])).toContain(lost.id.slice(0, 8));
+    expect(strFromU8(zip["iva.csv"])).toMatch(/1c;[^;]*;;/);
   });
 });

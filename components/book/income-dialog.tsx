@@ -39,7 +39,7 @@ export async function IncomeDialog({
               date: income.date,
               description: income.description,
               tradeNameId: income.tradeNameId ?? "",
-              amountExclCents: moneyInput(income.amountExclCents),
+              amountInclCents: moneyInput(income.amountExclCents + income.vatAmountCents),
               vatCode: income.vatCode,
               notes: income.notes ?? "",
             }
@@ -47,7 +47,7 @@ export async function IncomeDialog({
               date: todayInAmsterdam(),
               description: "",
               tradeNameId: "",
-              amountExclCents: "",
+              amountInclCents: "",
               vatCode: "standard_21",
               notes: "",
               ...defaults,
@@ -65,7 +65,7 @@ export async function IncomeDialog({
               emptyOption: t("book.shared"),
               options: names.map((n) => ({ value: n.id, label: n.name })),
             },
-            { name: "amountExclCents", label: f("amountExcl"), type: "money" },
+            { name: "amountInclCents", label: f("amountIncl"), type: "money" },
             {
               name: "vatCode",
               label: f("vatCode"),

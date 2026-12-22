@@ -330,7 +330,11 @@
         "instalments": "Instalments",
         "addInstalment": "Add instalment",
         "whenKor": "File VAT returns with the KOR active too",
-        "whenKorHelp": "Ask your accountant if you need to."
+        "whenKorHelp": "Ask your accountant if you need to.",
+        "korSince": "KOR from",
+        "korSinceHelp": "First day under the KOR. Earlier periods stay the same.",
+        "korUntil": "KOR until",
+        "korUntilHelp": "If you leave the KOR, enter the last day instead of switching it off."
       }
     },
     "profile": {
@@ -1224,7 +1228,8 @@
       "name": "Name column",
       "iban": "Other party’s IBAN column",
       "description": "Description column",
-      "reference": "Reference column"
+      "reference": "Reference column",
+      "direction": "Column that says debit or credit (if the amount has no sign)"
     },
     "import": "Import transactions",
     "importHelp": "Download the CSV from your bank’s website. Transactions already here are not duplicated.",
@@ -1277,8 +1282,16 @@
       "otherAccount": "That file is from another account.",
       "format": "We don’t recognise the format. Download the bank’s original CSV or use “Another bank”.",
       "empty": "The file has no transactions.",
-      "alreadyMatched": "It was already linked. Refresh the page."
-    }
+      "alreadyMatched": "It was already linked. Refresh the page.",
+      "importUsed": "Some transactions in this import are already linked. Undo those links first.",
+      "direction": "Not clear whether this is money in or out."
+    },
+    "income": "Open invoice or income",
+    "imports": "Latest imports",
+    "batch": "{count, plural, one {# transaction} other {# transactions}}, {linked, plural, =0 {none linked} one {# linked} other {# linked}}.",
+    "undoImport": "Undo import",
+    "undoImportConfirm": "{count, plural, one {The transaction} other {The # transactions}} in this import will be removed. You can import the file again.",
+    "importUndone": "Import undone."
   },
   "payments": {
     "errors": {
@@ -1417,7 +1430,7 @@
     "emptyBody": "Upload each receipt as soon as you have it, so none is missing when you file the VAT return.",
     "newIncome": "Add other income",
     "editIncome": "Edit income",
-    "incomeHelp": "Only for money not received on an invoice. Paid invoices come in by themselves.",
+    "incomeHelp": "Only for money without an invoice. Enter the amount received, including VAT. Paid invoices come in on their own.",
     "incomeSaved": "Income saved.",
     "deleteIncomeConfirm": "The income “{name}” will be deleted.",
     "incomeExcl": "Income excl. VAT",
@@ -1462,7 +1475,8 @@
         "vat": "vat",
         "pnl": "result",
         "bank": "bank"
-      }
+      },
+      "missing": "missing-files"
     },
     "newCategory": "Add category",
     "editCategory": "Edit category",
@@ -1472,7 +1486,9 @@
       "receiptTaken": "One of the receipts already belongs to another expense.",
       "matched": "It is linked to a bank transaction. Undo the link first.",
       "vatAmount": "The VAT must be smaller than the total and have the same sign.",
-      "noMileageRate": "The rate per kilometre is missing. Confirm it with your adviser."
+      "noMileageRate": "The rate per kilometre is missing. Confirm it with your adviser.",
+      "vatTooHigh": "That is more VAT than this rate allows on the total.",
+      "paidByBank": "It is linked to a bank payment, so the company paid it. Undo the link first."
     },
     "vat": {
       "title": "VAT return",
@@ -1508,7 +1524,10 @@
       "file": "Mark as filed",
       "unfile": "Mark as not filed",
       "noDeadline": "This period has no deadline in the tax calendar.",
-      "seeTax": "Review the tax settings"
-    }
+      "seeTax": "Review the tax settings",
+      "noVatNumber": "VAT number missing"
+    },
+    "expenseLead": "{amount}, of which {vat} is VAT.",
+    "byTradeName": "By trade name"
   }
 }

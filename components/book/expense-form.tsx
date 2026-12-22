@@ -125,6 +125,7 @@ export function ExpenseForm({
         defaults={defaults}
         sections={sections}
         fill={fill}
+        fillOver={id ? [] : bankTransactionId ? ["vatCode"] : ["date", "vatCode"]}
         submitLabel={id ? undefined : t("book.register")}
         onDone={() => setFiles([])}
       >

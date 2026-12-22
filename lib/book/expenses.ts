@@ -65,6 +65,13 @@ export async function saveExpense(
 ): Promise<{ id: string; duplicate: boolean }> {
   const rates = await getSetting("vat.rates");
   const rate = rateOf(v.vatCode, rates);
+  const most = rate ? vatFromInclusive(v.amountInclCents, rate) : 0;
+  // A few cents of room: a receipt rounds each of its lines.
+  if (rate && v.vatAmountCents !== null && Math.abs(v.vatAmountCents) > Math.abs(most) + 5)
+    throw new UserError("book.errors.vatTooHigh", "vatAmountCents");
+  const paidByBank = (linked: string | null) => {
+    if (linked && v.paidBy !== "company") throw new UserError("book.errors.paidByBank", "paidBy");
+  };
   return db.transaction(async (tx) => {
     const values = {
       supplier: v.supplier,
@@ -74,7 +81,7 @@ export async function saveExpense(
       description: v.description,
       amountInclCents: v.amountInclCents,
       vatCode: v.vatCode,
-      vatAmountCents: rate ? (v.vatAmountCents ?? vatFromInclusive(v.amountInclCents, rate)) : 0,
+      vatAmountCents: rate ? (v.vatAmountCents ?? most) : 0,
       paidBy: v.paidBy === "company" ? ("company" as const) : ("user" as const),
       paidByUserId: v.paidBy === "company" ? null : v.paidBy,
       paymentMethod: v.paymentMethod,
@@ -85,6 +92,7 @@ export async function saveExpense(
     if (id) {
       const [before] = await tx.select().from(expenses).where(eq(expenses.id, id)).for("update");
       if (!before) throw new UserError("common.notFound");
+      paidByBank(before.bankTransactionId);
       const [after] = await tx
         .update(expenses)
         .set({
@@ -112,6 +120,7 @@ export async function saveExpense(
             );
       }
     } else {
+      paidByBank(v.bankTransactionId);
       const [row] = await tx
         .insert(expenses)
         .values({ ...values, ocrSuggestion: v.ocr ?? null, createdBy: userId })

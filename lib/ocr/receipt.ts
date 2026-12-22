@@ -57,7 +57,11 @@ export function toSuggestion(raw: RawReceipt, categories: string[]): ReceiptSugg
     supplier: text(raw.supplier, 200),
     date: raw.date && isIsoDate(raw.date) ? raw.date : null,
     amountInclCents: total,
-    vatAmountCents: vat !== null && total !== null && Math.abs(vat) < Math.abs(total) ? vat : null,
+    // Without a known Dutch rate the VAT may be foreign, which is not deducted here.
+    vatAmountCents:
+      raw.vat_treatment && vat !== null && total !== null && Math.abs(vat) < Math.abs(total)
+        ? vat
+        : null,
     vatCode: raw.vat_treatment,
     categoryCode: raw.category && categories.includes(raw.category) ? raw.category : null,
     description: text(raw.description, 200),

@@ -13,7 +13,7 @@ import type { UiLocale } from "@/lib/format";
 import { formatDateLong, formatMoney } from "@/lib/format";
 import { getCompany } from "@/lib/company";
 import { renderTableReport } from "@/lib/pdf/table-report";
-import { VAT_BOXES } from "@/lib/vat/return";
+import { FILLED_BOXES, VAT_BOXES } from "@/lib/vat/return";
 import { type ExpenseRow, listExpenses } from "./expenses";
 import { listIncome } from "./income";
 import { listMileage } from "./mileage";
@@ -21,41 +21,51 @@ import { invoiceIncome, issuedIn, profitAndLoss, type Range, vatReport } from ".
 
 type Entry = { path: string; data: () => Promise<Uint8Array | null> };
 
-/** One ZIP, built while it downloads: files are read one at a time. */
-export function zipStream(entries: Entry[]): ReadableStream<Uint8Array> {
-  let fail: (e: unknown) => void = () => {};
-  let cancelled = false;
-  return new ReadableStream<Uint8Array>({
-    start(controller) {
-      fail = (e) => controller.error(e);
-      const zip = new Zip((err, chunk, final) => {
-        if (cancelled) return;
-        if (err) return controller.error(err);
-        controller.enqueue(chunk);
-        if (final) controller.close();
-      });
-      void (async () => {
-        const used = new Set<string>();
-        for (const e of entries) {
-          if (cancelled) return;
-          const data = await e.data();
-          if (!data) throw new Error(`Export: ${e.path} could not be read`);
-          let path = e.path;
-          for (let i = 2; used.has(path.toLowerCase()); i++)
-            path = e.path.replace(/(\.[^./]*)?$/, `-${i}$1`);
-          used.add(path.toLowerCase());
-          // Receipts and PDFs are compressed already.
-          const f = new ZipPassThrough(path);
-          zip.add(f);
-          f.push(data, true);
+/**
+ * One ZIP, built while it downloads: the next file is read when the browser has
+ * taken the last one. Files that can't be read are listed in `missing`.
+ */
+export function zipStream(entries: Entry[], missing: string): ReadableStream<Uint8Array> {
+  const used = new Set<string>();
+  const lost: string[] = [];
+  let next = 0;
+  let zip: Zip;
+  const put = (e: Entry, data: Uint8Array) => {
+    let path = e.path;
+    for (let i = 2; used.has(path.toLowerCase()); i++)
+      path = e.path.replace(/(\.[^./]*)?$/, `-${i}$1`);
+    used.add(path.toLowerCase());
+    // Receipts and PDFs are compressed already.
+    const f = new ZipPassThrough(path);
+    zip.add(f);
+    f.push(data, true);
+  };
+  return new ReadableStream<Uint8Array>(
+    {
+      start(controller) {
+        zip = new Zip((err, chunk, final) => {
+          if (err) return controller.error(err);
+          if (chunk.length) controller.enqueue(chunk);
+          if (final) controller.close();
+        });
+      },
+      async pull() {
+        const e = entries[next++];
+        if (e) {
+          const data = await e.data().catch((err) => {
+            console.error("export: file not read", err instanceof Error ? err.message : err);
+            return null;
+          });
+          if (data) put(e, data);
+          else lost.push(e.path);
+          return;
         }
+        if (lost.length) put(textEntry(missing, ""), new TextEncoder().encode(lost.join("\n")));
         zip.end();
-      })().catch((e) => fail(e));
+      },
     },
-    cancel() {
-      cancelled = true;
-    },
-  });
+    { highWaterMark: 1 },
+  );
 }
 export const textEntry = (path: string, text: string): Entry => ({
   path,
@@ -66,6 +76,7 @@ export const fileEntry = (path: string, fileId: string): Entry => ({
   data: async () => (await readFileContent(fileId))?.data ?? null,
 });
 
+const isFilled = (b: string) => (FILLED_BOXES as readonly string[]).includes(b);
 const extension = (name: string) => /\.[a-z0-9]{2,5}$/i.exec(name)?.[0] ?? "";
 
 function expenseTable(
@@ -235,12 +246,21 @@ export async function bookTables(
       ...VAT_BOXES.map((b) => [
         b,
         t(`book.vat.boxes.${b}`),
-        csvMoney(vat.report.boxes[b].base),
+        isFilled(b) ? csvMoney(vat.report.boxes[b].base) : "",
         csvMoney(vat.report.boxes[b].vat),
       ]),
       ["5a", t("book.vat.due"), "", csvMoney(vat.report.due)],
       ["5b", t("book.vat.input"), "", csvMoney(vat.report.input)],
       ["", t("book.vat.balance"), "", csvMoney(vat.report.balance)],
+      ...(vat.report.exemptBase
+        ? [["", t("vatCodes.exempt"), csvMoney(vat.report.exemptBase), ""]]
+        : []),
+      ...vat.euCustomers.map((c) => [
+        "ICP",
+        `${c.name} ${c.vatNumber || t("book.vat.noVatNumber")}`,
+        csvMoney(c.baseCents),
+        "",
+      ]),
     ],
     pnl: [
       ["", ...pnl.columns.map((c) => c.name ?? t("book.shared")), t("book.total")],
@@ -308,17 +328,20 @@ export async function accountantZip(t: AnyTranslator, r: Range, locale: UiLocale
     return fileEntry(`${t("book.export.receipts")}/${name}`, file.id);
   });
   const { tables, documents } = await bookTables(t, r, locale, fileNames);
-  return zipStream([
-    ...Object.entries(tables).map(([k, rows]) =>
-      textEntry(`${t(`book.export.files.${k}`)}.csv`, toCsv(rows)),
-    ),
-    ...documents.flatMap((d) =>
-      d.pdfFileId
-        ? [fileEntry(`${t("book.export.invoices")}/${safeFileName(d.number!)}.pdf`, d.pdfFileId)]
-        : [],
-    ),
-    ...entries,
-  ]);
+  return zipStream(
+    [
+      ...Object.entries(tables).map(([k, rows]) =>
+        textEntry(`${t(`book.export.files.${k}`)}.csv`, toCsv(rows)),
+      ),
+      ...documents.flatMap((d) =>
+        d.pdfFileId
+          ? [fileEntry(`${t("book.export.invoices")}/${safeFileName(d.number!)}.pdf`, d.pdfFileId)]
+          : [],
+      ),
+      ...entries,
+    ],
+    `${t("book.export.missing")}.txt`,
+  );
 }
 
 /** Profit and loss or the VAT return as a PDF. */
@@ -330,9 +353,29 @@ export async function reportPdf(
 ) {
   const c = await getCompany();
   const money = (cents: number | null) => (cents === null ? "" : formatMoney(cents));
-  let table: Parameters<typeof renderTableReport>[0]["tables"][number];
+  type Table = Parameters<typeof renderTableReport>[0]["tables"][number];
+  const extra: Table[] = [];
+  const notes: string[] = [];
+  let table: Table;
   if (kind === "vat") {
-    const { report } = await vatReport(r);
+    const { report, kor, euCustomers } = await vatReport(r);
+    if (kor) notes.push(t("book.vat.kor"));
+    if (report.exemptBase) notes.push(t("book.vat.exempt", { amount: money(report.exemptBase) }));
+    notes.push(t("book.vat.basis"), t("book.vat.adviser"));
+    if (euCustomers.length)
+      extra.push({
+        title: t("book.vat.icp"),
+        columns: [
+          { label: t("book.fields.customer"), width: 4 },
+          { label: t("book.fields.vatNumber"), width: 3 },
+          { label: t("book.vat.base"), width: 2, numeric: true },
+        ],
+        rows: euCustomers.map((c) => [
+          c.name,
+          c.vatNumber || t("book.vat.noVatNumber"),
+          money(c.baseCents),
+        ]),
+      });
     table = {
       columns: [
         { label: t("book.vat.box"), width: 0.8 },
@@ -344,8 +387,8 @@ export async function reportPdf(
         ...VAT_BOXES.map((b) => [
           b,
           t(`book.vat.boxes.${b}`),
-          money(report.boxes[b].base),
-          money(report.boxes[b].vat),
+          isFilled(b) ? money(report.boxes[b].base) : "–",
+          report.boxes[b].vat === null ? "–" : money(report.boxes[b].vat),
         ]),
         ["5a", t("book.vat.due"), "", money(report.due)],
         ["5b", t("book.vat.input"), "", money(report.input)],
@@ -359,6 +402,7 @@ export async function reportPdf(
     };
   } else {
     const p = await profitAndLoss(r);
+    notes.push(t(p.kor ? "book.pnl.basisKor" : "book.pnl.basis"));
     const row = (k: "invoiced" | "other" | "income" | "mileage" | "costs" | "result") => [
       t(`book.pnl.${k}`),
       ...p.columns.map((x) => money(x[k])),
@@ -397,8 +441,8 @@ export async function reportPdf(
     subtitle: [o.period, t("time.report.made", { date: formatDateLong(o.today, o.locale) })].join(
       " · ",
     ),
-    tables: [table],
-    note: t(kind === "vat" ? "book.vat.adviser" : "book.pnl.basis"),
+    tables: [table, ...extra],
+    note: notes.join(" "),
     footer: [c?.legalName, c?.kvkNumber ? `KvK ${c.kvkNumber}` : null].filter(Boolean).join(" · "),
     pageLabel: (page, pages) => t("common.pageOf", { page, pages }),
   });

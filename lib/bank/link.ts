@@ -26,11 +26,19 @@ export async function setMatched(
       .set({ bankTransactionId: transactionId })
       .where(eq(expenses.id, to.expenseId));
   }
-  if (to.incomeId)
+  if (to.incomeId) {
+    const [m] = await tx
+      .select()
+      .from(manualIncome)
+      .where(eq(manualIncome.id, to.incomeId))
+      .for("update");
+    if (!m || m.deletedAt) throw new UserError("common.notFound");
+    if (m.bankTransactionId) throw new UserError("bank.errors.alreadyMatched");
     await tx
       .update(manualIncome)
       .set({ bankTransactionId: transactionId })
       .where(eq(manualIncome.id, to.incomeId));
+  }
   await tx
     .update(bankTransactions)
     .set({ matchStatus: "matched" })

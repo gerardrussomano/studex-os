@@ -57,6 +57,11 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 42. **Receipt reading** only fills empty fields, is always confirmed by a person and is limited to 40 readings an hour per person. Without `ANTHROPIC_API_KEY` the button doesn't appear.
 43. **Bank import** recognises ING, Rabobank, ABN AMRO, bunq and Revolut Business CSVs and maps any other by column name. Transactions are deduplicated, so overlapping files are safe. A link is automatic only when amount and name (or invoice number) agree and no other candidate is within 14 days. "Set aside" is for transfers, tax payments and private money.
 44. **Accountant export:** one ZIP per period with CSVs, receipts and invoice PDFs, named so each row in the expenses CSV points to its files.
+45. **KOR has dates** (from / until), so switching it on never rewrites earlier periods. Each expense and invoice follows the rules of its own date. A period partly under the KOR still gets a VAT return in the calendar. Under the KOR, EU reverse-charge VAT is a cost because it can't be deducted.
+46. **Open amount of an invoice** = total + its credit notes - payments. A credit note is only a debt to the customer for the part that was already paid.
+47. **Other income is entered as received, VAT included**, so it always equals the bank amount.
+48. **An import can be undone** while none of its transactions is linked. Supplier matching ignores legal forms and countries ("Google Ireland Limited" matches on "Google").
+49. **Manual EU income** without a customer VAT number appears in the ICP list as "VAT number missing" instead of being left out.
 
 ## Open items
 

@@ -1,3 +1,4 @@
+import { korOn, type KorPeriod } from "@/lib/vat/kor";
 import { addDays, addMonths, daysInMonth, endOfMonth, isoDate, periodRange } from "@/lib/dates";
 import { previousWorkingDay } from "./holidays";
 import {
@@ -23,7 +24,7 @@ export interface TaxCalendarConfig {
   rules: TaxRuleInput[];
   filingFrequency: FilingFrequency;
   legalForm: "eenmanszaak" | "vof";
-  korEnabled: boolean;
+  kor: KorPeriod;
   /** Start of the business; nothing is generated for periods before it. */
   startDate: string;
   soleProprietorId: string | null;
@@ -126,11 +127,9 @@ export function generateTaxEvents(c: TaxCalendarConfig, years: number[]): Genera
 
   // --- VAT return (also the base for ICP and the VAT preparation) ---------
   const vatRow = c.rules.find((r) => r.code === "vat_return");
-  const vatDeadlines: { key: string; due: string }[] = [];
-  let filesVat = true;
+  const vatDeadlines: { key: string; due: string; kor: boolean; filed: boolean }[] = [];
   if (vatRow) {
     const p = vatReturnParams.parse(vatRow.params);
-    filesVat = !c.korEnabled || p.whenKor;
     for (const period of periodsOf(c.filingFrequency, sourceYears)) {
       if (period.to < c.startDate) continue;
       const year = Number(period.key.slice(0, 4));
@@ -146,17 +145,20 @@ export function generateTaxEvents(c: TaxCalendarConfig, years: number[]): Genera
                 Math.min(p.periodic.day, daysInMonth(+month.slice(0, 4), +month.slice(5, 7))) - 1,
               );
       }
-      vatDeadlines.push({ key: period.key, due });
+      // A period partly outside the KOR still needs a return.
+      const kor = korOn(c.kor, period.from) && korOn(c.kor, period.to);
+      vatDeadlines.push({ key: period.key, due, kor, filed: !kor || p.whenKor });
     }
   }
-  const vat = filesVat ? rule("vat_return") : undefined;
+  const vat = rule("vat_return");
+  const filed = vatDeadlines.filter((d) => d.filed);
   if (vat)
-    for (const d of vatDeadlines)
+    for (const d of filed)
       push(vat, {
         periodKey: d.key,
         dueDate: d.due,
         href: `/book/vat?period=${d.key}`,
-        meta: { kind: "due", ...(c.korEnabled ? { korEnabled: true } : {}) },
+        meta: { kind: "due", ...(d.kor ? { korEnabled: true } : {}) },
       });
   const icp = rule("icp");
   if (icp)
@@ -165,7 +167,7 @@ export function generateTaxEvents(c: TaxCalendarConfig, years: number[]): Genera
   const prep = rule("internal_vat_prep");
   if (prep && vat) {
     const p = vatPrepParams.parse(prep.params);
-    for (const d of vatDeadlines)
+    for (const d of filed)
       push(prep, {
         periodKey: d.key,
         dueDate: addDays(d.due, -p.daysBeforeVatDeadline),
@@ -228,16 +230,17 @@ export function generateTaxEvents(c: TaxCalendarConfig, years: number[]): Genera
   const kor = rule("kor");
   if (kor) {
     const p = korParams.parse(kor.params);
-    const lead = c.korEnabled ? p.withdrawalLeadDays : p.applicationLeadDays;
-    if (lead !== null)
-      for (const q of periodsOf("quarterly", [...sourceYears, maxYear + 1]))
-        if (q.from > c.startDate)
-          push(kor, {
-            periodKey: `${q.key}:${c.korEnabled ? "withdraw" : "apply"}`,
-            dueDate: addDays(q.from, -lead),
-            href: "/settings/tax",
-            meta: { kind: c.korEnabled ? "withdraw" : "apply" },
-          });
+    for (const q of periodsOf("quarterly", [...sourceYears, maxYear + 1])) {
+      const kind = korOn(c.kor, q.from) ? "withdraw" : "apply";
+      const lead = kind === "withdraw" ? p.withdrawalLeadDays : p.applicationLeadDays;
+      if (lead !== null && q.from > c.startDate)
+        push(kor, {
+          periodKey: `${q.key}:${kind}`,
+          dueDate: addDays(q.from, -lead),
+          href: "/settings/tax",
+          meta: { kind },
+        });
+    }
   }
 
   // --- Provisional assessment: dates and amounts from the letter -----------

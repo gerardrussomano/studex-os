@@ -165,6 +165,8 @@ export default async function TaxSettingsPage() {
           standard: formatNumber(rates.standard_21 / 100, rates.standard_21 % 100 ? 2 : 0),
           reduced: formatNumber(rates.reduced_9 / 100, rates.reduced_9 % 100 ? 2 : 0),
           korEnabled: kor.enabled,
+          korSince: kor.since ?? "",
+          korUntil: kor.until ?? "",
           korThresholdCents: moneyInput(kor.thresholdCents),
           korWarnAt: String(kor.warnAtPercent),
           ...texts("kor", kor.exemptionText),
@@ -193,6 +195,20 @@ export default async function TaxSettingsPage() {
             description: f("korIntro"),
             fields: [
               { name: "korEnabled", label: f("fields.korEnabled"), type: "checkbox", wide: true },
+              {
+                name: "korSince",
+                label: f("fields.korSince"),
+                type: "date",
+                optional: true,
+                help: f("fields.korSinceHelp"),
+              },
+              {
+                name: "korUntil",
+                label: f("fields.korUntil"),
+                type: "date",
+                optional: true,
+                help: f("fields.korUntilHelp"),
+              },
               {
                 name: "korThresholdCents",
                 label: f("fields.korThreshold"),

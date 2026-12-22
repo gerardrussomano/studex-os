@@ -127,14 +127,18 @@ const READERS: Record<Exclude<BankFormat, "generic">, (get: Row) => Draft> = {
     uid: get("id"),
   }),
 };
-const ACCOUNT_COLUMN: Partial<Record<BankFormat, string>> = {
-  ing: "rekening",
-  rabobank: "iban/bban",
-  abn_amro: "accountnumber",
-  bunq: "account",
+const ACCOUNT_COLUMN: Partial<Record<BankFormat, string[]>> = {
+  ing: ["rekening", "account"],
+  rabobank: ["iban/bban"],
+  abn_amro: ["accountnumber"],
+  bunq: ["account"],
 };
 const ABN_HEADER =
   "accountNumber\tmutationcode\ttransactiondate\tstartsaldo\tendsaldo\tvaluedate\tamount\tdescription";
+
+const DEBIT = /^(-|a|af|d|db|dt|dbit|debit|debet|debe|cargo|out)$/i;
+const CREDIT = /^(\+|b|bij|c|cr|crdt|credit|haber|abono|in)$/i;
+const sideOf = (v = "") => (DEBIT.test(v.trim()) ? -1 : CREDIT.test(v.trim()) ? 1 : null);
 
 function genericReader(m: GenericMapping): (get: Row) => Draft {
   return (get) => {
@@ -142,9 +146,12 @@ function genericReader(m: GenericMapping): (get: Row) => Draft {
     const money = (k: "amount" | "debit" | "credit") => parseMoney(at(k) || "");
     const [out, into] = [money("debit"), money("credit")];
     const split = out !== null || into !== null ? Math.abs(into ?? 0) - Math.abs(out ?? 0) : null;
+    const side = m.direction ? sideOf(at("direction")) : null;
+    const amount = m.amount ? money("amount") : split;
     return {
       date: at("date") ?? "",
-      amount: m.amount ? money("amount") : split,
+      amount: amount === null || !side ? amount : side * Math.abs(amount),
+      error: m.direction && !side ? "bank.errors.direction" : undefined,
       name: at("name"),
       iban: at("iban"),
       description: at("description"),
@@ -184,7 +191,7 @@ export function parseBankFile(
       d.error ?? (!date ? "validation.date" : d.amount === null ? "validation.money" : undefined);
     if (error) return void out.errors.push({ line, message: error });
     if (!d.amount) return;
-    const account = normalizeIban(ACCOUNT_COLUMN[format] && get(ACCOUNT_COLUMN[format]));
+    const account = normalizeIban(ACCOUNT_COLUMN[format]?.map(get).find(Boolean));
     if (account) accounts.add(account);
     const row = {
       date: date!,
@@ -196,14 +203,17 @@ export function parseBankFile(
     };
     const identity = d.uid?.trim()
       ? `uid:${d.uid.trim()}`
-      : JSON.stringify([
-          row.date,
-          row.amountCents,
-          row.name,
-          row.iban,
-          row.description,
-          row.reference,
-        ]);
+      : format === "generic"
+        ? // The file's own cells, so another column mapping recognises the same rows.
+          JSON.stringify(cells)
+        : JSON.stringify([
+            row.date,
+            row.amountCents,
+            row.name,
+            row.iban,
+            row.description,
+            row.reference,
+          ]);
     // Two equal coffees on one day are two payments: number the repeats.
     const nth = seen.get(identity) ?? 0;
     seen.set(identity, nth + 1);

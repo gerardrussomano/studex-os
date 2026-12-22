@@ -3,6 +3,7 @@ import { DEFAULT_TAX_RULES } from "@/lib/tax-calendar/default-rules";
 import { generateTaxEvents, type TaxCalendarConfig } from "@/lib/tax-calendar/generate";
 import { dutchHolidays, previousWorkingDay } from "@/lib/tax-calendar/holidays";
 
+const KOR = { enabled: true, since: null, until: null };
 const ANA = "00000000-0000-4000-8000-000000000001";
 const MARC = "00000000-0000-4000-8000-000000000002";
 
@@ -11,7 +12,7 @@ function config(over: Partial<TaxCalendarConfig> = {}, enable: string[] = []): T
     rules: DEFAULT_TAX_RULES.map((r) => (enable.includes(r.code) ? { ...r, enabled: true } : r)),
     filingFrequency: "quarterly",
     legalForm: "eenmanszaak",
-    korEnabled: false,
+    kor: { enabled: false, since: null, until: null },
     startDate: "2027-01-11",
     soleProprietorId: ANA,
     partnerIds: [ANA, MARC],
@@ -159,7 +160,7 @@ describe("optional rules (off by default)", () => {
       r.code === "kor" ? { ...r, params: { applicationLeadDays: 28, withdrawalLeadDays: 28 } } : r,
     );
     expect(of("kor", [2027], c)[0].slice(0, 2)).toEqual(["2027-Q2:apply", "2027-03-04"]);
-    expect(of("kor", [2027], { ...c, korEnabled: true })[0][0]).toBe("2027-Q2:withdraw");
+    expect(of("kor", [2027], { ...c, kor: KOR })[0][0]).toBe("2027-Q2:withdraw");
   });
   it("provisional assessment uses the instalments from the letter", () => {
     const c = config(
@@ -220,10 +221,14 @@ describe("KOR and the VAT return", () => {
       r.code === "vat_return" ? { ...r, params: { ...r.params, whenKor } } : r,
     );
   it("keeps the returns by default, and drops them with their preparation when the rule says so", () => {
-    expect(of("vat_return", [2027], config({ korEnabled: true })).length).toBe(3);
-    const off = config({ korEnabled: true, rules: rules(false) });
+    expect(of("vat_return", [2027], config({ kor: KOR })).length).toBe(3);
+    const off = config({ kor: KOR, rules: rules(false) });
     expect(of("vat_return", [2027], off)).toEqual([]);
     expect(of("internal_vat_prep", [2027], off)).toEqual([]);
     expect(of("vat_return", [2027], config({ rules: rules(false) })).length).toBe(3);
+  });
+  it("still files the periods before the KOR started", () => {
+    const c = config({ kor: { ...KOR, since: "2027-07-01" }, rules: rules(false) });
+    expect(of("vat_return", [2027], c).map((e) => e[0])).toEqual(["2027-Q1", "2027-Q2"]);
   });
 });

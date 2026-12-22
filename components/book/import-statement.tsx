@@ -12,7 +12,7 @@ import { Select } from "@/components/ui/input";
 import { toast } from "@/components/ui/toaster";
 import type { ImportSummary } from "@/lib/bank/service";
 import { decodeCsv } from "@/lib/csv-decode";
-import { formatDateShort, type UiLocale } from "@/lib/format";
+import { formatDateShort, formatMoney, type UiLocale } from "@/lib/format";
 import { useLocale } from "next-intl";
 
 /** Choose the account and its file, see what is new, import. */
@@ -100,6 +100,20 @@ export function ImportStatement({ accounts }: { accounts: Option[] }) {
               ? ` ${t("bank.previewDates", { from: formatDateShort(result.from, locale), to: formatDateShort(result.to, locale) })}`
               : ""}
           </p>
+          {result.sample.length ? (
+            <ul className="border-t border-line text-[0.95rem]">
+              {result.sample.map((r, i) => (
+                <li key={i} className="flex gap-4 border-b border-line py-1.5">
+                  <span className="num whitespace-nowrap">{formatDateShort(r.date, locale)}</span>
+                  <span className="min-w-0 flex-1 truncate">{r.name ?? t("bank.noName")}</span>
+                  <span className="num text-navy-ink">
+                    {r.amountCents > 0 ? "+" : ""}
+                    {formatMoney(r.amountCents)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {result.errors.length ? (
             <ul className="max-h-48 overflow-y-auto border-t border-line text-[0.95rem]">
               {result.errors.slice(0, 50).map((e) => (

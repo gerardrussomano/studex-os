@@ -16,6 +16,7 @@ import {
   countTransactions,
   linkedTo,
   listAccounts,
+  listBatches,
   listTransactions,
   suggestionsFor,
 } from "@/lib/bank/service";
@@ -24,7 +25,7 @@ import { formatDateShort, formatMoney } from "@/lib/format";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { enumOptions, pageParam, type Params } from "@/lib/ui/options";
 import { isUuid } from "@/lib/utils";
-import { matchAction, matchSureAction, saveAccountAction } from "../actions";
+import { matchAction, matchSureAction, saveAccountAction, undoImportAction } from "../actions";
 import { BookTabs } from "../book-tabs";
 
 export const generateMetadata = pageTitle("book.tabs.bank");
@@ -45,7 +46,8 @@ export default async function BankPage({ searchParams }: { searchParams: Promise
   const pages = Math.max(1, Math.ceil(total / PAGE));
   const page = Math.min(pageParam(p.page), pages);
   const rows = await listTransactions(filters, { page, size: PAGE });
-  const [suggestions, links] = await Promise.all([
+  const [batches, suggestions, links] = await Promise.all([
+    listBatches(),
     suggestionsFor(rows.filter((r) => r.matchStatus === "unmatched")),
     linkedTo(rows.map((r) => r.id)),
   ]);
@@ -129,6 +131,44 @@ export default async function BankPage({ searchParams }: { searchParams: Promise
           )}
           {account()}
         </Card>
+        {batches.length ? (
+          <Card className="lg:col-span-2">
+            <CardTitle>{t("bank.imports")}</CardTitle>
+            <ul className="mt-3 border-t border-line">
+              {batches.map((b) => (
+                <li
+                  key={b.id}
+                  className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-2"
+                >
+                  <span className="text-[0.95rem]">
+                    <span className="font-medium text-navy-ink">
+                      {b.account} · {formatDateShort(b.importedAt, locale)}
+                    </span>
+                    <span className="block text-sm">
+                      {t("bank.batch", { count: b.rowCount, linked: b.linked })}{" "}
+                      {b.from
+                        ? t("bank.previewDates", {
+                            from: formatDateShort(b.from, locale),
+                            to: formatDateShort(b.to, locale),
+                          })
+                        : ""}
+                    </span>
+                  </span>
+                  {b.linked ? null : (
+                    <ActionButton
+                      action={undoImportAction}
+                      input={{ id: b.id }}
+                      variant="quiet"
+                      confirm={t("bank.undoImportConfirm", { count: b.rowCount })}
+                    >
+                      {t("bank.undoImport")}
+                    </ActionButton>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
       </div>
       <div className="mb-6 grid gap-4">
         <ParamChips

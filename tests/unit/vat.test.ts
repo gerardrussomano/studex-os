@@ -1,3 +1,4 @@
+import { korOn } from "@/lib/vat/kor";
 import { describe, expect, it } from "vitest";
 import { allocate, documentTotals, lineTotals, vatFromInclusive } from "@/lib/vat";
 import { buildVatReturn } from "@/lib/vat/return";
@@ -53,7 +54,7 @@ describe("VAT return boxes", () => {
     { vatCode: "reverse_charge_eu", inclCents: 10_000, vatCents: 0 },
   ] as const;
   it("puts every sale and purchase in its box", () => {
-    const r = buildVatReturn({ sales, expenses, reverseRateBp: 2100, kor: false });
+    const r = buildVatReturn({ sales, expenses, reverseRateBp: 2100 });
     expect(r.boxes).toMatchObject({
       "1a": { base: 100_000, vat: 21_000 },
       "1b": { base: 10_000, vat: 900 },
@@ -67,7 +68,21 @@ describe("VAT return boxes", () => {
     expect(r.exemptBase).toBe(7_000);
   });
   it("deducts nothing under the KOR", () => {
-    const r = buildVatReturn({ sales: [], expenses, reverseRateBp: 2100, kor: true });
+    const r = buildVatReturn({
+      sales: [],
+      expenses: expenses.map((e) => ({ ...e, kor: true })),
+      reverseRateBp: 2100,
+    });
     expect(r).toMatchObject({ due: 2_100, input: 0, balance: 2_100 });
+  });
+});
+
+describe("KOR period", () => {
+  it("applies only between its dates", () => {
+    const kor = { enabled: true, since: "2027-07-01", until: "2029-12-31" };
+    expect(
+      ["2027-06-30", "2027-07-01", "2029-12-31", "2030-01-01"].map((d) => korOn(kor, d)),
+    ).toEqual([false, true, true, false]);
+    expect(korOn({ ...kor, enabled: false }, "2028-01-01")).toBe(false);
   });
 });

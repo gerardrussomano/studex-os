@@ -57,7 +57,7 @@ export async function loadTaxConfig(years: number[]): Promise<TaxCalendarConfig 
     rules,
     filingFrequency,
     legalForm: c.legalForm,
-    korEnabled: kor.enabled,
+    kor,
     startDate: c.startDate,
     soleProprietorId: c.soleProprietorUserId,
     partnerIds: team.filter((u) => u.isPartner && allowed.includes(u.email)).map((u) => u.id),

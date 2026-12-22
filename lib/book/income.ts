@@ -7,18 +7,19 @@ import type { BrandFilter } from "@/lib/brand-filter";
 import { db } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import { getSetting } from "@/lib/settings";
-import { lineTotals, rateOf } from "@/lib/vat";
+import { rateOf, vatFromInclusive } from "@/lib/vat";
 import type { IncomeValues } from "./schemas";
 
 export async function saveIncome(v: IncomeValues, userId: string): Promise<string> {
   const rate = rateOf(v.vatCode, await getSetting("vat.rates"));
+  const vat = vatFromInclusive(v.amountInclCents, rate);
   const values = {
     date: v.date,
     description: v.description,
     tradeNameId: v.tradeNameId,
-    amountExclCents: v.amountExclCents,
+    amountExclCents: v.amountInclCents - vat,
     vatCode: v.vatCode,
-    vatAmountCents: lineTotals(1, v.amountExclCents, rate).vatCents,
+    vatAmountCents: vat,
     notes: v.notes,
   };
   return db.transaction(async (tx) => {

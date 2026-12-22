@@ -285,6 +285,7 @@ export function EntityForm({
   children,
   submitVariant = "primary",
   fill,
+  fillOver,
 }: {
   sections: FormSection[];
   defaults?: Values;
@@ -299,8 +300,10 @@ export function EntityForm({
   resetOnSuccess?: boolean;
   children?: ReactNode;
   submitVariant?: "primary" | "ghost";
-  /** Values read from somewhere else (a receipt). They never replace what was typed. */
+  /** Values read from somewhere else (a receipt). They only go into empty fields… */
   fill?: Values | null;
+  /** …and these, whose default is just a starting point (today, the usual rate). */
+  fillOver?: readonly string[];
 }) {
   const t = useTranslations();
   const router = useRouter();
@@ -308,10 +311,13 @@ export function EntityForm({
   const hydrated = useHydrated();
   const form = useForm<Values>({ defaultValues: defaults ?? {} });
   const values = useWatch({ control: form.control }) as Values;
-  const { setValue, getFieldState } = form;
+  const { setValue, getFieldState, getValues } = form;
+  const over = fillOver?.join();
   useEffect(() => {
-    for (const [k, v] of Object.entries(fill ?? {})) if (!getFieldState(k).isDirty) setValue(k, v);
-  }, [fill, setValue, getFieldState]);
+    for (const [k, v] of Object.entries(fill ?? {}))
+      if (!getFieldState(k).isDirty && (!getValues(k) || over?.split(",").includes(k)))
+        setValue(k, v);
+  }, [fill, over, setValue, getFieldState, getValues]);
   const errorText = (key?: string) =>
     key ? (t.has(key) ? t(key) : t("common.invalidField")) : undefined;
 

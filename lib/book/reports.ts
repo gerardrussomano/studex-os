@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, gte, inArray, isNull, lte, ne, sql } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, lte, ne, sql } from "drizzle-orm";
 import {
   expenseCategories,
   expenses,
@@ -14,9 +14,11 @@ import {
 import type { LocalizedText } from "@/db/schema/company";
 import { addMonths, amsterdamParts, startOfMonth } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { openBalances } from "@/lib/invoices/balances";
 import { getSetting } from "@/lib/settings";
 import { allocate, type VatCode } from "@/lib/vat";
-import { buildVatReturn } from "@/lib/vat/return";
+import { korOn, type KorPeriod } from "@/lib/vat/kor";
+import { buildVatReturn, reverseVat } from "@/lib/vat/return";
 
 export interface Range {
   from: string;
@@ -80,8 +82,15 @@ export async function invoiceIncome(r: Range) {
 }
 
 /** What a cost really costs: without the VAT that is claimed back. */
-const costOf = (e: { amountInclCents: number; vatAmountCents: number }, kor: boolean) =>
-  kor ? e.amountInclCents : e.amountInclCents - e.vatAmountCents;
+function costOf(e: typeof expenses.$inferSelect, kor: KorPeriod, reverseRateBp: number) {
+  if (!korOn(kor, e.date)) return e.amountInclCents - e.vatAmountCents;
+  return (
+    e.amountInclCents +
+    (e.vatCode === "reverse_charge_eu" ? reverseVat(e.amountInclCents, reverseRateBp) : 0)
+  );
+}
+const korIn = (kor: KorPeriod, r: Range) =>
+  kor.enabled && (!kor.since || kor.since <= r.to) && (!kor.until || kor.until >= r.from);
 
 export interface PnlFigures {
   invoiced: number;
@@ -115,7 +124,7 @@ function add(f: PnlFigures, line: Line, cents: number) {
  * shared and shown in their own column.
  */
 export async function profitAndLoss(r: Range) {
-  const [names, income, manual, costs, trips, kor, categories] = await Promise.all([
+  const [names, income, manual, costs, trips, kor, rates, categories] = await Promise.all([
     db.select().from(tradeNames).orderBy(asc(tradeNames.sortOrder), asc(tradeNames.createdAt)),
     invoiceIncome(r),
     db
@@ -138,6 +147,7 @@ export async function profitAndLoss(r: Range) {
         ),
       ),
     getSetting("vat.kor"),
+    getSetting("vat.rates"),
     db.select().from(expenseCategories).orderBy(asc(expenseCategories.sortOrder)),
   ]);
   const columns = [
@@ -161,7 +171,7 @@ export async function profitAndLoss(r: Range) {
   for (const p of income) book("invoiced", p.tradeNameId, p.date, p.netCents);
   for (const m of manual) book("other", m.tradeNameId, m.date, m.amountExclCents);
   for (const e of costs) {
-    const cents = costOf(e, kor.enabled);
+    const cents = costOf(e, kor, rates.standard_21);
     book("expenses", e.tradeNameId, e.date, cents);
     const c = byCategory.get(e.categoryId) ?? new Map<string | null, number>();
     c.set(e.tradeNameId, (c.get(e.tradeNameId) ?? 0) + cents);
@@ -173,7 +183,7 @@ export async function profitAndLoss(r: Range) {
     columns,
     total,
     months,
-    kor: kor.enabled,
+    kor: korIn(kor, r),
     categories: categories
       .flatMap((c) => {
         const cells = byCategory.get(c.id);
@@ -235,24 +245,24 @@ export async function vatReport(r: Range) {
       vatCode: e.vatCode,
       inclCents: e.amountInclCents,
       vatCents: e.vatAmountCents,
+      kor: korOn(kor, e.date),
     })),
     reverseRateBp: rates.standard_21,
-    kor: kor.enabled,
   });
   const eu = new Map<string, { name: string; vatNumber: string; baseCents: number }>();
+  const intoEu = (name: string, vatNumber: string, cents: number) => {
+    const key = vatNumber || `?${name}`;
+    const row = eu.get(key) ?? { name, vatNumber, baseCents: 0 };
+    row.baseCents += cents;
+    eu.set(key, row);
+  };
   for (const d of docs)
     for (const b of d.vatBreakdown)
-      if (b.vatCode === "reverse_charge_eu") {
-        const vatNumber = d.customerSnapshot?.vatNumber ?? "";
-        const row = eu.get(vatNumber) ?? {
-          name: d.customerSnapshot?.name ?? "",
-          vatNumber,
-          baseCents: 0,
-        };
-        row.baseCents += b.baseCents;
-        eu.set(vatNumber, row);
-      }
-  return { report, kor: kor.enabled, euCustomers: [...eu.values()], documents: docs.length };
+      if (b.vatCode === "reverse_charge_eu")
+        intoEu(d.customerSnapshot?.name ?? "", d.customerSnapshot?.vatNumber ?? "", b.baseCents);
+  for (const m of manual)
+    if (m.vatCode === "reverse_charge_eu") intoEu(m.description, "", m.amountExclCents);
+  return { report, kor: korIn(kor, r), euCustomers: [...eu.values()], documents: docs.length };
 }
 
 /** The deadline of a return in the tax calendar. */
@@ -286,22 +296,15 @@ export async function turnover(year: number): Promise<number> {
   return a.n + b.n;
 }
 
-/** Invoices waiting for money, and how much of it is late. */
+/** Invoices waiting for money (after their credit notes), and how much of it is late. */
 export async function receivables(today: string) {
-  const rows = await db
-    .select({
-      kind: invoices.kind,
-      open: sql<number>`(${invoices.totalInclCents} - ${invoices.amountPaidCents})::int`,
-      dueDate: invoices.dueDate,
-    })
-    .from(invoices)
-    .where(inArray(invoices.status, ["issued", "sent", "partially_paid", "overdue"]));
-  const open = rows.reduce((n, r) => n + r.open, 0);
-  const late = rows.filter((r) => r.kind === "invoice" && r.dueDate && r.dueDate < today);
+  const open = (await openBalances()).filter((b) => b.openCents > 0);
+  const late = open.filter((b) => b.invoice.dueDate && b.invoice.dueDate < today);
+  const sum = (list: typeof open) => list.reduce((n, b) => n + b.openCents, 0);
   return {
-    openCents: open,
-    openCount: rows.filter((r) => r.kind === "invoice").length,
-    lateCents: late.reduce((n, r) => n + r.open, 0),
+    openCents: sum(open),
+    openCount: open.length,
+    lateCents: sum(late),
     lateCount: late.length,
   };
 }

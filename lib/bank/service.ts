@@ -15,6 +15,7 @@ import { db, type Tx } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import { saveFile } from "@/lib/files/service";
 import { storageConfigured } from "@/lib/files/storage";
+import { openBalances } from "@/lib/invoices/balances";
 import { deletePaymentIn, recordPayment } from "@/lib/invoices/payments";
 import type { BankFormat, GenericMapping } from "./constants";
 import { detectFormat, parseBankFile } from "./formats";
@@ -72,6 +73,8 @@ export interface ImportSummary {
   from: string | null;
   to: string | null;
   errors: { line: number; message: string }[];
+  /** The first rows as they were read, to spot a wrong column or sign. */
+  sample: { date: string; name: string | null; amountCents: number }[];
 }
 export async function importStatement(
   v: { accountId: string; name: string; csv: string; dryRun: boolean },
@@ -116,6 +119,9 @@ export async function importStatement(
     from: dates[0] ?? null,
     to: dates.at(-1) ?? null,
     errors: parsed.errors,
+    sample: parsed.rows
+      .slice(0, 4)
+      .map((r) => ({ date: r.date, name: r.name ?? r.description, amountCents: r.amountCents })),
   };
   if (v.dryRun || !fresh.length) return summary;
   // Keep the bank's file with the books, where there is storage.
@@ -164,12 +170,61 @@ export async function importStatement(
         action: "create",
         entityType: "bank_import",
         entityId: batch.id,
-        after: { ...summary, errors: summary.errors.length, account: account.name },
+        after: {
+          fresh: summary.fresh,
+          duplicates: summary.duplicates,
+          from: summary.from,
+          to: summary.to,
+          errors: summary.errors.length,
+          account: account.name,
+        },
       },
       tx,
     );
   });
   return summary;
+}
+
+/** The latest imports, and how many of their rows are already settled or set aside. */
+export const listBatches = (accountId?: string, limit = 5) =>
+  db
+    .select({
+      id: bankImportBatches.id,
+      importedAt: bankImportBatches.importedAt,
+      rowCount: bankImportBatches.rowCount,
+      account: bankAccounts.name,
+      from: sql<string>`(select min(${bankTransactions.bookingDate}) from ${bankTransactions} where ${bankTransactions.batchId} = ${bankImportBatches.id})`,
+      to: sql<string>`(select max(${bankTransactions.bookingDate}) from ${bankTransactions} where ${bankTransactions.batchId} = ${bankImportBatches.id})`,
+      linked: sql<number>`(select count(*)::int from ${bankTransactions} where ${bankTransactions.batchId} = ${bankImportBatches.id} and ${bankTransactions.matchStatus} = 'matched')`,
+    })
+    .from(bankImportBatches)
+    .innerJoin(bankAccounts, eq(bankAccounts.id, bankImportBatches.bankAccountId))
+    .where(accountId ? eq(bankImportBatches.bankAccountId, accountId) : undefined)
+    .orderBy(desc(bankImportBatches.importedAt))
+    .limit(limit);
+
+/** Takes back an import made with the wrong file or columns, while nothing in it is linked. */
+export async function undoImport(id: string, userId: string) {
+  await db.transaction(async (tx) => {
+    const [batch] = await tx
+      .select()
+      .from(bankImportBatches)
+      .where(eq(bankImportBatches.id, id))
+      .for("update");
+    if (!batch) throw new UserError("common.notFound");
+    const rows = await tx
+      .select({ status: bankTransactions.matchStatus })
+      .from(bankTransactions)
+      .where(eq(bankTransactions.batchId, id))
+      .for("update");
+    if (rows.some((r) => r.status === "matched")) throw new UserError("bank.errors.importUsed");
+    await tx.delete(bankTransactions).where(eq(bankTransactions.batchId, id));
+    await tx.delete(bankImportBatches).where(eq(bankImportBatches.id, id));
+    await recordAudit(
+      { userId, action: "delete", entityType: "bank_import", entityId: id, before: batch },
+      tx,
+    );
+  });
 }
 
 // --- Transactions -----------------------------------------------------------
@@ -246,8 +301,9 @@ export async function linkedTo(ids: string[]) {
 }
 
 // --- Matching ---------------------------------------------------------------
+export type MatchKind = "invoice" | "expense" | "income";
 export interface MatchOption {
-  kind: "invoice" | "expense";
+  kind: MatchKind;
   id: string;
   label: string;
   date: string;
@@ -258,32 +314,31 @@ export interface MatchOption {
   days: number;
   score: number;
 }
-const words = (v: string | null) =>
+/** Legal forms, countries and particles: sharing one says nothing about who it is. */
+const COMMON = new Set(
+  "the and van der den het een los las del della des les sant bv nv vof ltd limited llc inc gmbh ag sa sl slu srl sarl spa plc corp corporation company group groep holding international internacional europe europa european ireland ierland netherlands nederland spain espana espanya germany deutschland france luxembourg payments payment betaling betaalautomaat pago factura factuur invoice online services service shop store winkel cafe restaurant".split(
+    " ",
+  ),
+);
+const plain = (v: string | null) =>
   (v ?? "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .split(/[^a-z0-9]+/)
-    .filter((w) => w.length > 2);
+    .filter(Boolean);
+/** The words that tell one name from another ("Google Ireland Limited" → google). */
+function distinctive(v: string | null): string[] {
+  const own = plain(v).filter((w) => !COMMON.has(w));
+  const long = own.filter((w) => w.length > 2);
+  return long.length ? long : own;
+}
 const squash = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /** Everything a transaction could still settle: open invoices and expenses without one. */
 async function openRecords(): Promise<MatchOption[]> {
-  const credited = db
-    .select({
-      id: invoices.creditedInvoiceId,
-      cents: sql<number>`sum(${invoices.totalInclCents})::int`.as("credited_cents"),
-    })
-    .from(invoices)
-    .where(and(eq(invoices.kind, "credit_note"), sql`${invoices.status} <> 'draft'`))
-    .groupBy(invoices.creditedInvoiceId)
-    .as("credited");
-  const [inv, exp] = await Promise.all([
-    db
-      .select({ invoice: invoices, credited: credited.cents })
-      .from(invoices)
-      .leftJoin(credited, eq(credited.id, invoices.id))
-      .where(inArray(invoices.status, ["issued", "sent", "partially_paid", "overdue"])),
+  const [inv, exp, inc] = await Promise.all([
+    openBalances(),
     db
       .select()
       .from(expenses)
@@ -294,14 +349,18 @@ async function openRecords(): Promise<MatchOption[]> {
           eq(expenses.paidBy, "company"),
         ),
       ),
+    db
+      .select()
+      .from(manualIncome)
+      .where(and(isNull(manualIncome.deletedAt), isNull(manualIncome.bankTransactionId))),
   ]);
   return [
-    ...inv.map(({ invoice: i, credited: c }) => ({
+    ...inv.map(({ invoice: i, openCents }) => ({
       kind: "invoice" as const,
       id: i.id,
       label: `${i.number} · ${i.customerSnapshot?.name ?? ""}`,
       date: i.issueDate!,
-      amountCents: i.totalInclCents + (c ?? 0) - i.amountPaidCents,
+      amountCents: openCents,
     })),
     ...exp.map((e) => ({
       kind: "expense" as const,
@@ -309,6 +368,13 @@ async function openRecords(): Promise<MatchOption[]> {
       label: e.supplier,
       date: e.date,
       amountCents: -e.amountInclCents,
+    })),
+    ...inc.map((m) => ({
+      kind: "income" as const,
+      id: m.id,
+      label: m.description,
+      date: m.date,
+      amountCents: m.amountExclCents + m.vatAmountCents,
     })),
   ].map((o) => ({ ...o, sure: false, days: 0, score: 0 }));
 }
@@ -322,21 +388,28 @@ export async function suggestionsFor(
   return new Map(
     list.map((t) => {
       const text = `${t.counterpartyName ?? ""} ${t.description ?? ""} ${t.reference ?? ""}`;
-      const [flat, tokens] = [squash(text), new Set(words(text))];
+      const [flat, tokens] = [squash(text), new Set(plain(text))];
       const found = open.flatMap((o) => {
         if (o.amountCents < 0 !== t.amountCents < 0) return [];
         const same = o.amountCents === t.amountCents;
         const [first, ...rest] = o.label.split(" · ");
         const numbered = o.kind === "invoice" && flat.includes(squash(first));
-        const name = words(o.kind === "invoice" ? rest.join(" ") : first).some((w) =>
-          tokens.has(w),
-        );
+        const own = distinctive(o.kind === "invoice" ? rest.join(" ") : o.label);
+        const hits = own.filter((w) => tokens.has(w)).length;
+        // A supplier by its own first word; a person by name and surname.
+        const known =
+          o.kind === "expense"
+            ? own.length > 0 && tokens.has(own[0])
+            : o.kind === "invoice" && hits > 0 && hits >= Math.min(2, own.length);
         // Costs are paid from a week before to two months after; invoices any time after.
         const days = diffDays(o.date, t.bookingDate);
-        if (!numbered && (!same || days < -7 || (o.kind === "expense" && days > 60))) return [];
+        if (!numbered && (!same || days < -7 || (o.kind !== "invoice" && days > 60))) return [];
         const score =
-          (numbered ? 8 : 0) + (same ? 4 : 0) + (name ? 3 : 0) - Math.min(2, Math.abs(days) / 30);
-        return [{ ...o, sure: same && (numbered || name), days, score }];
+          (numbered ? 8 : 0) +
+          (same ? 4 : 0) +
+          (known ? 3 : hits ? 1 : 0) -
+          Math.min(2, Math.abs(days) / 30);
+        return [{ ...o, sure: same && (numbered || known), days, score }];
       });
       return [t.id, found.sort((a, b) => b.score - a.score).slice(0, 5)];
     }),
@@ -349,11 +422,19 @@ export const matchOptions = async (t: BankTransaction) =>
     .sort((a, b) => b.date.localeCompare(a.date));
 
 export async function matchTransaction(
-  v: { id: string; kind: "invoice" | "expense"; targetId: string },
+  v: { id: string; kind: MatchKind; targetId: string },
   userId: string,
 ) {
   await db.transaction(async (tx) => {
-    const t = await setMatched(tx, v.id, v.kind === "expense" ? { expenseId: v.targetId } : {});
+    const t = await setMatched(
+      tx,
+      v.id,
+      v.kind === "expense"
+        ? { expenseId: v.targetId }
+        : v.kind === "income"
+          ? { incomeId: v.targetId }
+          : {},
+    );
     if (v.kind === "invoice")
       await recordPayment(
         tx,

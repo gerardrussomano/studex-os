@@ -108,7 +108,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
                       fields: [
                         {
                           name: "target",
-                          label: t(txn.amountCents > 0 ? "bank.invoice" : "bank.expense"),
+                          label: t(txn.amountCents > 0 ? "bank.income" : "bank.expense"),
                           type: "select",
                           wide: true,
                           emptyOption: t("common.choose"),
@@ -138,7 +138,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
                   defaults={{
                     date: txn.bookingDate,
                     description: (txn.description ?? txn.counterpartyName ?? "").slice(0, 300),
-                    amountExclCents: moneyInput(txn.amountCents),
+                    amountInclCents: moneyInput(txn.amountCents),
                     vatCode: "exempt",
                   }}
                 />

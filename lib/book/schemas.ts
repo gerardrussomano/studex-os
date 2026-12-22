@@ -51,7 +51,8 @@ export const incomeSchema = z.object({
   date: reqDate,
   description: reqText(300),
   tradeNameId: optUuid,
-  amountExclCents: reqMoney.refine(nonZero, "validation.money"),
+  /** What was received; the VAT is part of it. */
+  amountInclCents: reqMoney.refine(nonZero, "validation.money"),
   vatCode: z.enum(VAT_CODES),
   notes: optText(2000),
   bankTransactionId: optUuid,

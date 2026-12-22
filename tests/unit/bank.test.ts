@@ -79,6 +79,25 @@ describe("bank statement formats", () => {
     expect(r.rows.map((x) => x.amountCents)).toEqual([-3050, 10_000]);
     expect(r.errors).toEqual([{ line: 4, message: "validation.date" }]);
   });
+  it("reads an unsigned amount with a debit/credit column", () => {
+    const csv =
+      "Date,Amount,Side,Text\n2027-01-15,30.50,D,Luz\n2027-01-16,100,Credit,Eva\n2027-01-17,1,?,X";
+    const r = parseBankFile(csv, "generic", { date: "Date", amount: "Amount", direction: "Side" });
+    expect(r.rows.map((x) => x.amountCents)).toEqual([-3050, 10_000]);
+    expect(r.errors).toEqual([{ line: 4, message: "bank.errors.direction" }]);
+  });
+  it("recognises a row again after the column mapping changed", () => {
+    const csv = "Fecha,Importe,Texto\n15/01/2027,-3,Luz";
+    const map = { date: "Fecha", amount: "Importe" };
+    expect(parseBankFile(csv, "generic", map).rows[0].hash).toBe(
+      parseBankFile(csv, "generic", { ...map, description: "Texto" }).rows[0].hash,
+    );
+  });
+  it("reads the account of an English ING file", () => {
+    const csv = `"Date","Name / Description","Account","Counterparty","Code","Debit/credit","Amount (EUR)","Transaction type","Notifications"
+"20270115","Eva","NL20INGB0001234567","","OV","Credit","10,00","Transfer","x"`;
+    expect(parseBankFile(csv, "ing").accounts).toEqual(["NL20INGB0001234567"]);
+  });
   it("gives identical rows different hashes, and the same file the same ones", () => {
     const twice = `${BUNQ}\n${BUNQ.split("\n")[1]}`;
     const a = parseBankFile(twice, "bunq").rows.map((r) => r.hash);

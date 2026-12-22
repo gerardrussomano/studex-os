@@ -7,9 +7,11 @@ import { normalizeIban } from "@/lib/bank/formats";
 import {
   ignoreTransaction,
   importStatement,
+  type MatchKind,
   matchSure,
   matchTransaction,
   saveAccount,
+  undoImport,
   undoMatch,
 } from "@/lib/bank/service";
 import {
@@ -129,7 +131,7 @@ export const saveAccountAction = action(
       const need = (name: string) =>
         ctx.addIssue({ code: "custom", path: [name], message: "common.required" });
       if (!m.map_date) need("map_date");
-      if (!m.map_amount && !(m.map_debit && m.map_credit)) need("map_amount");
+      if (!m.map_amount && (m.map_direction || !(m.map_debit && m.map_credit))) need("map_amount");
     }),
   async (v, user) => {
     const m = v as Record<string, unknown>;
@@ -160,16 +162,20 @@ export const importStatementAction = action(
   }),
   async (v, user) => ({ data: await importStatement(v, user.id) }),
 );
+export const undoImportAction = action(idInput, async ({ id }, user) => {
+  await undoImport(id, user.id);
+  return { message: "bank.importUndone" };
+});
 export const matchAction = action(
   z.object({
     id: z.string().uuid(),
-    /** "invoice:<id>" or "expense:<id>". */
+    /** "invoice:<id>", "expense:<id>" or "income:<id>". */
     target: z
       .string({ error: "common.required" })
-      .regex(/^(invoice|expense):[0-9a-f-]{36}$/, "common.required"),
+      .regex(/^(invoice|expense|income):[0-9a-f-]{36}$/, "common.required"),
   }),
   async (v, user) => {
-    const [kind, targetId] = v.target.split(":") as ["invoice" | "expense", string];
+    const [kind, targetId] = v.target.split(":") as [MatchKind, string];
     await matchTransaction({ id: v.id, kind, targetId }, user.id);
     return { message: "bank.linked", redirectTo: "/book/bank" };
   },
