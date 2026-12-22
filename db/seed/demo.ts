@@ -45,6 +45,8 @@ async function main() {
   await seedBook(ctx, crm);
   const { seedInvoices } = await import("./demo-invoices");
   await seedInvoices(ctx, crm);
+  const { seedDocuments } = await import("./demo-documents");
+  await seedDocuments(ctx, crm);
   console.log("demo seed: ok");
 }
 main().then(

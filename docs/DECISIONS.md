@@ -20,7 +20,7 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 11. **JWT sessions** (not database sessions) so the proxy can check auth without a DB round-trip; the user row is still re-read per request.
 12. **Test sign-in:** a Credentials provider gated by `E2E_AUTH_SECRET` lets Playwright sign in. It only accepts allow-listed emails, needs a secret of at least 32 characters compared in constant time, and the app refuses to start if the variable is set on any Vercel deployment (previews included).
 13. **No locale in URLs.** The interface language (es/ca/en) is a per-user preference stored on the user, so it follows them to every device (a cookie covers the signed-out login page); documents have their own language per trade name/customer (es/en/nl).
-14. **`cacheComponents` is off** for now: every page is per-user and dynamic. Revisit in Phase 6.
+14. **`cacheComponents` is off** for now: every page is per-user and dynamic. Looked at again in Phase 6: still so, because nothing here can be shared between visitors.
 15. **shadcn-style primitives were written by hand** in `components/ui` from the brand component specs (the shadcn registry isn't reachable from the build environment). They use the same CSS variable names, so the shadcn CLI can be added later.
 16. **Native `<select>`** is used for selects (accessible on mobile, no custom popover) until a module needs search-as-you-type.
 17. **Single-key shortcut.** `N` opens quick add; each user can switch single-key shortcuts off in Perfil (WCAG 2.1.4).
@@ -77,6 +77,24 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 59. **Bizum** is a method in Mollie's API, marked beta. Mollie's help centre asks for a Spanish business bank account, so ask Mollie whether a Dutch company qualifies before promising it.
 60. **PDFs are stored when issued.** Without file storage (`BLOB_READ_WRITE_TOKEN` on Vercel) they are made each time from the frozen data, and stored by the hourly run once storage exists.
 61. **One database connection per server on Vercel.** Code inside a transaction must never use another connection. `pnpm test:pool` runs the database tests with one connection to catch it.
+
+62. **A sent quote keeps the customer and company data of that day.** Sending a changed copy to the same customer withdraws the earlier version. Drafts that already have a number are withdrawn, not deleted. A quote of €0 can be accepted and makes no invoice.
+63. **The last credit note of an invoice takes exactly the VAT that is left**, so rounding never leaves a cent open.
+64. **Hours without a rate can't be invoiced.** They are shown as such, so the rate is filled in first.
+65. **An automatic invoice that is interrupted** is picked up by the next hourly run. Saving an ended or paused agreement doesn't start it again.
+
+## Phase 6: dashboard, documents, privacy
+
+66. **Dashboard money** uses the same figures as the company book: income is what was received, excluding VAT; expenses are by receipt date and include mileage. With a trade name chosen, shared expenses are left out. The estimated VAT is always for the whole company and follows the filing frequency in Settings.
+67. **The KOR warning** appears only while the KOR is on and a threshold is filled in. No threshold is preset.
+68. **Documents are organised by customer or project.** Quotes, invoices and student documents show up there too, but only uploaded files and contracts can be renamed or moved. Folders can be deleted once empty.
+69. **Contracts:** the app ships no contract text. A template is plain text with fields; the filled-in text is shown and can be changed before the PDF is made. A field that is still open stops it.
+70. **E-signing hook:** `lib/contracts/signing.ts` defines what a provider must do, and `generated_documents` has the columns for it. No provider is connected.
+71. **Anonymising** keeps issued invoices, numbered quotes, payments, their PDFs, the contracts of invoiced projects, and hours without the name. It is refused while there are active projects, open invoices, drafts or recurring invoices. It also blanks the old values in the audit log, through a database switch only that action uses.
+72. **Deleting a contact** hides it; the data stays until it is anonymised. Settings lists the people this applies to.
+73. **The full export** leaves out sign-in data, link tokens and storage paths.
+74. **Sub-processors:** the page lists the five providers of the plan. Google isn't on it: it only signs in the two founders. If a founder subscribes to the calendar feed from Google or Apple, the names in it reach that company too.
+75. **Installable app:** the service worker stores only the "no connection" page, so no customer data stays on a phone. There is no offline editing.
 
 ## Open items
 

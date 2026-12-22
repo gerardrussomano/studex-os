@@ -24,7 +24,6 @@
     "more": "More",
     "errorGeneric": "We couldn't save your changes. Check the highlighted fields and try again.",
     "invalidField": "Check this field.",
-    "comingInPhase": "Coming in phase {phase}.",
     "placeholderLogo": "Placeholder logo",
     "unexpected": "Something went wrong. Please try again.",
     "notFound": "That record no longer exists.",
@@ -123,20 +122,36 @@
       "pipeline": "Pipeline"
     },
     "empty": {
-      "tasks": "Nothing due in the next 7 days.",
-      "money": "Invoicing, expenses and estimated VAT arrive in phases 4 and 5.",
-      "hours": "Time tracking and the hours criterion arrive in phase 3.",
-      "pipeline": "The customer pipeline arrives in phase 2."
+      "tasks": "Nothing due in the next 7 days."
     },
     "setupTitle": "Complete the company details.",
     "setupBody": "Invoices need the KvK number, the BTW-id, the address and the IBAN.",
     "setupAction": "Complete details",
-    "allDeadlines": "See all deadlines"
-  },
-  "placeholder": {
-    "eyebrow": "Under construction",
-    "title": "{module}",
-    "body": "This module arrives in phase {phase}. The database is already ready for it."
+    "allDeadlines": "See all deadlines",
+    "hoursWeek": "My hours this week",
+    "kor": {
+      "title": "Turnover is getting close to the KOR limit.",
+      "body": "We are at {amount} this year, {percent}% of the {limit} limit. Talk to your adviser before going over it."
+    },
+    "money": {
+      "revenue": "Income received, excl. VAT",
+      "month": "This month",
+      "quarter": "This quarter",
+      "year": "This year",
+      "open": "Outstanding",
+      "late": "Overdue",
+      "invoices": "{n, plural, =0 {No invoices} one {# invoice} other {# invoices}}",
+      "costs": "Expenses this quarter",
+      "ownCosts": "Without shared expenses",
+      "vat": "Estimated VAT to pay, {period}",
+      "vatBack": "Estimated VAT refund, {period}",
+      "due": "Due on {date}.",
+      "wasDue": "Was due on {date}.",
+      "filed": "Return filed.",
+      "noDue": "No deadline in the tax calendar.",
+      "wholeCompany": "For the whole company.",
+      "basis": "An estimate from what is recorded so far. Confirm it with your adviser."
+    }
   },
   "settings": {
     "eyebrow": "Settings",
@@ -148,7 +163,8 @@
       "tax": "Tax",
       "profile": "Your profile",
       "categories": "Expense categories",
-      "emails": "Customer emails"
+      "emails": "Customer emails",
+      "data": "Data and privacy"
     },
     "company": {
       "title": "Company details",
@@ -346,6 +362,17 @@
       "localeHelp": "Invoices and customer emails use each customer's language.",
       "shortcuts": "Keyboard shortcuts",
       "shortcutsHelp": "Press N on any screen for quick add. Switch it off if you use a screen reader or voice control."
+    },
+    "data": {
+      "exportTitle": "Full copy",
+      "exportBody": "A ZIP with every table as JSON and CSV and every file with its versions. It contains personal data, so keep it somewhere safe.",
+      "export": "Download everything",
+      "deletedTitle": "Deleted contacts",
+      "deletedBody": "They no longer appear in the lists, but their data is kept until you anonymise it.",
+      "deletedOn": "Deleted on {date}",
+      "noneDeleted": "None left to anonymise.",
+      "processorsBody": "This page is public. You can link to it from your privacy policy.",
+      "processorsLink": "View the public page"
     }
   },
   "validation": {
@@ -1874,6 +1901,150 @@
       "drafts": "First delete their drafts and close their open quotes.",
       "unpaid": "There are open invoices. You can anonymise the data once they are paid or credited.",
       "recurring": "First end their recurring invoices."
+    },
+    "title": "Personal data",
+    "body": "Download a copy of everything we keep about this person, or anonymise the record if they ask us to erase their data.",
+    "export": "Download their data",
+    "anonymise": "Anonymise",
+    "confirmTitle": "Anonymise {name}?",
+    "confirm": "Their name, contact details, notes, documents and history will be erased. Invoices are kept because the law requires it. This can't be undone.",
+    "done": "Data anonymised."
+  },
+  "documents": {
+    "tabs": {
+      "files": "Files",
+      "templates": "Contract templates"
+    },
+    "kinds": {
+      "contact": "Contact",
+      "organisation": "Organisation",
+      "project": "Project"
+    },
+    "count": "{n, plural, =0 {No files} one {# file} other {# files}}",
+    "search": "Search files, customers or projects",
+    "anyTag": "All tags",
+    "places": "Customers and projects",
+    "empty": "There are no files yet.",
+    "emptyBody": "Search for a customer or project and upload the first one there.",
+    "emptyFolder": "This folder is empty.",
+    "folders": "View folders",
+    "newFolder": "Create folder",
+    "folderName": "Folder name",
+    "rename": "Rename",
+    "deleteFolderConfirm": "This empty folder will be deleted.",
+    "path": "Folder path",
+    "open": {
+      "contact": "Go to the contact",
+      "organisation": "Go to the organisation",
+      "project": "Go to the project"
+    },
+    "newVersion": "Upload new version",
+    "download": "Download",
+    "openPdf": "Open the PDF",
+    "noPreview": "There is no preview for this type of file. Download it to see it.",
+    "details": "File details",
+    "fileName": "Name",
+    "folder": "Folder",
+    "noFolder": "No folder",
+    "versions": "Versions",
+    "versionN": "Version {n}",
+    "errors": {
+      "folderExists": "There is already a folder with that name here.",
+      "notEmpty": "The folder isn't empty. Move or delete its contents first."
     }
+  },
+  "contracts": {
+    "lead": "Texts with fields that are filled in with each project's data.",
+    "new": "Create contract",
+    "create": "Create PDF",
+    "created": "Contract saved in the project.",
+    "newTemplate": "Create template",
+    "template": "Template",
+    "anyBrand": "Both trade names",
+    "inactive": "Inactive",
+    "empty": "There are no contract templates yet.",
+    "emptyBody": "Write the text your adviser has reviewed and add the fields that change for each project.",
+    "title": "Contract title",
+    "checkHelp": "Check the text before creating the PDF. Changes here only affect this contract.",
+    "missing": "Some project data is missing",
+    "bodyHelp": "Start a line with “# ” for a heading and with “- ” for a list item. Leave an empty line between paragraphs.",
+    "mergeFields": "Available fields",
+    "mergeHelp": "Copy the code into the text where the value should appear.",
+    "fields": {
+      "name": "Template name",
+      "language": "Contract language",
+      "tradeName": "Trade name",
+      "body": "Text",
+      "active": "Can be chosen for new contracts"
+    },
+    "merge": {
+      "customer_name": "Customer name",
+      "customer_address": "Customer address",
+      "customer_email": "Customer email",
+      "customer_vatNumber": "Customer VAT number",
+      "student_name": "Student name",
+      "student_dateOfBirth": "Student date of birth",
+      "project_name": "Project name",
+      "project_price": "Fixed project price, excl. VAT",
+      "project_startDate": "Project start",
+      "project_endDate": "Project end",
+      "company_legalName": "Our legal name",
+      "company_tradeName": "Trade name",
+      "company_address": "Our address",
+      "company_kvkNumber": "KvK number",
+      "company_vatNumber": "Our VAT number",
+      "company_iban": "Our IBAN",
+      "today": "Today's date"
+    },
+    "errors": {
+      "unknownField": "One of the fields doesn't exist. Compare it with the list of available fields.",
+      "openField": "A field in braces is still empty. Type the value or remove it.",
+      "noSigning": "E-signing isn't set up."
+    }
+  },
+  "subprocessors": {
+    "title": "Who processes data for us",
+    "intro": "We use these providers to run our work. Each one receives only the data it needs for its task.",
+    "company": "Provider",
+    "purpose": "Purpose",
+    "data": "Data",
+    "contact": "For any question about your data:",
+    "list": {
+      "vercel": {
+        "purpose": "Hosting of the application and its files",
+        "data": "All data in transit and uploaded documents"
+      },
+      "neon": {
+        "purpose": "Database",
+        "data": "Records, projects, applications, hours and invoices"
+      },
+      "resend": {
+        "purpose": "Sending email",
+        "data": "Name, email address and the content of the message"
+      },
+      "anthropic": {
+        "purpose": "Automatic reading of expense receipts",
+        "data": "The receipt, with whatever data appears on it"
+      },
+      "mollie": {
+        "purpose": "Online invoice payments",
+        "data": "Amount, invoice number and the details you enter when paying"
+      }
+    }
+  },
+  "offline": {
+    "title": "You are offline.",
+    "body": "Studex OS needs the internet to show current data. What you already saved is safe.",
+    "retry": "Try again"
+  },
+  "notFoundPage": {
+    "title": "We can't find this page.",
+    "body": "The record may have been deleted, or the address may be wrong.",
+    "home": "Go to the dashboard"
+  },
+  "errorPage": {
+    "title": "Something went wrong.",
+    "body": "We couldn't load this page. Try again in a moment.",
+    "retry": "Try again"
   }
 }

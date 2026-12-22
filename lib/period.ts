@@ -37,3 +37,6 @@ export function resolvePeriod(
     next: periodOf(kind, addDays(to, 1)),
   };
 }
+
+/** The period a VAT return covers, by how often we file. */
+export const FILING_PERIOD = { monthly: "month", quarterly: "quarter", yearly: "year" } as const;

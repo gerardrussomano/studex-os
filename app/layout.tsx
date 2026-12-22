@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Newsreader } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
+import { ServiceWorker } from "@/components/layout/service-worker";
 import { Toaster } from "@/components/ui/toaster";
 import { brandThemes } from "@/lib/brand/tokens.generated";
 import "./globals.css";
@@ -24,7 +25,8 @@ export const metadata: Metadata = {
   title: { default: "Studex OS", template: "%s · Studex OS" },
   description: "Studex Academic Consulting · sistema interno",
   robots: { index: false, follow: false },
-  icons: { icon: "/brand/studex/icon.svg" },
+  icons: { icon: "/brand/studex/icon.svg", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Studex OS", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -43,6 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NextIntlClientProvider>
           {children}
           <Toaster />
+          <ServiceWorker />
         </NextIntlClientProvider>
       </body>
     </html>

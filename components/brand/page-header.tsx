@@ -8,7 +8,7 @@ export function PageHeader({
   lead,
   actions,
 }: {
-  eyebrow?: string;
+  eyebrow?: ReactNode;
   title: string;
   lead?: ReactNode;
   actions?: ReactNode;

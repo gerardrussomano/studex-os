@@ -2,7 +2,7 @@
 
 Internal operating system for Studex (and its second trade name, Faro): CRM, projects, tasks, calendar, time, books, invoices and documents, for a two-person eenmanszaak in the Netherlands.
 
-**Status: Phase 1 (foundation + design system).** The other modules show placeholders. See `PROMPT.md` for the full plan, `docs/DECISIONS.md` for the assumptions made, and `docs/ER.md` for the data model.
+All six phases of the plan are built. See `PROMPT.md` for the full plan, `docs/DECISIONS.md` for the assumptions made, and `docs/ER.md` for the data model.
 
 ## Stack
 
@@ -57,14 +57,17 @@ Every variable is documented in `.env.example`.
 pnpm test                 # unit + database tests (needs a local studex_test database)
 pnpm build && pnpm test:e2e            # browser tests, desktop and mobile side by side
 pnpm test:e2e phase2                   # only the files that match
+pnpm test:pool            # the database tests with one connection, as on Vercel
 ```
 
 `pnpm test:e2e` clones a seeded template into `studex_e2e_*` databases and starts one server per
 part, so the tests run in parallel and never touch your development data. It needs a local
 `DATABASE_URL` whose user may create databases, plus `E2E_AUTH_SECRET`.
 
-`pnpm db:seed:demo` fills an empty local database with fictional students, projects and tasks. It
-refuses to run on Vercel or against a hosted database.
+`pnpm db:seed:demo` fills an empty local database with a realistic, fictional administration: ten
+students with applications, a Faro client, delegated tasks, hours, expenses, invoices and quotes in
+every status, folders, tags and a contract. The tax calendar for this year and the next comes with
+the foundation seed. It refuses to run on Vercel or against a hosted database.
 
 ## Deploying to Vercel + Neon
 
@@ -73,7 +76,15 @@ refuses to run on Vercel or against a hosted database.
 3. Set the environment variables from `.env.example` (Production and Preview). Use a different `AUTH_SECRET` per environment. **Do not set `E2E_AUTH_SECRET` on Vercel** (the app refuses to start).
 4. Deploy. Vercel runs `pnpm vercel-build`, which applies the migrations, seeds the foundation rows (idempotent: trade names, numbering, settings, tax rules, categories; on a deployment no fictional users or company data) and builds. The two accounts are created at first sign-in. Edit the seeded company data in Settings afterwards.
 5. Sign-in: the login page shows only the methods that are configured. **Google** needs `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, with `https://<domain>/api/auth/callback/google` as an authorised redirect URI. **Magic link** needs `RESEND_API_KEY` (verify the sending domain and set `EMAIL_FROM`).
-6. Cron jobs (from Phase 2) live under `/api/cron/*`, are declared in `vercel.json`, and require `Authorization: Bearer $CRON_SECRET`.
+6. **Files** need a private Vercel Blob store (`BLOB_READ_WRITE_TOKEN`); without it uploads say so and the rest works. **Receipt reading** needs `ANTHROPIC_API_KEY` and **online payment** `MOLLIE_API_KEY`; without them those buttons stay hidden.
+7. Cron jobs live under `/api/cron/*`, are declared in `vercel.json`, and require `Authorization: Bearer $CRON_SECRET`.
+
+### Your data
+
+- **Full export:** Settings → Data and privacy downloads one ZIP with every table (JSON and CSV) and every stored version of every file.
+- **One person:** the contact page downloads everything held about them, or anonymises them. Issued invoices stay, because tax law requires it.
+- **Sub-processors:** `/legal/subprocessors` is public and lists who processes data for the company.
+- **On the phone:** "Add to home screen" installs the app. The device stores only a "no connection" page, never customer data.
 
 ### Backups and restore (Neon)
 

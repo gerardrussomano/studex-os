@@ -24,7 +24,6 @@
     "more": "Más",
     "errorGeneric": "No hemos podido guardar los cambios. Revisa los campos marcados e inténtalo de nuevo.",
     "invalidField": "Revisa este campo.",
-    "comingInPhase": "Llega en la fase {phase}.",
     "placeholderLogo": "Logo provisional",
     "unexpected": "Algo ha fallado. Inténtalo de nuevo.",
     "notFound": "Ese registro ya no existe.",
@@ -123,20 +122,36 @@
       "pipeline": "Pipeline"
     },
     "empty": {
-      "tasks": "Nada pendiente para los próximos 7 días.",
-      "money": "Facturación, gastos e IVA estimado llegan en las fases 4 y 5.",
-      "hours": "El registro de horas y el urencriterium llegan en la fase 3.",
-      "pipeline": "El pipeline de clientes llega en la fase 2."
+      "tasks": "Nada pendiente para los próximos 7 días."
     },
     "setupTitle": "Completa los datos de la empresa.",
     "setupBody": "Las facturas necesitan el número de KvK, el BTW-id, la dirección y el IBAN.",
     "setupAction": "Completar datos",
-    "allDeadlines": "Ver todos los plazos"
-  },
-  "placeholder": {
-    "eyebrow": "En construcción",
-    "title": "{module}",
-    "body": "Este módulo llega en la fase {phase}. La base de datos ya está preparada para él."
+    "allDeadlines": "Ver todos los plazos",
+    "hoursWeek": "Mis horas esta semana",
+    "kor": {
+      "title": "La facturación se acerca al límite de la KOR.",
+      "body": "Llevamos {amount} este año, el {percent} % del límite de {limit}. Habla con vuestro asesor antes de superarlo."
+    },
+    "money": {
+      "revenue": "Ingresos cobrados, sin IVA",
+      "month": "Este mes",
+      "quarter": "Este trimestre",
+      "year": "Este año",
+      "open": "Pendiente de cobro",
+      "late": "Vencido",
+      "invoices": "{n, plural, =0 {Ninguna factura} one {# factura} other {# facturas}}",
+      "costs": "Gastos de este trimestre",
+      "ownCosts": "Sin los gastos compartidos",
+      "vat": "IVA estimado a pagar, {period}",
+      "vatBack": "IVA estimado a devolver, {period}",
+      "due": "Vence el {date}.",
+      "wasDue": "Venció el {date}.",
+      "filed": "Declaración presentada.",
+      "noDue": "Sin plazo en el calendario fiscal.",
+      "wholeCompany": "Es de toda la empresa.",
+      "basis": "Estimación con lo registrado hasta hoy. Confírmala con vuestro asesor."
+    }
   },
   "settings": {
     "eyebrow": "Ajustes",
@@ -148,7 +163,8 @@
       "tax": "Impuestos",
       "profile": "Tu perfil",
       "categories": "Categorías de gastos",
-      "emails": "Correos a clientes"
+      "emails": "Correos a clientes",
+      "data": "Datos y privacidad"
     },
     "company": {
       "title": "Datos de la empresa",
@@ -346,6 +362,17 @@
       "localeHelp": "Las facturas y los correos a clientes usan el idioma de cada cliente.",
       "shortcuts": "Atajos de teclado",
       "shortcutsHelp": "Pulsa N en cualquier pantalla para añadir rápido. Desactívalo si usas un lector de pantalla o control por voz."
+    },
+    "data": {
+      "exportTitle": "Copia completa",
+      "exportBody": "Un ZIP con todas las tablas en JSON y CSV y todos los archivos con sus versiones. Contiene datos personales, así que guárdalo en un lugar seguro.",
+      "export": "Descargar todo",
+      "deletedTitle": "Contactos eliminados",
+      "deletedBody": "Ya no salen en las listas, pero sus datos siguen guardados hasta que los anonimices.",
+      "deletedOn": "Eliminado el {date}",
+      "noneDeleted": "No queda ninguno por anonimizar.",
+      "processorsBody": "Esta página es pública. Puedes enlazarla desde vuestra política de privacidad.",
+      "processorsLink": "Ver la página pública"
     }
   },
   "validation": {
@@ -1874,6 +1901,150 @@
       "drafts": "Antes elimina sus borradores y cierra los presupuestos abiertos.",
       "unpaid": "Tiene facturas pendientes. Podrás anonimizar sus datos cuando estén cobradas o abonadas.",
       "recurring": "Antes termina sus facturas recurrentes."
+    },
+    "title": "Datos personales",
+    "body": "Descarga una copia de todo lo que guardamos de esta persona o anonimiza su ficha si pide que borremos sus datos.",
+    "export": "Descargar sus datos",
+    "anonymise": "Anonimizar",
+    "confirmTitle": "¿Anonimizar a {name}?",
+    "confirm": "Se borrarán su nombre, datos de contacto, notas, documentos e historial. Las facturas se conservan porque lo exige la ley. No se puede deshacer.",
+    "done": "Datos anonimizados."
+  },
+  "documents": {
+    "tabs": {
+      "files": "Archivos",
+      "templates": "Plantillas de contrato"
+    },
+    "kinds": {
+      "contact": "Contacto",
+      "organisation": "Organización",
+      "project": "Proyecto"
+    },
+    "count": "{n, plural, =0 {Sin archivos} one {# archivo} other {# archivos}}",
+    "search": "Buscar archivo, cliente o proyecto",
+    "anyTag": "Todas las etiquetas",
+    "places": "Clientes y proyectos",
+    "empty": "Aún no hay archivos.",
+    "emptyBody": "Busca un cliente o un proyecto y sube el primero desde ahí.",
+    "emptyFolder": "Esta carpeta está vacía.",
+    "folders": "Ver por carpetas",
+    "newFolder": "Crear carpeta",
+    "folderName": "Nombre de la carpeta",
+    "rename": "Cambiar nombre",
+    "deleteFolderConfirm": "Se eliminará esta carpeta vacía.",
+    "path": "Ruta de carpetas",
+    "open": {
+      "contact": "Ir a la ficha del contacto",
+      "organisation": "Ir a la ficha de la organización",
+      "project": "Ir al proyecto"
+    },
+    "newVersion": "Subir versión nueva",
+    "download": "Descargar",
+    "openPdf": "Abrir el PDF",
+    "noPreview": "Este tipo de archivo no tiene vista previa. Descárgalo para verlo.",
+    "details": "Datos del archivo",
+    "fileName": "Nombre",
+    "folder": "Carpeta",
+    "noFolder": "Sin carpeta",
+    "versions": "Versiones",
+    "versionN": "Versión {n}",
+    "errors": {
+      "folderExists": "Ya hay una carpeta con ese nombre aquí.",
+      "notEmpty": "La carpeta no está vacía. Mueve o elimina antes lo que contiene."
     }
+  },
+  "contracts": {
+    "lead": "Textos con campos que se rellenan con los datos de cada proyecto.",
+    "new": "Crear contrato",
+    "create": "Crear PDF",
+    "created": "Contrato guardado en el proyecto.",
+    "newTemplate": "Crear plantilla",
+    "template": "Plantilla",
+    "anyBrand": "Las dos marcas",
+    "inactive": "Inactiva",
+    "empty": "Aún no hay plantillas de contrato.",
+    "emptyBody": "Escribe el texto revisado por vuestro asesor y añade los campos que cambian en cada proyecto.",
+    "title": "Título del contrato",
+    "checkHelp": "Revisa el texto antes de crear el PDF. Lo que cambies aquí solo afecta a este contrato.",
+    "missing": "Faltan datos en el proyecto",
+    "bodyHelp": "Empieza una línea con «# » para un título y con «- » para un punto de lista. Deja una línea en blanco entre párrafos.",
+    "mergeFields": "Campos disponibles",
+    "mergeHelp": "Copia el código en el texto, donde deba aparecer el dato.",
+    "fields": {
+      "name": "Nombre de la plantilla",
+      "language": "Idioma del contrato",
+      "tradeName": "Marca",
+      "body": "Texto",
+      "active": "Se puede elegir en contratos nuevos"
+    },
+    "merge": {
+      "customer_name": "Nombre del cliente",
+      "customer_address": "Dirección del cliente",
+      "customer_email": "Correo del cliente",
+      "customer_vatNumber": "NIF-IVA del cliente",
+      "student_name": "Nombre del estudiante",
+      "student_dateOfBirth": "Fecha de nacimiento del estudiante",
+      "project_name": "Nombre del proyecto",
+      "project_price": "Precio fijo del proyecto, sin IVA",
+      "project_startDate": "Inicio del proyecto",
+      "project_endDate": "Fin del proyecto",
+      "company_legalName": "Nuestro nombre legal",
+      "company_tradeName": "Marca comercial",
+      "company_address": "Nuestra dirección",
+      "company_kvkNumber": "Número de KvK",
+      "company_vatNumber": "Nuestro BTW-id",
+      "company_iban": "Nuestro IBAN",
+      "today": "Fecha de hoy"
+    },
+    "errors": {
+      "unknownField": "Hay un campo que no existe. Compáralo con la lista de campos disponibles.",
+      "openField": "Aún queda un campo sin rellenar entre llaves. Escribe el dato o bórralo.",
+      "noSigning": "La firma electrónica no está configurada."
+    }
+  },
+  "subprocessors": {
+    "title": "Quién trata datos por nosotros",
+    "intro": "Usamos estos proveedores para gestionar nuestro trabajo. Cada uno recibe solo los datos que necesita para su función.",
+    "company": "Proveedor",
+    "purpose": "Para qué",
+    "data": "Qué datos",
+    "contact": "Para cualquier pregunta sobre tus datos:",
+    "list": {
+      "vercel": {
+        "purpose": "Alojamiento de la aplicación y de los archivos",
+        "data": "Todos los datos en tránsito y los documentos subidos"
+      },
+      "neon": {
+        "purpose": "Base de datos",
+        "data": "Fichas, proyectos, solicitudes, horas y facturas"
+      },
+      "resend": {
+        "purpose": "Envío de correos",
+        "data": "Nombre, dirección de correo y contenido del mensaje"
+      },
+      "anthropic": {
+        "purpose": "Lectura automática de justificantes de gasto",
+        "data": "El justificante, con los datos que aparezcan en él"
+      },
+      "mollie": {
+        "purpose": "Pagos en línea de facturas",
+        "data": "Importe, número de factura y los datos que introduces al pagar"
+      }
+    }
+  },
+  "offline": {
+    "title": "No hay conexión.",
+    "body": "Studex OS necesita internet para mostrar los datos al día. Lo que ya guardaste está a salvo.",
+    "retry": "Probar de nuevo"
+  },
+  "notFoundPage": {
+    "title": "No encontramos esta página.",
+    "body": "Puede que el registro se haya eliminado o que la dirección esté mal escrita.",
+    "home": "Ir al inicio"
+  },
+  "errorPage": {
+    "title": "Algo ha fallado.",
+    "body": "No hemos podido cargar esta página. Prueba otra vez en un momento.",
+    "retry": "Probar de nuevo"
   }
 }

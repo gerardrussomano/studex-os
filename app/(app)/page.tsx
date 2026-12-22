@@ -10,15 +10,18 @@ import { BrandFilter } from "@/components/layout/brand-filter";
 import { TaskList } from "@/components/tasks/task-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { HoursCard } from "@/components/dashboard/hours-card";
+import { MoneyCard } from "@/components/dashboard/money-card";
 import { Notice } from "@/components/ui/status";
 import { requireUser } from "@/lib/auth/session";
 import { getBrandFilter } from "@/lib/brand-filter";
 import { nextDeadline } from "@/lib/calendar/service";
-import { getCompany } from "@/lib/company";
 import { missingInvoiceFields } from "@/lib/company/completeness";
 import { LEAD_STAGES } from "@/lib/crm/constants";
 import { pipeline } from "@/lib/crm/service";
-import { daysUntil, formatDateLong, todayInAmsterdam } from "@/lib/format";
+import { moneySummary } from "@/lib/book/reports";
+import { getCompany, listTradeNames } from "@/lib/company";
+import { daysUntil, formatDateLong, formatMoney, todayInAmsterdam } from "@/lib/format";
 import { i18n } from "@/lib/i18n/server";
 import { getTranslations } from "next-intl/server";
 import { remindersForToday } from "@/lib/reminders/service";
@@ -27,14 +30,15 @@ import { addDays } from "@/lib/dates";
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const [{ t, locale }, rich, company, brand] = await Promise.all([
+  const [{ t, locale }, rich, company, brand, names] = await Promise.all([
     i18n(),
     getTranslations("dashboard"),
     getCompany(),
     getBrandFilter(),
+    listTradeNames(),
   ]);
   const today = todayInAmsterdam();
-  const [next, mine, delegated, reminders, leads] = await Promise.all([
+  const [next, mine, delegated, reminders, leads, money] = await Promise.all([
     nextDeadline(t, today, brand),
     listTasks({
       scope: "mine",
@@ -47,6 +51,7 @@ export default async function DashboardPage() {
     listTasks({ scope: "delegated", userId: user.id, state: "open", brand, limit: 5 }),
     remindersForToday(t, user.id),
     pipeline(brand),
+    moneySummary(today, names.find((n) => n.slug === brand)?.id),
   ]);
   const missing = missingInvoiceFields(company);
   const firstName = user.name?.split(" ")[0];
@@ -69,6 +74,17 @@ export default async function DashboardPage() {
               </Link>
             </Button>
           </div>
+        </Notice>
+      ) : null}
+      {money.kor ? (
+        <Notice tone="warning" title={t("dashboard.kor.title")} className="mb-8">
+          <p>
+            {t("dashboard.kor.body", {
+              amount: formatMoney(money.kor.cents),
+              limit: formatMoney(money.kor.limitCents),
+              percent: Math.floor((money.kor.cents * 100) / money.kor.limitCents),
+            })}
+          </p>
         </Notice>
       ) : null}
       <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -102,6 +118,7 @@ export default async function DashboardPage() {
               <ArrowLink href="/calendar?view=deadlines">{t("dashboard.allDeadlines")}</ArrowLink>
             </p>
           </section>
+          <HoursCard userId={user.id} today={today} />
           <Card>
             <CardHeader>
               <CardTitle>{t("dashboard.sections.pipeline")}</CardTitle>
@@ -131,6 +148,7 @@ export default async function DashboardPage() {
               <p className="text-text">{t("dashboard.empty.tasks")}</p>
             )}
           </Card>
+          <MoneyCard money={money} brand={brand} today={today} />
           {reminders.length ? (
             <Card>
               <CardHeader>

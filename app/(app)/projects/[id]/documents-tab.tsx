@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { ActionSelect } from "@/components/forms/action-select";
 import type { FormSection } from "@/components/forms/entity-form";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { FileList } from "@/components/files/file-list";
+import { Button } from "@/components/ui/button";
 import { UploadButton } from "@/components/files/upload-button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status";
@@ -18,11 +20,13 @@ const TONE = { missing: "warning", received: "info", approved: "ok" } as const;
 
 export async function DocumentsTab({ data }: { data: ProjectData }) {
   const student = data.contact?.kind === "student" ? data.contact : null;
-  const [{ t, locale }, docs, files] = await Promise.all([
+  const [{ t, locale }, docs, own, contracts] = await Promise.all([
     i18n(),
     student ? listStudentDocuments(student.id) : [],
     listEntityFiles("project", data.project.id),
+    listEntityFiles("contract", data.project.id),
   ]);
+  const files = [...own, ...contracts].sort((a, b) => +b.createdAt - +a.createdAt);
   const f = (k: string) => t(`projects.documents.${k}`);
   const uploads = docs.length
     ? await listEntityFiles(
@@ -137,12 +141,24 @@ export async function DocumentsTab({ data }: { data: ProjectData }) {
       <Card>
         <CardHeader>
           <CardTitle>{f("projectFiles")}</CardTitle>
-          <UploadButton
-            multiple
-            meta={{ purpose: "attach", entityType: "project", entityId: data.project.id }}
-          >
-            {t("files.upload")}
-          </UploadButton>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild variant="quiet" size="sm">
+              <Link href={`/documents?in=project:${data.project.id}`}>
+                {t("documents.folders")}
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link href={`/documents/contracts/new?project=${data.project.id}`}>
+                {t("contracts.new")}
+              </Link>
+            </Button>
+            <UploadButton
+              multiple
+              meta={{ purpose: "attach", entityType: "project", entityId: data.project.id }}
+            >
+              {t("files.upload")}
+            </UploadButton>
+          </div>
         </CardHeader>
         <FileList items={files} />
       </Card>

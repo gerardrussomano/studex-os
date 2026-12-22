@@ -18,7 +18,7 @@ import {
   todayInAmsterdam,
 } from "@/lib/format";
 import { i18n, pageTitle } from "@/lib/i18n/server";
-import { resolvePeriod } from "@/lib/period";
+import { FILING_PERIOD, resolvePeriod } from "@/lib/period";
 import { periodTitle } from "@/lib/period-title";
 import { getSetting } from "@/lib/settings";
 import type { Params } from "@/lib/ui/options";
@@ -26,7 +26,6 @@ import { FILLED_BOXES, VAT_BOXES } from "@/lib/vat/return";
 import { BookTabs } from "../book-tabs";
 
 export const generateMetadata = pageTitle("book.tabs.vat");
-const KIND = { monthly: "month", quarterly: "quarter", yearly: "year" } as const;
 
 export default async function VatPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
@@ -37,7 +36,7 @@ export default async function VatPage({ searchParams }: { searchParams: Promise<
   const period = resolvePeriod(
     { period: p.period },
     today,
-    KIND[await getSetting("vat.filingFrequency")],
+    FILING_PERIOD[await getSetting("vat.filingFrequency")],
   );
   const [{ report: r, kor, euCustomers }, deadline] = await Promise.all([
     vatReport(period),

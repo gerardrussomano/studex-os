@@ -17,6 +17,7 @@ import { db } from "@/lib/db";
 import { openBalances } from "@/lib/invoices/balances";
 import { getSetting } from "@/lib/settings";
 import { allocate, type VatCode } from "@/lib/vat";
+import { FILING_PERIOD, periodOf, resolvePeriod } from "@/lib/period";
 import { korOn, type KorPeriod } from "@/lib/vat/kor";
 import { buildVatReturn, reverseVat } from "@/lib/vat/return";
 
@@ -154,6 +155,8 @@ export async function profitAndLoss(r: Range) {
     ...names.map((n) => ({ id: n.id as string | null, name: n.name as string | null, ...zero() })),
     { id: null as string | null, name: null as string | null, ...zero() },
   ];
+  /** The same figures per trade name and month, under "id:month". */
+  const cells = new Map<string, PnlFigures>();
   const total = zero();
   const months: ({ key: string } & PnlFigures)[] = [];
   for (let d = startOfMonth(r.from); d <= r.to; d = addMonths(d, 1))
@@ -161,7 +164,11 @@ export async function profitAndLoss(r: Range) {
   const byCategory = new Map<string, Map<string | null, number>>();
   const book = (line: Line, tradeNameId: string | null, date: string, cents: number) => {
     add(total, line, cents);
-    add(columns.find((c) => c.id === tradeNameId) ?? columns.at(-1)!, line, cents);
+    const column = columns.find((c) => c.id === tradeNameId) ?? columns.at(-1)!;
+    add(column, line, cents);
+    const key = `${column.id}:${date.slice(0, 7)}`;
+    if (!cells.has(key)) cells.set(key, zero());
+    add(cells.get(key)!, line, cents);
     add(
       months.find((m) => m.key === date.slice(0, 7))!,
       line,
@@ -183,6 +190,7 @@ export async function profitAndLoss(r: Range) {
     columns,
     total,
     months,
+    cells,
     kor: korIn(kor, r),
     categories: categories
       .flatMap((c) => {
@@ -297,8 +305,10 @@ export async function turnover(year: number): Promise<number> {
 }
 
 /** Invoices waiting for money (after their credit notes), and how much of it is late. */
-export async function receivables(today: string) {
-  const open = (await openBalances()).filter((b) => b.openCents > 0);
+export async function receivables(today: string, tradeNameId?: string) {
+  const open = (await openBalances()).filter(
+    (b) => b.openCents > 0 && (!tradeNameId || b.invoice.tradeNameId === tradeNameId),
+  );
   const late = open.filter((b) => b.invoice.dueDate && b.invoice.dueDate < today);
   const sum = (list: typeof open) => list.reduce((n, b) => n + b.openCents, 0);
   return {
@@ -306,5 +316,46 @@ export async function receivables(today: string) {
     openCount: open.length,
     lateCents: sum(late),
     lateCount: late.length,
+  };
+}
+
+/** The money part of the dashboard, for one trade name or for all. VAT is always the whole company's. */
+export async function moneySummary(today: string, tradeNameId?: string) {
+  const year = resolvePeriod({}, today, "year");
+  const [frequency, kor] = await Promise.all([
+    getSetting("vat.filingFrequency"),
+    getSetting("vat.kor"),
+  ]);
+  const vatPeriod = resolvePeriod({}, today, FILING_PERIOD[frequency]);
+  const [pnl, open, vat, deadline, sold] = await Promise.all([
+    profitAndLoss(year),
+    receivables(today, tradeNameId),
+    vatReport(vatPeriod),
+    vatDeadline(vatPeriod.key!),
+    korOn(kor, today) && kor.thresholdCents ? turnover(Number(year.key)) : null,
+  ]);
+  const of = (keep: (month: string) => boolean) =>
+    pnl.months
+      .filter((m) => keep(m.key))
+      .map((m) => (tradeNameId ? pnl.cells.get(`${tradeNameId}:${m.key}`) : m))
+      .reduce(
+        (a, m) => ({ income: a.income + (m?.income ?? 0), costs: a.costs + (m?.costs ?? 0) }),
+        {
+          income: 0,
+          costs: 0,
+        },
+      );
+  const quarter = of((k) => periodOf("quarter", `${k}-01`) === periodOf("quarter", today));
+  return {
+    month: of((k) => k === today.slice(0, 7)).income,
+    quarter: quarter.income,
+    year: of(() => true).income,
+    costs: quarter.costs,
+    ...open,
+    vat: { period: vatPeriod, cents: vat.report.balance, kor: vat.kor, deadline },
+    kor:
+      sold !== null && sold * 100 >= kor.thresholdCents! * kor.warnAtPercent
+        ? { cents: sold, limitCents: kor.thresholdCents! }
+        : null,
   };
 }

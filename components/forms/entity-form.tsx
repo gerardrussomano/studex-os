@@ -53,6 +53,8 @@ export interface FieldDef {
   optional?: boolean;
   help?: string;
   placeholder?: string;
+  /** A textarea for a long text, such as a contract. */
+  tall?: boolean;
   /** Full width in the two-column grid. */
   wide?: boolean;
   /** Only shown while another field has one of these values. */
@@ -158,7 +160,14 @@ function FormField({
               </Select>
             );
           case "textarea":
-            return <Textarea {...p} placeholder={def.placeholder} {...ctx.register(name)} />;
+            return (
+              <Textarea
+                {...p}
+                placeholder={def.placeholder}
+                className={def.tall ? "min-h-[60vh]" : undefined}
+                {...ctx.register(name)}
+              />
+            );
           case "richtext":
             return (
               <Controller

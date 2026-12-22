@@ -26,21 +26,19 @@ export interface NavItem {
     | "documents"
     | "settings";
   icon: LucideIcon;
-  /** Phase in which the module is built (placeholder page until then). */
-  phase: number;
 }
 
 export const NAV: NavItem[] = [
-  { href: "/", key: "dashboard", icon: House, phase: 1 },
-  { href: "/contacts", key: "contacts", icon: Users, phase: 2 },
-  { href: "/projects", key: "projects", icon: FolderKanban, phase: 2 },
-  { href: "/tasks", key: "tasks", icon: SquareCheckBig, phase: 2 },
-  { href: "/calendar", key: "calendar", icon: CalendarDays, phase: 2 },
-  { href: "/time", key: "time", icon: Clock, phase: 3 },
-  { href: "/book", key: "book", icon: Receipt, phase: 4 },
-  { href: "/invoices", key: "invoices", icon: FileText, phase: 5 },
-  { href: "/documents", key: "documents", icon: Folder, phase: 5 },
-  { href: "/settings", key: "settings", icon: Settings, phase: 1 },
+  { href: "/", key: "dashboard", icon: House },
+  { href: "/contacts", key: "contacts", icon: Users },
+  { href: "/projects", key: "projects", icon: FolderKanban },
+  { href: "/tasks", key: "tasks", icon: SquareCheckBig },
+  { href: "/calendar", key: "calendar", icon: CalendarDays },
+  { href: "/time", key: "time", icon: Clock },
+  { href: "/book", key: "book", icon: Receipt },
+  { href: "/invoices", key: "invoices", icon: FileText },
+  { href: "/documents", key: "documents", icon: Folder },
+  { href: "/settings", key: "settings", icon: Settings },
 ];
 
 /** Bottom bar on phones: the four things done on the go, plus "Más". */

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
+import { assertFolder, parsePlace } from "@/lib/documents/service";
 import { UserError } from "@/lib/errors";
 import { addVersion, saveUpload } from "@/lib/files/service";
 import { MAX_UPLOAD_BYTES, RECEIPT_TYPES } from "@/lib/files/types";
@@ -40,13 +41,19 @@ export async function POST(req: Request) {
       revalidatePath("/", "layout");
       return NextResponse.json({ id: row.id, name: row.originalName });
     }
-    if (m.purpose === "attach" && !(m.entityType && m.entityId) && !m.folderId)
-      return jsonError("common.invalidField", 400);
+    if (m.purpose === "attach") {
+      if (!m.entityType || !m.entityId) return jsonError("common.invalidField", 400);
+      if (m.folderId) {
+        const place = parsePlace(`${m.entityType}:${m.entityId}`);
+        if (!place) return jsonError("common.invalidField", 400);
+        await assertFolder(place, m.folderId);
+      }
+    }
     const row = await saveUpload({
       ...base,
       entityType: m.purpose === "receipt" ? "expense" : m.entityType,
       entityId: m.purpose === "receipt" ? undefined : m.entityId,
-      folderId: m.folderId,
+      folderId: m.purpose === "receipt" ? undefined : m.folderId,
       allowed: m.purpose === "receipt" ? RECEIPT_TYPES : undefined,
     });
     await afterUpload(row, user.id);

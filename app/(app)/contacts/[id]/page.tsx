@@ -20,6 +20,7 @@ import { i18n } from "@/lib/i18n/server";
 import { nameOf } from "@/lib/ui/options";
 import { isUuid } from "@/lib/utils";
 import { deleteContactAction } from "../actions";
+import { PrivacyCard } from "./privacy-card";
 import { StageControl } from "../stage-control";
 
 type Props = { params: Promise<{ id: string }> };
@@ -233,6 +234,7 @@ export default async function ContactPage({ params }: Props) {
             </CardHeader>
             <FileList items={files} />
           </Card>
+          {c.anonymisedAt ? null : <PrivacyCard id={id} name={fullName(c)} />}
         </div>
         <Timeline subject={{ contactId: id }} />
       </div>

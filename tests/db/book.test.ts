@@ -23,7 +23,7 @@ import {
 } from "@/lib/book/expenses";
 import { deleteIncome, saveIncome } from "@/lib/book/income";
 import { saveMileage } from "@/lib/book/mileage";
-import { profitAndLoss, receivables, vatReport } from "@/lib/book/reports";
+import { moneySummary, profitAndLoss, receivables, turnover, vatReport } from "@/lib/book/reports";
 import { expenseSchema, incomeSchema, mileageSchema } from "@/lib/book/schemas";
 import { db } from "@/lib/db";
 import { translatorFor } from "@/lib/i18n/translator";
@@ -417,6 +417,26 @@ describe("reports", () => {
     expect(p.months.map((m) => m.key)).toEqual(["2027-01", "2027-02", "2027-03"]);
     expect(p.months.reduce((a, m) => a + m.result, 0)).toBe(188_650);
   });
+  it("sums up the money for the dashboard, for all or for one trade name", async () => {
+    const all = await moneySummary("2027-03-31");
+    expect(all).toMatchObject({
+      month: (await profitAndLoss({ from: "2027-03-01", to: "2027-03-31" })).total.income,
+      quarter: 200_000,
+      year: 200_000,
+      costs: 11_350,
+      kor: null,
+    });
+    expect(all.vat).toMatchObject({ period: { key: "2027-Q1" }, deadline: null });
+    expect(all.vat.cents).toBe(
+      (await vatReport({ from: "2027-01-01", to: "2027-03-31" })).report.balance,
+    );
+    const open = await receivables("2027-03-31");
+    expect(all).toMatchObject(open);
+    const one = await moneySummary("2027-03-31", faro);
+    expect(one).toMatchObject({ quarter: 100_000, costs: 0, openCents: 121_000 });
+    // The next quarter starts at zero; the year goes on.
+    expect(await moneySummary("2027-04-01")).toMatchObject({ month: 0, quarter: 0, year: 200_000 });
+  });
   it("puts the whole invoice in the VAT return of its date, paid or not", async () => {
     await invoice({ excl: 50_000, vat: 0, date: "2027-03-31", code: "reverse_charge_eu" });
     await invoice({ excl: 999, vat: 210, date: "2027-04-01" });
@@ -425,6 +445,30 @@ describe("reports", () => {
     expect(v.report.boxes["3b"].base).toBe(50_000);
     expect(v.euCustomers).toMatchObject([{ vatNumber: "DE123456789", baseCents: 50_000 }]);
     expect(v.report).toMatchObject({ due: 63_000, input: 2_100, balance: 60_900 });
+  });
+  it("warns when turnover nears the KOR threshold, only while the KOR applies", async () => {
+    const sold = await turnover(2027);
+    const value = (o: object) => ({
+      enabled: true,
+      since: null,
+      until: null,
+      thresholdCents: Math.floor(sold / 0.8),
+      warnAtPercent: 80,
+      exemptionText: {},
+      ...o,
+    });
+    const put = (o: object) =>
+      db
+        .insert(s.settings)
+        .values({ key: "vat.kor", value: value(o) })
+        .onConflictDoUpdate({ target: s.settings.key, set: { value: value(o) } });
+    await put({});
+    expect((await moneySummary("2027-03-31")).kor).toMatchObject({ cents: sold });
+    await put({ thresholdCents: sold * 2 });
+    expect((await moneySummary("2027-03-31")).kor).toBeNull();
+    await put({ enabled: false });
+    expect((await moneySummary("2027-03-31")).kor).toBeNull();
+    await db.delete(s.settings).where(eq(s.settings.key, "vat.kor"));
   });
   it("deducts no VAT under the KOR: the full amount is the cost", async () => {
     const base = { enabled: true, thresholdCents: null, warnAtPercent: 80, exemptionText: {} };
