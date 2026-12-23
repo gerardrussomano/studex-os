@@ -1,0 +1,9 @@
+node_modules
+.next
+db/migrations
+pnpm-lock.yaml
+styles/tokens.css
+lib/brand/tokens.generated.ts
+lib/brand/assets.generated.ts
+playwright-report
+test-results

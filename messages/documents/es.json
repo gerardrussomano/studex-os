@@ -1,0 +1,111 @@
+{
+  "types": {
+    "invoice": "Factura",
+    "credit_note": "Factura rectificativa",
+    "quote": "Presupuesto"
+  },
+  "draft": "Borrador",
+  "date": "Fecha",
+  "due": "Vencimiento",
+  "validUntil": "Válido hasta",
+  "service": "Prestación",
+  "customer": "Cliente",
+  "columns": {
+    "description": "Concepto",
+    "quantity": "Cantidad",
+    "price": "Precio",
+    "vat": "IVA",
+    "amount": "Importe"
+  },
+  "exemptShort": "Exento",
+  "reverseShort": "ISP",
+  "subtotal": "Base imponible",
+  "vatLine": "IVA {rate} % sobre {base}",
+  "total": "Total",
+  "totalNoVat": "Total",
+  "creditOf": "Rectifica la factura {number} del {date}.",
+  "terms": "Plazo de pago: {days} días.",
+  "pay": "Paga {amount} antes del {date} por transferencia a la cuenta {iban}, a nombre de {name}. Pon {number} como concepto.",
+  "payTitle": "Cómo pagar",
+  "refund": "Te devolveremos {amount}, o los descontaremos de lo que quede por pagar.",
+  "page": "Página {page} de {pages}",
+  "kvk": "KvK",
+  "vatNumber": "BTW-id",
+  "iban": "IBAN",
+  "exclVat": "Precios sin IVA.",
+  "quotePage": {
+    "title": "Presupuesto {number}",
+    "from": "De {name}",
+    "download": "Descargar en PDF",
+    "acceptTitle": "Aceptar el presupuesto",
+    "acceptBody": "Al aceptarlo, te enviaremos la factura con los datos de pago.",
+    "acceptBodyFree": "Al aceptarlo, te escribiremos con los siguientes pasos.",
+    "name": "Tu nombre y apellidos",
+    "accept": "Aceptar presupuesto",
+    "accepting": "Enviando…",
+    "confirm": "Acepto este presupuesto por {total}.",
+    "accepted": "Presupuesto aceptado.",
+    "acceptedBody": "{name} lo aceptó el {date}. Te escribiremos con los siguientes pasos.",
+    "expired": "Este presupuesto caducó el {date}. Escríbenos y te preparamos uno nuevo.",
+    "rejected": "Este presupuesto ya no está disponible. Escríbenos si tienes dudas.",
+    "questions": "¿Dudas? Escríbenos a {email}.",
+    "gone": "Este enlace no es válido. Pídenos uno nuevo."
+  },
+  "payPage": {
+    "title": "Factura {number}",
+    "open": "Queda por pagar",
+    "paid": "Factura pagada.",
+    "paidBody": "Hemos recibido el pago. Gracias.",
+    "processing": "Estamos comprobando el pago. Puede tardar unos minutos.",
+    "failed": "El pago no se ha completado. Puedes intentarlo otra vez.",
+    "online": "Pagar en línea",
+    "transfer": "Pagar por transferencia",
+    "beneficiary": "Beneficiario",
+    "reference": "Concepto",
+    "amount": "Importe",
+    "download": "Descargar la factura",
+    "error": "No hemos podido abrir la página de pago. Inténtalo otra vez o paga por transferencia.",
+    "credited": "Esta factura está anulada. No hay nada que pagar."
+  },
+  "errors": {
+    "name": "Escribe tu nombre y apellidos.",
+    "confirm": "Marca la casilla para aceptar.",
+    "busy": "Demasiados intentos. Espera unos minutos.",
+    "unexpected": "Algo ha fallado. Inténtalo otra vez.",
+    "retry": "Probar de nuevo"
+  },
+  "emails": {
+    "cta": {
+      "quote": "Ver y aceptar el presupuesto",
+      "invoice": "Ver y pagar la factura"
+    },
+    "quote_sent": {
+      "subject": "Presupuesto {number} de {tradeName}",
+      "body": "Hola, {name}:\n\nTe enviamos el presupuesto {number}, por un total de {total}. Es válido hasta el {validUntil}.\n\nPuedes verlo y aceptarlo en línea con el botón de abajo. También lo tienes adjunto en PDF.\n\nSi tienes dudas, responde a este correo.\n\nUn saludo,\n{tradeName}"
+    },
+    "invoice_sent": {
+      "subject": "Factura {number} de {tradeName}",
+      "body": "Hola, {name}:\n\nTe enviamos la factura {number}, por un total de {total}. Vence el {dueDate}.\n\nLa tienes adjunta en PDF, con los datos para pagarla.\n\nSi tienes dudas, responde a este correo.\n\nUn saludo,\n{tradeName}"
+    },
+    "credit_note_sent": {
+      "subject": "Factura rectificativa {number} de {tradeName}",
+      "body": "Hola, {name}:\n\nTe enviamos la factura rectificativa {number}, por {total}. La tienes adjunta en PDF.\n\nSi tienes dudas, responde a este correo.\n\nUn saludo,\n{tradeName}"
+    },
+    "overdue_first": {
+      "subject": "Recordatorio: factura {number}",
+      "body": "Hola, {name}:\n\nLa factura {number} venció el {dueDate} y quedan {open} por pagar. Quizá se te ha pasado.\n\nSi ya la has pagado, no hace falta que hagas nada.\n\nUn saludo,\n{tradeName}"
+    },
+    "overdue_second": {
+      "subject": "Segundo recordatorio: factura {number}",
+      "body": "Hola, {name}:\n\nTodavía no hemos recibido el pago de la factura {number}, que venció el {dueDate}. Quedan {open} por pagar.\n\nPágala esta semana, por favor. Si hay algún problema, responde a este correo y buscamos una solución.\n\nUn saludo,\n{tradeName}"
+    },
+    "overdue_final": {
+      "subject": "Último recordatorio: factura {number}",
+      "body": "Hola, {name}:\n\nLa factura {number} venció el {dueDate} y siguen pendientes {open}, a pesar de nuestros recordatorios.\n\nPágala en los próximos 7 días o responde a este correo para acordar cómo hacerlo.\n\nUn saludo,\n{tradeName}"
+    }
+  },
+  "lines": {
+    "projectHours": "{name}: horas de trabajo",
+    "hours": "Horas de trabajo"
+  }
+}

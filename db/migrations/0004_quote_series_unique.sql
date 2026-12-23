@@ -1,0 +1,1 @@
+ALTER TABLE "quotes" ADD CONSTRAINT "quotes_series_unique" UNIQUE("trade_name_id","series_year","sequence_number");

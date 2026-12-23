@@ -1,0 +1,105 @@
+# Decisions and assumptions
+
+PROMPT.md asks for questions whose answers change the data model. Phase 1 ran without a round-trip, so these are the assumptions taken, each designed to be cheap to change. **Please confirm or correct them before Phase 2.**
+
+## Data model
+
+1. **Legal form is a setting, not a constant.** `company.legal_form` is `eenmanszaak` (default) or `vof`. Phase 1 assumes the two founders run one eenmanszaak; if it is a VOF, profit split and per-partner tax screens change in Phase 4 but the tables don't. `users.is_partner` marks who counts as an owner.
+2. **One company, two trade names.** `company` is a single row (id = 1, enforced by a check). Studex and Faro are rows in `trade_names`, each with its own brand key, document language, sender address, payment terms, footer, email templates and number series. The IBAN and KvK are shared (company level).
+3. **Customer = contact OR organisation** (exactly one, enforced by check constraints on quotes, invoices and projects). The **payer** (parent, sponsor, company) is a separate contact/organisation referenced from the student, so invoices can go to the payer while the project stays with the student.
+4. **Numbering:** one gapless series per trade name × document kind (invoice, credit note, quote) × year, e.g. `STX-2027-0001`, `STX-CN-2027-0001`, `FARO-2027-0001`. Numbers are taken inside the transaction that issues the document (row lock via upsert), so a rollback never leaves a gap. The next number can be edited in Settings **only until the first document of that year is issued**.
+5. **Credit notes, not edits.** Issued invoices are immutable at database level (triggers); corrections are credit notes referencing the original.
+6. **EUR only.** All money is integer cents; no currency column.
+7. **Tax values are data, not code.** Tax rules (deadlines, reminders) live in `tax_rules` with yearly overrides; thresholds and rates that PROMPT.md says not to invent (the KOR threshold, the mileage rate per km) are seeded as **empty** settings and shown as "Por rellenar" in Settings → Fiscal until you fill them in.
+8. **Expenses, expense files and the audit log can't be deleted** (triggers), to keep the 7-year retention trail. User-facing records use soft deletes (`deleted_at`).
+9. **Students are contacts** with student fields (programme, intake, language certificates) rather than a separate table, so a student who becomes a paying client keeps one record.
+
+## Application
+
+10. **Two-email allow-list** is enforced in three places: the Auth.js `signIn` callback, `getCurrentUser()` on every server render/action (a session for a removed email stops working), and `ALLOWED_EMAILS` validation (max two) at boot.
+11. **JWT sessions** (not database sessions) so the proxy can check auth without a DB round-trip; the user row is still re-read per request.
+12. **Test sign-in:** a Credentials provider gated by `E2E_AUTH_SECRET` lets Playwright sign in. It only accepts allow-listed emails, needs a secret of at least 32 characters compared in constant time, and the app refuses to start if the variable is set on any Vercel deployment (previews included).
+13. **No locale in URLs.** The interface language (es/ca/en) is a per-user preference stored on the user, so it follows them to every device (a cookie covers the signed-out login page); documents have their own language per trade name/customer (es/en/nl).
+14. **`cacheComponents` is off** for now: every page is per-user and dynamic. Looked at again in Phase 6: still so, because nothing here can be shared between visitors.
+15. **shadcn-style primitives were written by hand** in `components/ui` from the brand component specs (the shadcn registry isn't reachable from the build environment). They use the same CSS variable names, so the shadcn CLI can be added later.
+16. **Native `<select>`** is used for selects (accessible on mobile, no custom popover) until a module needs search-as-you-type.
+17. **Single-key shortcut.** `N` opens quick add; each user can switch single-key shortcuts off in Perfil (WCAG 2.1.4).
+18. **Status extension tokens.** The brand palette has no warning/overdue/info colours or tinted backgrounds, which the calendar layers and invoice states need. They were added to `brand/studex/tokens.json` marked `"extension": true`, all meeting AA on white. Status is never shown by colour alone (always text + icon).
+
+## Phase 2: CRM, projects, tasks, calendar
+
+19. **One cron endpoint** (`/api/cron/daily`, Bearer `CRON_SECRET`) is scheduled every hour from 06:00 to 18:00 UTC, because Vercel Cron has no time zones and may be up to an hour late. The first run of the day updates the calendar, every run sends the reminders due within the hour, and the first at or after the hour set in Ajustes sends the digests. Each step is recorded in `cron_runs`, so a retry never sends twice.
+20. **Generated reminders** (tax, student deadlines, expiring documents) carry a source key, so recalculating moves them instead of duplicating them. They fire at 08:00 Amsterdam and count from the working day before when a deadline falls on a weekend or holiday. Nothing is created for dates already past.
+21. **Official tax lead times are shared:** changing the days for one official rule changes them all. Entering a provisional assessment turns that rule on.
+22. **All-day tasks** are stored at 12:00 Amsterdam, so a change of summer time never moves them to another day.
+23. **The iCal address is shown once;** only its hash is stored. Creating a new one stops the old one.
+24. **CSV import** skips rows whose email already exists, takes up to 1,000 rows, and saves all of them or none. The payer column is exported for reading only.
+25. **Winning a lead creates one project** unless there is an active or paused one. Losing needs a reason. A business contact with an organisation is won for the organisation.
+26. **Calendar layers** differ by shape as well as colour. The task board shows finished tasks for 14 days.
+27. **A project gets its template's tasks once,** when the template (or the service it belongs to) is chosen. Editing the template later changes new projects only.
+28. **Deadlines don't disappear when their date passes:** open official and student deadlines stay under "Plazos vencidos", on the dashboard and in the daily email until ticked. Reminders are cancelled as soon as their deadline is done or gone, and come back if it is reopened.
+29. **VAT returns with the KOR active** stay in the calendar by default; a switch in the rule turns them off. Confirm with the accountant.
+
+## Phase 3: time tracking
+
+30. **One running timer per person, kept on the server,** so every device shows it. Starting another saves the running one first. A timer that has run for over 24 hours must have its start corrected or be discarded. An entry belongs to the day it started.
+31. **Billable follows the project:** hours are billable by default only on projects charged by the hour, since a fixed price already includes the work. Each entry can say otherwise. The rate is copied into the entry, so changing the project's rate later changes nothing already logged.
+32. **An entry with a project takes its customer from the project.** Hours on an invoice can't be changed or deleted.
+33. **Timesheet cells** can be typed over when they hold one plain entry. Several entries, or one with start and end times, are edited in the list.
+34. **The hours projection** is the average pace since 1 January (or the company's start date, if later) and is shown after 14 days. It is labelled as an estimate to check with the accountant.
+35. **Company book, two views of the same money.** Results (P&L) count income on the day it is received and costs by the date of the receipt, excluding VAT. The VAT return counts sales by invoice date, paid or not, and purchases by receipt date. Confirm with the accountant which system the company uses.
+36. **Partial payments** are split into net and VAT in proportion to the invoice, with a running total so the parts always add up to the invoice.
+37. **Under the KOR** costs count including VAT and no input VAT is deducted.
+38. **Costs without a trade name are shared** and get their own column in the results instead of being divided between Studex and Faro.
+39. **VAT boxes the app fills:** 1a, 1b, 1e, 3b and 4b, plus 5a and 5b. The rest show a dash and are filled in by hand. Purchases with EU reverse charge appear in 4b at the standard rate and are deducted in 5b. Exempt sales go in no box and are reported separately with a warning about partial deduction.
+40. **Expenses are never deleted, only archived.** Registered receipts are kept for the retention period (7 years after the end of the year). A receipt that was uploaded and never registered can be removed. A likely duplicate is a warning, not an error.
+41. **Mileage** keeps the rate of the day it was logged. No rate is preset: the app asks for it. It is a cost in the results, separate from reimbursements.
+42. **Receipt reading** only fills empty fields, is always confirmed by a person and is limited to 40 readings an hour per person. Without `ANTHROPIC_API_KEY` the button doesn't appear.
+43. **Bank import** recognises ING, Rabobank, ABN AMRO, bunq and Revolut Business CSVs and maps any other by column name. Transactions are deduplicated, so overlapping files are safe. A link is automatic only when amount and name (or invoice number) agree and no other candidate is within 14 days. "Set aside" is for transfers, tax payments and private money.
+44. **Accountant export:** one ZIP per period with CSVs, receipts and invoice PDFs, named so each row in the expenses CSV points to its files.
+45. **KOR has dates** (from / until), so switching it on never rewrites earlier periods. Each expense and invoice follows the rules of its own date. A period partly under the KOR still gets a VAT return in the calendar. Under the KOR, EU reverse-charge VAT is a cost because it can't be deducted.
+46. **Open amount of an invoice** = total + its credit notes - payments. A credit note is only a debt to the customer for the part that was already paid.
+47. **Other income is entered as received, VAT included**, so it always equals the bank amount.
+48. **An import can be undone** while none of its transactions is linked. Supplier matching ignores legal forms and countries ("Google Ireland Limited" matches on "Google").
+49. **Manual EU income** without a customer VAT number appears in the ICP list as "VAT number missing" instead of being left out.
+
+## Phase 5: quotes and invoices
+
+50. **An invoice follows the KOR rules of its issue date.** Under the KOR every line is exempt and the document carries the exemption line from Settings. Confirm with the accountant how lines that are exempt for another reason should be worded.
+51. **Nothing is issued while something is missing.** The page lists what the law asks for (company details, customer address, date of the service, a customer VAT number for a reverse charge, the legal line in the document's language) and links to where to fill it in.
+52. **Quotes get their number when they are sent,** not when they are drafted. If the email fails, the number stays with that quote and sending again uses it.
+53. **A credit note keeps the customer and VAT rates of its invoice** and can't credit more than what is left of it. When an invoice is credited in full, its hours, instalment and quote can be invoiced again.
+54. **Instalments by percentage** are worked out on the running total of the project price excluding VAT, so the parts always add up to the price.
+55. **Reminders for late invoices:** only the latest stage reached goes out, once, and only for invoices that were really sent. They can be paused per invoice.
+56. **Recurring invoices** keep their day of the month (31 January, 28 February, 31 March). Each prepares a draft, issues or issues and sends, as chosen. If something is missing, a draft stays behind with a notification.
+57. **Public links** (`/q/…`, `/pay/…`) are signed with `AUTH_SECRET`. Changing that secret stops every link already sent. Accepting a quote stores the name, the time and the IP address.
+58. **Mollie** tells us only that "something changed"; the app then reads the payment back with its own key and records the difference, so repeated or out-of-order messages do no harm and refunds are recorded too. The code was written against Mollie's official client types and tested with a stand-in, not with the live service. Without `MOLLIE_API_KEY` the pay page shows only the bank details.
+59. **Bizum** is a method in Mollie's API, marked beta. Mollie's help centre asks for a Spanish business bank account, so ask Mollie whether a Dutch company qualifies before promising it.
+60. **PDFs are stored when issued.** Without file storage (`BLOB_READ_WRITE_TOKEN` on Vercel) they are made each time from the frozen data, and stored by the hourly run once storage exists.
+61. **One database connection per server on Vercel.** Code inside a transaction must never use another connection. `pnpm test:pool` runs the database tests with one connection to catch it.
+
+62. **A sent quote keeps the customer and company data of that day.** Sending a changed copy to the same customer withdraws the earlier version. Drafts that already have a number are withdrawn, not deleted. A quote of €0 can be accepted and makes no invoice.
+63. **The last credit note of an invoice takes exactly the VAT that is left**, so rounding never leaves a cent open.
+64. **Hours without a rate can't be invoiced.** They are shown as such, so the rate is filled in first.
+65. **An automatic invoice that is interrupted** is picked up by the next hourly run. Saving an ended or paused agreement doesn't start it again.
+
+## Phase 6: dashboard, documents, privacy
+
+66. **Dashboard money** uses the same figures as the company book: income is what was received, excluding VAT; expenses are by receipt date and include mileage. With a trade name chosen, shared expenses are left out. The estimated VAT is always for the whole company and follows the filing frequency in Settings.
+67. **The KOR warning** appears only while the KOR is on and a threshold is filled in. No threshold is preset.
+68. **Documents are organised by customer or project.** Quotes, invoices and student documents show up there too, but only uploaded files and contracts can be renamed or moved. Folders can be deleted once empty.
+69. **Contracts:** the app ships no contract text. A template is plain text with fields; the filled-in text is shown and can be changed before the PDF is made. A field that is still open stops it.
+70. **E-signing hook:** `lib/contracts/signing.ts` defines what a provider must do, and `generated_documents` has the columns for it. No provider is connected.
+71. **Anonymising** keeps issued invoices, numbered quotes, payments, their PDFs, the contracts of invoiced projects, and hours without the name. It is refused while there are active projects, open invoices, drafts or recurring invoices. It also blanks the old values in the audit log, through a database switch only that action uses.
+72. **Deleting a contact** hides it; the data stays until it is anonymised. Settings lists the people this applies to.
+73. **The full export** leaves out sign-in data, link tokens and storage paths.
+74. **Sub-processors:** the page lists the five providers of the plan. Google isn't on it: it only signs in the two founders. If a founder subscribes to the calendar feed from Google or Apple, the names in it reach that company too.
+75. **Installable app:** the service worker stores only the "no connection" page, so no customer data stays on a phone. There is no offline editing.
+76. **An anonymised contact is closed.** No new files, notes or stage changes: they would hold personal data that can't be erased again from the app.
+77. **Contracts only print characters the brand's fonts have.** Others are named when saving, instead of coming out as a different sign.
+78. **Only our own screens are installable.** Customers' links and the sub-processors page have no manifest or service worker.
+
+## Open items
+
+- **Logos**: Studex uses the PNG logo and the icon from studexconsulting.eu. The Studex SVGs and all Faro logos are still missing (placeholders). Drop them into `brand/<name>/logos` and run `pnpm tokens`.
+- **Seed data** (company name, KvK, addresses, the two users) is fictional; edit it in Settings.
