@@ -22,7 +22,7 @@ export async function notify(n: {
   type: NotificationType;
   message?: string;
   /** Values for notifications.<type>.title / .body */
-  values: Record<string, string>;
+  values: Record<string, string | number>;
   href: string;
   actorId?: string | null;
 }) {

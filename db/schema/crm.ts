@@ -120,6 +120,8 @@ export const contacts = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     deletedAt: deletedAt(),
+    /** Enquiry nearing its retention limit: the day it is erased, once both founders were told. */
+    eraseOn: date("erase_on"),
     /** GDPR: personal fields wiped; invoices stay for tax law. */
     anonymisedAt: timestamp("anonymised_at", { withTimezone: true }),
   },

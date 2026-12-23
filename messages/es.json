@@ -372,6 +372,11 @@
       "deletedBody": "Ya no salen en las listas, pero sus datos siguen guardados hasta que los anonimices.",
       "deletedOn": "Eliminado el {date}",
       "noneDeleted": "No queda ninguno por anonimizar.",
+      "dueTitle": "Consultas que se borrarán",
+      "dueBody": "Quien consulta y no llega a ser cliente se borra 12 meses después del último contacto. Para conservar sus datos, registra un contacto nuevo; si ya es cliente, márcalo como ganado.",
+      "dueOn": "Se borra el {date}",
+      "dueHeld": "En espera: cierra antes sus presupuestos, borradores y facturas recurrentes.",
+      "dueNone": "Ahora mismo no hay ninguna.",
       "processorsBody": "Esta página es pública. Puedes enlazarla desde vuestra política de privacidad.",
       "processorsLink": "Ver la página pública"
     }
@@ -1077,6 +1082,10 @@
       "reminder_due": {
         "title": "Aviso: {title}",
         "body": "{detail}"
+      },
+      "retention_due": {
+        "title": "{count, plural, one {Una consulta se borrará pronto} other {# consultas se borrarán pronto}}",
+        "body": "La primera, el {date}. Llevan unos 12 meses sin contacto. Revisa la lista si quieres conservar alguna."
       },
       "quote_accepted": {
         "title": "{name} ha aceptado el presupuesto {number}",

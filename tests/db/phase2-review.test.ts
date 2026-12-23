@@ -384,7 +384,7 @@ describe("reminders of your own", () => {
   it("one that fails to deliver stays open for the next run and doesn't block the others", async () => {
     await saveReminder(own({ title: "Falla", time: "08:00", userId: null }), ana);
     await saveReminder(own({ title: "Va bien", time: "08:01", userId: null }), ana);
-    const deliver = vi.fn(async (n: { values: Record<string, string> }) => {
+    const deliver = vi.fn(async (n: { values: Record<string, string | number> }) => {
       if (n.values.title === "Falla") throw new Error("db down");
     });
     await expect(sendDueReminders(new Date(`${TODAY}T10:00:00Z`), deliver)).rejects.toThrow();

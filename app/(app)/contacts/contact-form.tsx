@@ -65,6 +65,7 @@ export async function ContactForm({
     "leadStageChangedAt",
     "customerSince",
     "deletedAt",
+    "eraseOn",
     "anonymisedAt",
     "leadStage",
     "lostReason",

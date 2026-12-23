@@ -372,6 +372,11 @@
       "deletedBody": "They no longer appear in the lists, but their data is kept until you anonymise it.",
       "deletedOn": "Deleted on {date}",
       "noneDeleted": "None left to anonymise.",
+      "dueTitle": "Enquiries due for deletion",
+      "dueBody": "Someone who enquires but never becomes a customer is erased 12 months after the last contact. To keep their data, log a new contact; if they are a customer, mark them as won.",
+      "dueOn": "Erased on {date}",
+      "dueHeld": "On hold: first close their quotes, drafts and recurring invoices.",
+      "dueNone": "None right now.",
       "processorsBody": "This page is public. You can link to it from your privacy policy.",
       "processorsLink": "View the public page"
     }
@@ -1077,6 +1082,10 @@
       "reminder_due": {
         "title": "Reminder: {title}",
         "body": "{detail}"
+      },
+      "retention_due": {
+        "title": "{count, plural, one {One enquiry will be erased soon} other {# enquiries will be erased soon}}",
+        "body": "The first on {date}. There has been no contact for about 12 months. Check the list if you want to keep any."
       },
       "quote_accepted": {
         "title": "{name} accepted quote {number}",

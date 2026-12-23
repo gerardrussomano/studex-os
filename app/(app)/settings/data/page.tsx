@@ -8,6 +8,7 @@ import { fullName } from "@/lib/crm/name";
 import { formatDateLong } from "@/lib/format";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import { deletedContacts } from "@/lib/privacy/anonymise";
+import { erasuresDue } from "@/lib/privacy/retention";
 import { pageParam, type Params, readParams } from "@/lib/ui/options";
 import { anonymiseAction } from "./actions";
 
@@ -16,7 +17,11 @@ export const generateMetadata = pageTitle("settings.nav.data");
 export default async function DataPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireUser();
   const p = await readParams(searchParams);
-  const [{ t, locale }, deleted] = await Promise.all([i18n(), deletedContacts(pageParam(p.page))]);
+  const [{ t, locale }, deleted, due] = await Promise.all([
+    i18n(),
+    deletedContacts(pageParam(p.page)),
+    erasuresDue(),
+  ]);
   return (
     <div className="grid max-w-[52rem] gap-6">
       <Card>
@@ -27,6 +32,31 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
         <Button asChild>
           <a href="/api/export/all">{t("settings.data.export")}</a>
         </Button>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("settings.data.dueTitle")}</CardTitle>
+        </CardHeader>
+        <p className="mb-5">{t("settings.data.dueBody")}</p>
+        {due.length ? (
+          <ul className="border-t border-line">
+            {due.map((c) => (
+              <li key={c.id} className="border-b border-line py-3">
+                {c.deletedAt ? (
+                  <p className="font-medium text-navy-ink">{fullName(c)}</p>
+                ) : (
+                  <ArrowLink href={`/contacts/${c.id}`}>{fullName(c)}</ArrowLink>
+                )}
+                <p className="text-sm">
+                  {t("settings.data.dueOn", { date: formatDateLong(c.eraseOn, locale) })}
+                </p>
+                {c.held ? <p className="text-sm">{t("settings.data.dueHeld")}</p> : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="font-medium text-navy-ink">{t("settings.data.dueNone")}</p>
+        )}
       </Card>
       <Card>
         <CardHeader>

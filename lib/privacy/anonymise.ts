@@ -86,8 +86,14 @@ async function blockers(tx: Tx, { contact, projects: theirs }: PersonScope) {
  * Anonymises a person (GDPR art. 17) and can't be undone. What tax law asks us to
  * keep stays as it is: issued invoices, numbered quotes, payments and their PDFs,
  * the contracts of invoiced projects, and the hours (without the name).
+ * Without a user it is the retention job; its `guard` can still call it off once
+ * the person is locked.
  */
-export async function anonymiseContact(contactId: string, userId: string) {
+export async function anonymiseContact(
+  contactId: string,
+  userId: string | null,
+  guard?: (tx: Tx) => Promise<void>,
+) {
   await db.transaction(async (tx) => {
     const [locked] = await tx
       .select()
@@ -95,6 +101,7 @@ export async function anonymiseContact(contactId: string, userId: string) {
       .where(eq(contacts.id, contactId))
       .for("update");
     if (!locked || locked.anonymisedAt) throw new UserError("common.notFound");
+    await guard?.(tx);
     const scope = (await personScope(tx, contactId))!;
     await blockers(tx, scope);
 
@@ -130,6 +137,7 @@ export async function anonymiseContact(contactId: string, userId: string) {
         organisationId: null,
         lostReason: locked.lostReason === null ? null : "–",
         notes: null,
+        eraseOn: null,
         anonymisedAt: new Date(),
       })
       .where(eq(contacts.id, contactId));
@@ -322,7 +330,13 @@ export async function anonymiseContact(contactId: string, userId: string) {
       );
     await tx.execute(sql`set local studex.anonymise = 'off'`);
     await recordAudit(
-      { userId, action: "anonymise", entityType: "contact", entityId: contactId },
+      {
+        userId,
+        action: "anonymise",
+        entityType: "contact",
+        entityId: contactId,
+        after: guard ? { reason: "retention" } : null,
+      },
       tx,
     );
 

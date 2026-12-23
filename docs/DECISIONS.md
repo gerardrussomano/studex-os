@@ -111,6 +111,13 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 
 86. **Invoices prepared by an assistant** are made out to the customer's payer when there is one, as everywhere in the app. Amounts take at most two decimals; more is refused instead of rounded.
 
+## Retention (after phase 6)
+
+87. **Enquiries are erased 12 months after the last contact**, as the privacy policy promises (GDPR art. 5(1)(e); Dutch law, the AVG and UAVG, sets no fixed term for them). Last contact is the latest logged note, email, call or meeting, change of stage or quote sent, or else the day the person was added. An enquiry is anyone with a lead stage, any student or parent, and any deleted contact, who never became a customer.
+88. **Customers are never erased by the job:** anyone won, with a project or application (deleted ones too), an issued invoice or an accepted quote, and the contact people of such an organisation. Invoices and the books keep the 7 years of Dutch tax law (AWR art. 52).
+89. **Nobody is erased without 14 days' notice** to the founders (in the app and by email, without names) and a place on the list in Settings > Data. New contact restarts the 12 months. An open quote, a draft or a recurring invoice puts it on hold, and the list says so.
+90. **Families count together:** contact with a parent who pays keeps the student's enquiry alive and the other way round, and the parent goes once no child is left. A parent of a customer stays, and so does every student whose payer is a customer, because the project may be in the parent's name only. A brother or sister who only enquired is then erased by hand.
+
 ## Open items
 
 - **Logos**: Studex uses the PNG logo and the icon from studexconsulting.eu. The Studex SVGs and all Faro logos are still missing (placeholders). Drop them into `brand/<name>/logos` and run `pnpm tokens`.

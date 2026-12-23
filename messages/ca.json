@@ -372,6 +372,11 @@
       "deletedBody": "Ja no surten a les llistes, però les seves dades continuen desades fins que les anonimitzis.",
       "deletedOn": "Eliminat el {date}",
       "noneDeleted": "No en queda cap per anonimitzar.",
+      "dueTitle": "Consultes que s'esborraran",
+      "dueBody": "Qui consulta i no arriba a ser client s'esborra 12 mesos després de l'últim contacte. Per conservar-ne les dades, registra un contacte nou; si ja és client, marca'l com a guanyat.",
+      "dueOn": "S'esborra el {date}",
+      "dueHeld": "En espera: tanca abans els seus pressupostos, esborranys i factures recurrents.",
+      "dueNone": "Ara mateix no n'hi ha cap.",
       "processorsBody": "Aquesta pàgina és pública. La pots enllaçar des de la vostra política de privacitat.",
       "processorsLink": "Mostra la pàgina pública"
     }
@@ -1077,6 +1082,10 @@
       "reminder_due": {
         "title": "Avís: {title}",
         "body": "{detail}"
+      },
+      "retention_due": {
+        "title": "{count, plural, one {Una consulta s''esborrarà aviat} other {# consultes s''esborraran aviat}}",
+        "body": "La primera, el {date}. Fa uns 12 mesos que no hi ha contacte. Revisa la llista si en vols conservar alguna."
       },
       "quote_accepted": {
         "title": "{name} ha acceptat el pressupost {number}",
