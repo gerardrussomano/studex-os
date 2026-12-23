@@ -17,7 +17,10 @@ const nextConfig: NextConfig = {
   // Bank statements are up to 4 MB; Vercel takes 4.5 MB a request.
   experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   outputFileTracingIncludes: {
-    "/**": ["node_modules/@fontsource/*/files/*-latin*-normal.woff"],
+    "/**": [
+      "node_modules/@fontsource/*/files/*-latin*-normal.woff",
+      "public/brand/studex/studex-logo.png",
+    ],
   },
   turbopack: {
     rules: {

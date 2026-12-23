@@ -101,5 +101,5 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 
 ## Open items
 
-- **Logos**: `brand/*/logos` contains no files yet; placeholders render instead. Drop the SVGs in and run `pnpm tokens`.
+- **Logos**: Studex uses the PNG logo and the icon from studexconsulting.eu. The Studex SVGs and all Faro logos are still missing (placeholders). Drop them into `brand/<name>/logos` and run `pnpm tokens`.
 - **Seed data** (company name, KvK, addresses, the two users) is fictional; edit it in Settings.

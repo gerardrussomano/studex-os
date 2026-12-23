@@ -3,7 +3,8 @@ export const brandAssets = {
   "studex": {
     "studex-logo-navy.svg": false,
     "studex-logo-white.svg": false,
-    "studex-mark.svg": false,
+    "studex-logo.png": true,
+    "studex-mark.svg": true,
     "arrow.svg": false
   },
   "faro": {

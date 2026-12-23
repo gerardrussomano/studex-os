@@ -1,6 +1,7 @@
 import "server-only";
 import path from "node:path";
-import { Font, Path, Rect, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
+import { Font, Image, Path, Rect, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
+import { brandAssets } from "@/lib/brand/assets.generated";
 import { brandThemes } from "@/lib/brand/tokens.generated";
 
 export type PdfBrand = keyof typeof brandThemes;
@@ -157,7 +158,7 @@ export function pdfTheme(brand: PdfBrand) {
   };
 }
 
-/** Drawn until the real SVG logos are dropped into brand/<name>/logos (see README). */
+/** The logo file, or a drawing while brand/<name>/logos has none (see README). */
 export function PdfLogo({ theme }: { theme: PdfTheme }) {
   if (theme.brand === "faro") {
     const c = brandThemes.faro.colors;
@@ -180,6 +181,14 @@ export function PdfLogo({ theme }: { theme: PdfTheme }) {
       </View>
     );
   }
+  if (brandAssets.studex["studex-logo.png"])
+    return (
+      // eslint-disable-next-line jsx-a11y/alt-text -- a PDF image has no alt
+      <Image
+        src={path.join(process.cwd(), "public/brand/studex/studex-logo.png")}
+        style={{ width: 112, height: 33.8 }}
+      />
+    );
   const c = brandThemes.studex.colors;
   return (
     <View style={{ flexDirection: "row", alignItems: "center" }}>

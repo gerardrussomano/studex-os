@@ -40,7 +40,13 @@ writeFileSync(
 );
 
 const expected: Record<string, string[]> = {
-  studex: ["studex-logo-navy.svg", "studex-logo-white.svg", "studex-mark.svg", "arrow.svg"],
+  studex: [
+    "studex-logo-navy.svg",
+    "studex-logo-white.svg",
+    "studex-logo.png",
+    "studex-mark.svg",
+    "arrow.svg",
+  ],
   faro: [
     "faro-logo-day.svg",
     "faro-logo-night.svg",

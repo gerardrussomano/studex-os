@@ -2,7 +2,7 @@ import { brandAssets } from "@/lib/brand/assets.generated";
 import { cn } from "@/lib/utils";
 
 /**
- * Studex logo. Uses the real SVGs from brand/studex/logos when present
+ * Studex logo. Uses the real SVGs from brand/studex/logos when present, else the PNG
  * (copied to /public/brand/studex by `pnpm tokens`). Until then a clearly
  * marked PLACEHOLDER is drawn: the mark (sky arrow on a navy rounded square)
  * plus the word "studex". Replace by dropping the SVGs into brand/studex/logos.
@@ -24,6 +24,23 @@ export function StudexLogo({
     return (
       // eslint-disable-next-line @next/next/no-img-element -- static SVG logo, no optimisation needed
       <img src={`/brand/studex/${file}`} alt={label} className={cn("h-14 w-auto", className)} />
+    );
+  }
+  if (brandAssets.studex["studex-logo.png"]) {
+    // The brand notes allow turning the PNG white this way until the white SVG is here.
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- small static logo
+      <img
+        src="/brand/studex/studex-logo.png"
+        alt={label}
+        width={480}
+        height={145}
+        className={cn(
+          "h-10 w-auto self-start",
+          variant === "white" && "brightness-0 invert",
+          className,
+        )}
+      />
     );
   }
   return (
