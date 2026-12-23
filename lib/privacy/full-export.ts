@@ -9,7 +9,14 @@ import { db } from "@/lib/db";
 import { readFileContent } from "@/lib/files/service";
 
 /** Sign-in data and counters: of no use elsewhere, and a risk in a downloaded file. */
-const SKIPPED = new Set(["accounts", "sessions", "verification_tokens", "rate_limits"]);
+const SKIPPED = new Set([
+  "accounts",
+  "sessions",
+  "verification_tokens",
+  "rate_limits",
+  "assistant_tokens",
+  "oauth_clients",
+]);
 const SECRET = new Set(["tokenHash", "acceptTokenHash", "blobPathname"]);
 
 export const exportedTables = () =>

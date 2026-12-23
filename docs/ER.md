@@ -211,3 +211,17 @@ erDiagram
   email_log
   rate_limits
 ```
+
+## Assistants
+
+Tables: `assistants`, `assistant_tokens`, `assistant_actions`, `oauth_clients`.
+
+```mermaid
+erDiagram
+  users ||--o| assistants : "user_id"
+  users ||--o{ assistants : "created_by"
+  assistants ||--o{ assistant_tokens : "assistant_id"
+  oauth_clients ||--o{ assistant_tokens : "client_id"
+  users ||--o{ assistant_tokens : "approved_by"
+  assistants ||--o{ assistant_actions : "assistant_id"
+```

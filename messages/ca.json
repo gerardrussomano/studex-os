@@ -164,7 +164,8 @@
       "profile": "El teu perfil",
       "categories": "Categories de despeses",
       "emails": "Correus a clients",
-      "data": "Dades i privacitat"
+      "data": "Dades i privacitat",
+      "assistants": "Assistents"
     },
     "company": {
       "title": "Dades de l'empresa",
@@ -2030,6 +2031,14 @@
       "mollie": {
         "purpose": "Pagaments en línia de factures",
         "data": "Import, número de factura i les dades que introdueixes en pagar"
+      },
+      "claude": {
+        "purpose": "Assistent que consulta i afegeix informació a petició nostra",
+        "data": "Noms, plans d'estudi, projectes, tasques i el que li demanem que desi"
+      },
+      "muse": {
+        "purpose": "Assistent que consulta i afegeix informació a petició nostra",
+        "data": "Noms, plans d'estudi, projectes, tasques i el que li demanem que desi"
       }
     }
   },
@@ -2047,5 +2056,100 @@
     "title": "Alguna cosa ha fallat.",
     "body": "No hem pogut carregar aquesta pàgina. Torna-ho a provar d'aquí a un moment.",
     "retry": "Torna-ho a provar"
+  },
+  "assistants": {
+    "title": "Assistents",
+    "body": "Claude, Muse o un altre assistent pot treballar aquí com un més de l'equip, amb el seu propi accés. El que afegeix queda desat amb el seu nom.",
+    "add": "Afegeix un assistent",
+    "addBody": "Només cal si l'aplicació de l'assistent et demana una clau. Si et deixa iniciar sessió, connecta'l des d'allà i apareixerà aquí.",
+    "kind": "Quin assistent és",
+    "name": "Nom",
+    "nameHelp": "Així apareixerà al costat del que afegeixi.",
+    "kinds": {
+      "claude": "Claude",
+      "muse": "Muse",
+      "other": "Un altre"
+    },
+    "canWrite": "Pot afegir i canviar coses",
+    "canWriteHelp": "Sense marcar, només pot consultar.",
+    "none": "Encara no hi ha cap assistent connectat.",
+    "readWrite": "Consulta i afegeix",
+    "readOnly": "Només consulta",
+    "allowWrite": "Deixa que afegeixi",
+    "denyWrite": "Deixa només consulta",
+    "connected": "Connectat",
+    "withKey": "Amb clau fins al {date}",
+    "notConnected": "Sense connectar",
+    "lastUsed": "Últim ús: {date}",
+    "neverUsed": "Encara sense fer servir",
+    "createKey": "Crea una clau",
+    "replaceKey": "Canvia la clau",
+    "replaceConfirm": "La clau actual deixarà de funcionar ara mateix.",
+    "keyOnce": "Copia-la ara: no es tornarà a mostrar. Qui la tingui pot entrar com a {name}, així que no l'enviïs per xat ni per correu. Caduca d'aquí a un any.",
+    "keyLabel": "Clau de {name}",
+    "remove": "Treu",
+    "removeTitle": "Vols treure {name}?",
+    "removeConfirm": "Deixarà de tenir accés ara mateix. El que ha afegit es queda.",
+    "removed": "Assistent tret.",
+    "howTitle": "Com connectar un assistent",
+    "address": "Adreça de connexió",
+    "steps": {
+      "1": "A l'aplicació de l'assistent, obre la configuració i busca «Connectors». A Claude: Configuració, Connectors, Afegeix un connector personalitzat.",
+      "2": "Enganxa l'adreça de connexió.",
+      "3": "Inicia sessió aquí amb el teu compte i prem «Permet»."
+    },
+    "keyHint": "Si l'aplicació no obre una pantalla per iniciar sessió, crea una clau i enganxa-la a la capçalera Authorization, amb la paraula Bearer al davant.",
+    "canTitle": "Què pot fer",
+    "can": "Consultar noms, projectes, tasques i calendari. Afegir contactes, organitzacions, projectes, sol·licituds, tasques, notes, recordatoris, hores, despeses i viatges. Preparar esborranys de pressupostos i factures.",
+    "cannot": "No pot esborrar, enviar ni emetre res, registrar pagaments, veure el banc, els fitxers o la configuració, ni veure correus, telèfons, adreces, dates de naixement o notes ja desades.",
+    "privacyTitle": "Dades d'alumnes",
+    "privacy": "El que un assistent consulta, i el que li escrius, arriba a l'empresa que el fa: Anthropic en el cas de Claude i Meta en el de Muse. Abans de fer-lo servir amb dades d'alumnes, comprova amb el teu assessor que la vostra política de privacitat ho cobreix.",
+    "activityTitle": "L'últim que han afegit",
+    "activityNone": "Encara res.",
+    "open": "Mostra",
+    "tools": {
+      "create_contact": "Contacte nou",
+      "update_contact": "Contacte completat",
+      "create_organisation": "Organització nova",
+      "create_project": "Projecte nou",
+      "add_application": "Sol·licitud nova",
+      "create_task": "Tasca nova",
+      "update_task": "Tasca canviada",
+      "comment_on_task": "Comentari en una tasca",
+      "log_activity": "Nota, trucada o reunió",
+      "add_reminder": "Recordatori nou",
+      "log_hours": "Hores apuntades",
+      "add_expense": "Despesa nova",
+      "add_trip": "Viatge nou",
+      "draft_quote": "Esborrany de pressupost",
+      "draft_invoice": "Esborrany de factura"
+    },
+    "connect": {
+      "metaTitle": "Connecta un assistent",
+      "title": "Dones accés a un assistent?",
+      "body": "Una aplicació que es presenta com a «{app}» demana entrar a Studex OS.",
+      "destination": "L'accés s'enviarà a",
+      "unknown": "No reconeixem aquesta adreça. Permet-ho només si acabes de començar tu la connexió i saps de qui és.",
+      "known": "És l'adreça de {name}. Permet-ho només si acabes de començar tu la connexió.",
+      "local": "L'accés anirà a un programa d'aquest ordinador. Permet-ho només si acabes de començar tu la connexió.",
+      "who": "Amb quin nom entra",
+      "newOne": "{name} (nou)",
+      "allow": "Permet",
+      "deny": "No permetis",
+      "allowed": "Accés concedit. Tornant a l'aplicació…",
+      "invalidTitle": "Aquest enllaç de connexió no val.",
+      "invalid": "Torna a l'aplicació de l'assistent i comença la connexió de nou."
+    },
+    "errors": {
+      "founder": "Tria un dels fundadors.",
+      "period": "Tria un període de 100 dies com a màxim.",
+      "oneSubject": "Indica un sol contacte, organització o projecte.",
+      "future": "La data no pot ser futura.",
+      "request": "La connexió ha caducat o no és vàlida. Torna a començar des de l'aplicació de l'assistent.",
+      "cents": "Fes servir dos decimals com a màxim.",
+      "tradeName": "És d'una altra marca comercial.",
+      "projectCustomer": "Aquest projecte és d'un altre client.",
+      "nothing": "No hi ha res per canviar."
+    }
   }
 }

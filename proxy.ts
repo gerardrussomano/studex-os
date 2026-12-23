@@ -15,6 +15,9 @@ const PUBLIC_PREFIXES = [
   "/q/", // public quote accept link (token)
   "/pay/", // public invoice payment link (token)
   "/legal/subprocessors",
+  "/.well-known", // how assistants find the sign-in; holds nothing private
+  "/api/oauth", // one-time codes and tokens of assistants
+  "/api/mcp", // Authorization: Bearer <assistant's token>
 ];
 
 function buildCsp(nonce: string, https: boolean): string {

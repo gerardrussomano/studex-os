@@ -164,7 +164,8 @@
       "profile": "Tu perfil",
       "categories": "Categorías de gastos",
       "emails": "Correos a clientes",
-      "data": "Datos y privacidad"
+      "data": "Datos y privacidad",
+      "assistants": "Asistentes"
     },
     "company": {
       "title": "Datos de la empresa",
@@ -2030,6 +2031,14 @@
       "mollie": {
         "purpose": "Pagos en línea de facturas",
         "data": "Importe, número de factura y los datos que introduces al pagar"
+      },
+      "claude": {
+        "purpose": "Asistente que consulta y añade información a petición nuestra",
+        "data": "Nombres, planes de estudio, proyectos, tareas y lo que le pedimos que guarde"
+      },
+      "muse": {
+        "purpose": "Asistente que consulta y añade información a petición nuestra",
+        "data": "Nombres, planes de estudio, proyectos, tareas y lo que le pedimos que guarde"
       }
     }
   },
@@ -2047,5 +2056,100 @@
     "title": "Algo ha fallado.",
     "body": "No hemos podido cargar esta página. Prueba otra vez en un momento.",
     "retry": "Probar de nuevo"
+  },
+  "assistants": {
+    "title": "Asistentes",
+    "body": "Claude, Muse u otro asistente puede trabajar aquí como uno más del equipo, con su propio acceso. Lo que añade queda guardado con su nombre.",
+    "add": "Añadir asistente",
+    "addBody": "Solo hace falta si la aplicación del asistente te pide una clave. Si te deja iniciar sesión, conéctalo desde allí y aparecerá aquí.",
+    "kind": "Qué asistente es",
+    "name": "Nombre",
+    "nameHelp": "Así aparecerá junto a lo que añada.",
+    "kinds": {
+      "claude": "Claude",
+      "muse": "Muse",
+      "other": "Otro"
+    },
+    "canWrite": "Puede añadir y cambiar cosas",
+    "canWriteHelp": "Sin marcar, solo puede consultar.",
+    "none": "Aún no hay ningún asistente conectado.",
+    "readWrite": "Consulta y añade",
+    "readOnly": "Solo consulta",
+    "allowWrite": "Dejar que añada",
+    "denyWrite": "Dejar solo consulta",
+    "connected": "Conectado",
+    "withKey": "Con clave hasta el {date}",
+    "notConnected": "Sin conectar",
+    "lastUsed": "Último uso: {date}",
+    "neverUsed": "Sin usar todavía",
+    "createKey": "Crear clave",
+    "replaceKey": "Cambiar clave",
+    "replaceConfirm": "La clave actual dejará de funcionar ahora mismo.",
+    "keyOnce": "Cópiala ahora: no volverá a mostrarse. Quien la tenga puede entrar como {name}, así que no la envíes por chat ni por correo. Caduca en un año.",
+    "keyLabel": "Clave de {name}",
+    "remove": "Quitar",
+    "removeTitle": "¿Quitar a {name}?",
+    "removeConfirm": "Dejará de tener acceso ahora mismo. Lo que ha añadido se queda.",
+    "removed": "Asistente quitado.",
+    "howTitle": "Cómo conectar un asistente",
+    "address": "Dirección de conexión",
+    "steps": {
+      "1": "En la aplicación del asistente, abre los ajustes y busca «Conectores». En Claude: Ajustes, Conectores, Añadir conector personalizado.",
+      "2": "Pega la dirección de conexión.",
+      "3": "Inicia sesión aquí con tu cuenta y pulsa «Permitir»."
+    },
+    "keyHint": "Si la aplicación no abre una pantalla para iniciar sesión, crea una clave y pégala en la cabecera Authorization, con la palabra Bearer delante.",
+    "canTitle": "Qué puede hacer",
+    "can": "Consultar nombres, proyectos, tareas y calendario. Añadir contactos, organizaciones, proyectos, solicitudes, tareas, notas, recordatorios, horas, gastos y viajes. Preparar borradores de presupuestos y facturas.",
+    "cannot": "No puede borrar, enviar ni emitir nada, registrar pagos, ver el banco, los archivos o los ajustes, ni ver correos, teléfonos, direcciones, fechas de nacimiento o notas ya guardadas.",
+    "privacyTitle": "Datos de alumnos",
+    "privacy": "Lo que un asistente consulta, y lo que le escribes, llega a la empresa que lo hace: Anthropic en el caso de Claude y Meta en el de Muse. Antes de usarlo con datos de alumnos, comprueba con tu asesor que vuestra política de privacidad lo cubre.",
+    "activityTitle": "Lo último que han añadido",
+    "activityNone": "Nada todavía.",
+    "open": "Ver",
+    "tools": {
+      "create_contact": "Contacto nuevo",
+      "update_contact": "Contacto completado",
+      "create_organisation": "Organización nueva",
+      "create_project": "Proyecto nuevo",
+      "add_application": "Solicitud nueva",
+      "create_task": "Tarea nueva",
+      "update_task": "Tarea cambiada",
+      "comment_on_task": "Comentario en una tarea",
+      "log_activity": "Nota, llamada o reunión",
+      "add_reminder": "Recordatorio nuevo",
+      "log_hours": "Horas apuntadas",
+      "add_expense": "Gasto nuevo",
+      "add_trip": "Viaje nuevo",
+      "draft_quote": "Borrador de presupuesto",
+      "draft_invoice": "Borrador de factura"
+    },
+    "connect": {
+      "metaTitle": "Conectar un asistente",
+      "title": "¿Das acceso a un asistente?",
+      "body": "Una aplicación que se presenta como «{app}» pide entrar en Studex OS.",
+      "destination": "El acceso se enviará a",
+      "unknown": "No reconocemos esta dirección. Permítelo solo si acabas de empezar tú la conexión y sabes de quién es.",
+      "known": "Es la dirección de {name}. Permítelo solo si acabas de empezar tú la conexión.",
+      "local": "El acceso irá a un programa de este ordenador. Permítelo solo si acabas de empezar tú la conexión.",
+      "who": "Con qué nombre entra",
+      "newOne": "{name} (nuevo)",
+      "allow": "Permitir",
+      "deny": "No permitir",
+      "allowed": "Acceso concedido. Volviendo a la aplicación…",
+      "invalidTitle": "Este enlace de conexión no vale.",
+      "invalid": "Vuelve a la aplicación del asistente y empieza la conexión de nuevo."
+    },
+    "errors": {
+      "founder": "Elige a uno de los fundadores.",
+      "period": "Elige un periodo de 100 días como máximo.",
+      "oneSubject": "Indica un solo contacto, organización o proyecto.",
+      "future": "La fecha no puede ser futura.",
+      "request": "La conexión ha caducado o no es válida. Empieza de nuevo desde la aplicación del asistente.",
+      "cents": "Usa dos decimales como máximo.",
+      "tradeName": "Es de otra marca comercial.",
+      "projectCustomer": "Ese proyecto es de otro cliente.",
+      "nothing": "No hay nada que cambiar."
+    }
   }
 }

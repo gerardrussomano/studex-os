@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Details } from "@/components/ui/details";
 import { StatusBadge } from "@/components/ui/status";
-import { getTeam, requireUser } from "@/lib/auth/session";
+import { getPeople, getTeam, requireUser } from "@/lib/auth/session";
 import { listEntityFiles } from "@/lib/files/service";
 import { formatDateLong, formatDateShort, formatTime, todayInAmsterdam } from "@/lib/format";
 import { i18n, titleOf } from "@/lib/i18n/server";
@@ -47,9 +47,10 @@ export default async function TaskPage({ params }: Props) {
   const { id } = await params;
   const task = isUuid(id) ? await getTask(id) : null;
   if (!task) notFound();
-  const [{ t, locale }, team, files] = await Promise.all([
+  const [{ t, locale }, team, people, files] = await Promise.all([
     i18n(),
     getTeam(),
+    getPeople(),
     listEntityFiles("task", id),
   ]);
   const overdue =
@@ -157,7 +158,7 @@ export default async function TaskPage({ params }: Props) {
                 {task.comments.map((c) => (
                   <li key={c.id} className="border-b border-line py-4">
                     <p className="num text-sm text-muted">
-                      {nameOf(team, c.authorId)} · {formatDateShort(c.createdAt, locale)},{" "}
+                      {nameOf(people, c.authorId)} · {formatDateShort(c.createdAt, locale)},{" "}
                       {formatTime(c.createdAt)}
                     </p>
                     <p className="mt-1 whitespace-pre-line text-navy-ink">{c.body}</p>
@@ -253,7 +254,7 @@ export default async function TaskPage({ params }: Props) {
                     : null,
                 ],
                 [t("tasks.fields.labels"), task.labels.join(", ")],
-                [t("tasks.fields.creator"), nameOf(team, task.creatorId)],
+                [t("tasks.fields.creator"), nameOf(people, task.creatorId)],
               ]}
             />
           </Card>
@@ -278,12 +279,12 @@ export default async function TaskPage({ params }: Props) {
                   </span>{" "}
                   {a.fromUserId
                     ? t("tasks.reassigned", {
-                        by: nameOf(team, a.changedBy),
+                        by: nameOf(people, a.changedBy),
                         from: nameOf(team, a.fromUserId),
                         to: nameOf(team, a.toUserId),
                       })
                     : t("tasks.assigned", {
-                        by: nameOf(team, a.changedBy),
+                        by: nameOf(people, a.changedBy),
                         to: nameOf(team, a.toUserId),
                       })}
                 </li>

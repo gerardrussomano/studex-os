@@ -86,6 +86,14 @@ the foundation seed. It refuses to run on Vercel or against a hosted database.
 - **Sub-processors:** `/legal/subprocessors` is public and lists who processes data for the company.
 - **On the phone:** "Add to home screen" installs the app. The device stores only a "no connection" page, never customer data.
 
+### AI assistants
+
+Claude, Muse or another assistant can work in the app as a member with its own access (Settings → Assistants). It connects to `https://<domain>/api/mcp` (Model Context Protocol, streamable HTTP).
+
+- **With a sign-in screen:** add that address as a custom connector in the assistant's app, sign in here and press "Allow".
+- **With a key:** Settings → Assistants → create a key, and send it as `Authorization: Bearer <key>`.
+- The tools are in `lib/assistants/tools.ts`, the sign-in in `lib/assistants/service.ts`. `APP_URL` must be the public address, because the assistant's app checks it.
+
 ### Backups and restore (Neon)
 
 Neon keeps a point-in-time restore window (7 days on the free plan, longer on paid plans). To restore:

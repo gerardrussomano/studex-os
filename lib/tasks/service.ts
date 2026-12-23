@@ -215,7 +215,15 @@ async function userName(id: string) {
   return u?.name ?? u?.email ?? "";
 }
 
-export async function saveTask(v: TaskValues, userId: string): Promise<string> {
+/**
+ * `only`: the fields that were really changed. The others keep what they hold
+ * at that moment, so two changes at once don't undo each other.
+ */
+export async function saveTask(
+  v: TaskValues,
+  userId: string,
+  only?: readonly (keyof TaskValues)[],
+): Promise<string> {
   const { id, dueDate, dueTime, recurrence, labels: labelNames, status, description, ...rest } = v;
   const values = {
     ...rest,
@@ -244,9 +252,19 @@ export async function saveTask(v: TaskValues, userId: string): Promise<string> {
     const sameRepetition =
       recurrenceOf(before.recurrenceRule) === (recurrence || null) &&
       (before.dueAt ? amsterdamParts(before.dueAt).date : null) === dueDate;
+    const full = sameRepetition ? { ...values, recurrenceRule: before.recurrenceRule } : values;
+    const { dueAt, dueAllDay, recurrenceRule: rule, ...plain } = full;
+    const changes = only && {
+      ...Object.fromEntries(
+        Object.entries(plain).filter(([k]) => only.includes(k as keyof TaskValues)),
+      ),
+      ...(only.includes("dueDate") || only.includes("dueTime")
+        ? { dueAt, dueAllDay, recurrenceRule: rule }
+        : {}),
+    };
     const [task] = await tx
       .update(tasks)
-      .set(sameRepetition ? { ...values, recurrenceRule: before.recurrenceRule } : values)
+      .set(changes ? { ...changes, updatedAt: new Date() } : full)
       .where(eq(tasks.id, id))
       .returning();
     const changed = before.assigneeId !== task.assigneeId;
@@ -257,11 +275,11 @@ export async function saveTask(v: TaskValues, userId: string): Promise<string> {
         toUserId: task.assigneeId,
         changedBy: userId,
       });
-    await setLabels(tx, id, labelNames);
+    if (!only || only.includes("labels")) await setLabels(tx, id, labelNames);
     return { task, delegated: changed };
   });
   if (delegated) await notifyDelegated(task, task.assigneeId, userId);
-  if (id && status) await setTaskStatus(id, status, userId);
+  if (id && status && (!only || only.includes("status"))) await setTaskStatus(id, status, userId);
   else if (!id && status === "done") await setTaskStatus(task.id, "done", userId);
   return task.id;
 }

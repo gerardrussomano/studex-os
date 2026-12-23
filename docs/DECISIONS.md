@@ -99,6 +99,18 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 77. **Contracts only print characters the brand's fonts have.** Others are named when saving, instead of coming out as a different sign.
 78. **Only our own screens are installable.** Customers' links and the sub-processors page have no manifest or service worker.
 
+## Assistants (after phase 6)
+
+79. **An assistant is a member that can't sign in to the website.** Claude, Muse or another one gets its own row in `users`, with an address that can't exist (`…@assistant.invalid`). What it adds and the audit log carry its name. It never counts as a co-founder: it can't be given tasks, hours or expenses, and gets no messages.
+80. **Two ways in:** the assistant's app opens our own approval page (OAuth 2.1 with PKCE, `/connect`), or a founder creates a key for apps that only accept one. Only hashes are stored. Access lasts an hour and renews itself for up to 90 days without use; a key lasts a year. A one-time code that comes back, or a renewal token that comes back more than a minute later, ends that connection (within the minute it counts as a lost answer). If the founder who approved it loses access, so does the assistant.
+81. **What assistants can't do:** delete, send, issue, record payments, or reach the bank, files, exports and settings. There is no tool for it, so no instruction hidden in a record can make it happen. Quotes and invoices stay drafts until a founder issues them.
+82. **Private data goes in, not out.** An assistant sees names, study plans, projects, tasks and the calendar. Email, phone, address, date of birth, nationality and notes are never returned, and it can fill them in only while they are empty. Free text a founder typed in a title can still hold personal data.
+83. **Consent (GDPR) can't be recorded by an assistant.** A founder does that on the contact's page.
+84. **Sub-processors:** Anthropic (Claude) and Meta (Muse) appear on the public page only while such an assistant has access. Whether the privacy policy covers sharing student data with them is for the adviser; the settings page says so.
+85. **Client registration is open, as the protocol needs.** Registering gives no access. The approval page shows where the access goes and warns when it doesn't know the address.
+
+86. **Invoices prepared by an assistant** are made out to the customer's payer when there is one, as everywhere in the app. Amounts take at most two decimals; more is refused instead of rounded.
+
 ## Open items
 
 - **Logos**: Studex uses the PNG logo and the icon from studexconsulting.eu. The Studex SVGs and all Faro logos are still missing (placeholders). Drop them into `brand/<name>/logos` and run `pnpm tokens`.

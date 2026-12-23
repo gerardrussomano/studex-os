@@ -60,6 +60,8 @@ export async function calendarItems(
     /** The other person's view: items of anyone but this user. */
     notUserId?: string;
     brand?: BrandFilter;
+    /** Documents by their type, not the label a founder typed (which can hold an ID number). */
+    plainDocuments?: boolean;
   },
 ): Promise<CalendarItem[]> {
   const layers = new Set(f.layers ?? LAYERS);
@@ -145,7 +147,7 @@ export async function calendarItems(
           layer: "student",
           date: d.expiresOn!,
           time: null,
-          title: documentTitle(t, d),
+          title: documentTitle(t, f.plainDocuments ? { ...d, label: null } : d),
           href: d.projectId ? `/projects/${d.projectId}?tab=documents` : `/contacts/${d.contactId}`,
           done: false,
           userId: d.ownerUserId,

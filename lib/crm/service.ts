@@ -274,6 +274,34 @@ export async function saveContact(
   });
 }
 
+/** Changes some fields of a contact on top of what it holds at that moment. */
+export async function patchContact(
+  id: string,
+  userId: string,
+  change: (now: {
+    contact: typeof contacts.$inferSelect;
+    tags: string[];
+    certificates: (typeof languageCertificates.$inferSelect)[];
+  }) => ContactValues,
+) {
+  await db.transaction(async (tx) => {
+    const [contact] = await tx.select().from(contacts).where(eq(contacts.id, id)).for("update");
+    if (!contact || contact.deletedAt || contact.anonymisedAt)
+      throw new UserError("common.notFound");
+    const names = await tx
+      .select({ name: tags.name })
+      .from(contactTags)
+      .innerJoin(tags, eq(tags.id, contactTags.tagId))
+      .where(eq(contactTags.contactId, id));
+    const certificates = await tx
+      .select()
+      .from(languageCertificates)
+      .where(eq(languageCertificates.contactId, id));
+    const values = change({ contact, tags: names.map((n) => n.name), certificates });
+    await saveContact({ ...values, id }, userId, tx);
+  });
+}
+
 export async function deleteContact(id: string, userId: string) {
   await db.transaction(async (tx) => {
     const [before] = await tx.select().from(contacts).where(eq(contacts.id, id)).for("update");

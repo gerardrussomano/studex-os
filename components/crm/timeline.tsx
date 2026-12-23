@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ActionButton } from "@/components/forms/action-button";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { addActivityAction, deleteActivityAction } from "@/app/(app)/contacts/actions";
-import { getTeam } from "@/lib/auth/session";
+import { getPeople } from "@/lib/auth/session";
 import { timeline } from "@/lib/crm/service";
 import { formatDateShort, formatTime } from "@/lib/format";
 import { i18n } from "@/lib/i18n/server";
@@ -16,7 +16,7 @@ export async function Timeline({
   subject: { contactId?: string; organisationId?: string; projectId?: string };
   readOnly?: boolean;
 }) {
-  const [{ t, locale }, items, team] = await Promise.all([i18n(), timeline(subject), getTeam()]);
+  const [{ t, locale }, items, team] = await Promise.all([i18n(), timeline(subject), getPeople()]);
   return (
     <section aria-labelledby="timeline">
       <div className="mb-4 flex items-center justify-between gap-4">

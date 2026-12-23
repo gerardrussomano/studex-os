@@ -164,7 +164,8 @@
       "profile": "Your profile",
       "categories": "Expense categories",
       "emails": "Customer emails",
-      "data": "Data and privacy"
+      "data": "Data and privacy",
+      "assistants": "Assistants"
     },
     "company": {
       "title": "Company details",
@@ -2030,6 +2031,14 @@
       "mollie": {
         "purpose": "Online invoice payments",
         "data": "Amount, invoice number and the details you enter when paying"
+      },
+      "claude": {
+        "purpose": "Assistant that looks up and adds information when we ask it to",
+        "data": "Names, study plans, projects, tasks and whatever we ask it to save"
+      },
+      "muse": {
+        "purpose": "Assistant that looks up and adds information when we ask it to",
+        "data": "Names, study plans, projects, tasks and whatever we ask it to save"
       }
     }
   },
@@ -2047,5 +2056,100 @@
     "title": "Something went wrong.",
     "body": "We couldn't load this page. Try again in a moment.",
     "retry": "Try again"
+  },
+  "assistants": {
+    "title": "Assistants",
+    "body": "Claude, Muse or another assistant can work here as part of the team, with its own access. What it adds is saved under its name.",
+    "add": "Add an assistant",
+    "addBody": "Only needed if the assistant's app asks you for a key. If it lets you sign in, connect it from there and it will appear here.",
+    "kind": "Which assistant",
+    "name": "Name",
+    "nameHelp": "Shown next to whatever it adds.",
+    "kinds": {
+      "claude": "Claude",
+      "muse": "Muse",
+      "other": "Other"
+    },
+    "canWrite": "Can add and change things",
+    "canWriteHelp": "Unticked, it can only look.",
+    "none": "No assistant is connected yet.",
+    "readWrite": "Looks and adds",
+    "readOnly": "Only looks",
+    "allowWrite": "Let it add things",
+    "denyWrite": "Only let it look",
+    "connected": "Connected",
+    "withKey": "With a key until {date}",
+    "notConnected": "Not connected",
+    "lastUsed": "Last used: {date}",
+    "neverUsed": "Not used yet",
+    "createKey": "Create a key",
+    "replaceKey": "Replace the key",
+    "replaceConfirm": "The current key stops working straight away.",
+    "keyOnce": "Copy it now: it won't be shown again. Anyone who has it can get in as {name}, so don't send it by chat or email. It expires in a year.",
+    "keyLabel": "Key of {name}",
+    "remove": "Remove",
+    "removeTitle": "Remove {name}?",
+    "removeConfirm": "It loses access straight away. What it added stays.",
+    "removed": "Assistant removed.",
+    "howTitle": "How to connect an assistant",
+    "address": "Connection address",
+    "steps": {
+      "1": "In the assistant's app, open the settings and look for \"Connectors\". In Claude: Settings, Connectors, Add custom connector.",
+      "2": "Paste the connection address.",
+      "3": "Sign in here with your account and press \"Allow\"."
+    },
+    "keyHint": "If the app doesn't open a sign-in screen, create a key and paste it into the Authorization header, with the word Bearer in front.",
+    "canTitle": "What it can do",
+    "can": "Look up names, projects, tasks and the calendar. Add contacts, organisations, projects, applications, tasks, notes, reminders, hours, expenses and trips. Prepare draft quotes and invoices.",
+    "cannot": "It can't delete, send or issue anything, record payments, see the bank, files or settings, or see emails, phone numbers, addresses, dates of birth or notes already saved.",
+    "privacyTitle": "Student data",
+    "privacy": "What an assistant looks up, and what you write to it, reaches the company that makes it: Anthropic for Claude and Meta for Muse. Before using it with student data, check with your adviser that your privacy policy covers it.",
+    "activityTitle": "What they added last",
+    "activityNone": "Nothing yet.",
+    "open": "View",
+    "tools": {
+      "create_contact": "New contact",
+      "update_contact": "Contact completed",
+      "create_organisation": "New organisation",
+      "create_project": "New project",
+      "add_application": "New application",
+      "create_task": "New task",
+      "update_task": "Task changed",
+      "comment_on_task": "Comment on a task",
+      "log_activity": "Note, call or meeting",
+      "add_reminder": "New reminder",
+      "log_hours": "Hours logged",
+      "add_expense": "New expense",
+      "add_trip": "New trip",
+      "draft_quote": "Draft quote",
+      "draft_invoice": "Draft invoice"
+    },
+    "connect": {
+      "metaTitle": "Connect an assistant",
+      "title": "Give an assistant access?",
+      "body": "An app that calls itself \"{app}\" is asking to get into Studex OS.",
+      "destination": "Access will be sent to",
+      "unknown": "We don't recognise this address. Only allow it if you have just started the connection yourself and know whose it is.",
+      "known": "This is {name}'s address. Only allow it if you have just started the connection yourself.",
+      "local": "Access will go to a program on this computer. Only allow it if you have just started the connection yourself.",
+      "who": "Which name it gets",
+      "newOne": "{name} (new)",
+      "allow": "Allow",
+      "deny": "Don't allow",
+      "allowed": "Access given. Going back to the app…",
+      "invalidTitle": "This connection link isn't valid.",
+      "invalid": "Go back to the assistant's app and start the connection again."
+    },
+    "errors": {
+      "founder": "Choose one of the founders.",
+      "period": "Choose a period of at most 100 days.",
+      "oneSubject": "Give exactly one contact, organisation or project.",
+      "future": "The date can't be in the future.",
+      "request": "The connection has expired or isn't valid. Start again from the assistant's app.",
+      "cents": "Use at most two decimals.",
+      "tradeName": "It belongs to another trade name.",
+      "projectCustomer": "That project belongs to another customer.",
+      "nothing": "There is nothing to change."
+    }
   }
 }

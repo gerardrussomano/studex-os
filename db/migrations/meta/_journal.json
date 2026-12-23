@@ -78,6 +78,13 @@
       "when": 1797974654630,
       "tag": "0010_invoice_automation",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798039556248,
+      "tag": "0011_assistants",
+      "breakpoints": true
     }
   ]
 }

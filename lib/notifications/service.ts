@@ -2,6 +2,7 @@ import "server-only";
 import { and, count, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { notifications, users } from "@/db/schema";
+import { isAllowedEmail } from "@/lib/auth/allow-list";
 import { env } from "@/lib/env";
 import { sendEmail } from "@/lib/email/send";
 import { renderEmailShell } from "@/lib/email/layout";
@@ -26,7 +27,8 @@ export async function notify(n: {
   actorId?: string | null;
 }) {
   const [user] = await db.select().from(users).where(eq(users.id, n.userId));
-  if (!user) return;
+  // Assistants watch what they add, but only the founders get messages.
+  if (!user || !isAllowedEmail(user.email, env().ALLOWED_EMAILS)) return;
   const t = translatorFor(user.locale);
   const key = `notifications.types.${n.message ?? n.type.replace(".", "_")}`;
   const title = t(`${key}.title`, n.values);

@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { PublicFrame } from "@/components/public/frame";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
+import { listAssistants } from "@/lib/assistants/service";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getCompany } from "@/lib/company";
 import type { UiLocale } from "@/lib/format";
@@ -13,6 +14,11 @@ const PROCESSORS = [
   ["resend", "Resend"],
   ["anthropic", "Anthropic"],
   ["mollie", "Mollie"],
+] as const;
+/** Only listed while such an assistant has access. */
+const ASSISTANTS = [
+  ["claude", "Anthropic (Claude)"],
+  ["muse", "Meta (Muse)"],
 ] as const;
 const LANGUAGES: UiLocale[] = ["es", "ca", "en"];
 
@@ -29,8 +35,14 @@ export const generateMetadata = async () => ({
 });
 
 export default async function SubprocessorsPage() {
-  const [lang, company] = await Promise.all([language(), getCompany()]);
+  const [lang, company, helpers] = await Promise.all([language(), getCompany(), listAssistants()]);
   const t = translatorFor(lang);
+  const rows = [
+    ...PROCESSORS,
+    ...ASSISTANTS.filter(([kind]) =>
+      helpers.some((a) => a.kind === kind && (a.connected || a.keyExpiresAt)),
+    ),
+  ];
   return (
     <PublicFrame brand="studex" lang={lang}>
       <h1 className="type-title text-navy-ink">{t("subprocessors.title")}</h1>
@@ -44,7 +56,7 @@ export default async function SubprocessorsPage() {
           </Tr>
         </THead>
         <TBody>
-          {PROCESSORS.map(([key, name]) => (
+          {rows.map(([key, name]) => (
             <Tr key={key}>
               <Td className="font-medium text-navy-ink">{name}</Td>
               <Td>{t(`subprocessors.list.${key}.purpose`)}</Td>

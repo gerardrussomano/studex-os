@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { env } from "@/lib/env";
 import { contacts, leadStageHistory, users } from "@/db/schema";
 import { parseCsv } from "@/lib/csv";
 import { translatorFor } from "@/lib/i18n/translator";
@@ -202,7 +203,8 @@ export async function importContacts(
     result.errors.push({ line: MAX_ROWS + 2, field: "", message: "crm.import.tooMany" });
     return result;
   }
-  const team = await db.select().from(users);
+  const allowed = env().ALLOWED_EMAILS;
+  const team = (await db.select().from(users)).filter((u) => allowed.includes(u.email));
   const words = vocabulary();
   const parsed = rows.map((cells, i) => {
     const raw: Partial<Record<Column, string>> = {};

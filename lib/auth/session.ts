@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import { auth } from "./index";
 import { db } from "@/lib/db";
-import { users } from "@/db/schema";
+import { assistants, users } from "@/db/schema";
 import { env } from "@/lib/env";
 import { isAllowedEmail } from "./allow-list";
 
@@ -72,4 +72,19 @@ export const getTeam = cache(async () => {
       email: u.email,
       initials: u.initials ?? initialsOf(u.name, u.email),
     }));
+});
+
+/**
+ * Everyone whose name can appear next to a record: the founders and the
+ * assistants, also those removed since. Never for choosing who does something.
+ */
+export const getPeople = cache(async () => {
+  const [team, helpers] = await Promise.all([
+    getTeam(),
+    db
+      .select({ id: users.id, name: users.name, email: users.email })
+      .from(assistants)
+      .innerJoin(users, eq(users.id, assistants.userId)),
+  ]);
+  return [...team, ...helpers];
 });
