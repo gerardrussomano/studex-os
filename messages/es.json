@@ -2289,7 +2289,7 @@
       "steps": {
         "1": "Abre las tareas programadas de Claude y crea una nueva.",
         "2": "Pega estas instrucciones en la tarea.",
-        "3": "En «Trigger», elige «API». En «Connectors», deja solo Studex.",
+        "3": "En «Trigger», elige «API». En «Connectors», deja solo Studex. Si te pide un repositorio, elige studex-os.",
         "4": "Pulsa «Create». Claude te enseña el token una sola vez: cópialo, y copia también la dirección («Fire URL»).",
         "5": "Vuelve aquí, pulsa «Conectar mi cuenta» y pega las dos cosas."
       },

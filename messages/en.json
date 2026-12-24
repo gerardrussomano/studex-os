@@ -2289,7 +2289,7 @@
       "steps": {
         "1": "Open Claude's scheduled tasks and create a new one.",
         "2": "Paste these instructions into the task.",
-        "3": "Under \"Trigger\", choose \"API\". Under \"Connectors\", leave only Studex.",
+        "3": "Under \"Trigger\", choose \"API\". Under \"Connectors\", leave only Studex. If it asks for a repository, choose studex-os.",
         "4": "Press \"Create\". Claude shows you the token only once: copy it, and copy the address (\"Fire URL\") too.",
         "5": "Come back here, press \"Connect my account\" and paste both."
       },
