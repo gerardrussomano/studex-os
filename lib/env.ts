@@ -26,6 +26,9 @@ const schema = z.object({
   EMAIL_FROM: z.string().default("Studex OS <no-reply@studexconsulting.eu>"),
   BLOB_READ_WRITE_TOKEN: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
+  /** Neon's AI service: the way to Claude in the office while there is no key of Anthropic's own. */
+  NEON_AI_GATEWAY_TOKEN: z.string().optional(),
+  NEON_AI_GATEWAY_BASE_URL: z.string().url().optional(),
   MOLLIE_API_KEY: z.string().optional(),
   CRON_SECRET: z.string().optional(),
   APP_URL: z.string().url().default("http://localhost:3000"),

@@ -135,6 +135,13 @@ export const recentActions = (limit = 30) =>
     .orderBy(desc(assistantActions.at))
     .limit(limit);
 
+/** Keeps what it is doing from its own app, for its bubble in the office. */
+export const noteWork = (id: string, tool: string) =>
+  db
+    .update(assistants)
+    .set({ workingTool: tool, workingAt: new Date() })
+    .where(eq(assistants.id, id));
+
 // --- Tokens -------------------------------------------------------------------
 async function issue(
   tx: Tx,

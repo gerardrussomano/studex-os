@@ -29,9 +29,9 @@
 
 **Files:** `lib/assistants/{tools,service,instructions}.ts`, `app/api/mcp/route.ts`, `db/schema/assistants.ts`, migration 0013, `tests/db/office.test.ts`
 
-**Produces:** `useTool(t, args, me): Promise<ToolResult>` (rate limit, run, catch; `ToolResult` gains `href?`); `noteWork(assistantId, tool): Promise<void>` sets `assistants.working_tool/working_at`; `RULES` (shared instructions); table `office_jobs`.
+**Produces:** `callTool(t, args, me): Promise<ToolResult>` (rate limit, run, catch; `ToolResult` gains `href?`); `noteWork(assistantId, tool): Promise<void>` sets `assistants.working_tool/working_at`; `RULES` (shared instructions); table `office_jobs`.
 
-- [ ] Test: `noteWork` stores tool and time; `useTool` returns `href` of what it saved and refuses writes when `canWrite` is false.
+- [ ] Test: `noteWork` stores tool and time; `callTool` returns `href` of what it saved and refuses writes when `canWrite` is false.
 - [ ] Implement, generate the migration, use both in the MCP route. Existing assistant tests stay green.
 - [ ] Commit.
 
