@@ -36,9 +36,15 @@ export async function sendCustomerEmail(m: CustomerEmail): Promise<string | unde
     entityId: m.entityId,
     attachments: m.attachments,
   });
-  if (!res.ok)
+  if (!res.ok) {
+    const document = m.entityType === "invoice" || m.entityType === "quote";
     throw new UserError(
-      res.error === "not_configured" ? "invoices.errors.emailOff" : "invoices.errors.email",
+      res.error !== "not_configured"
+        ? "invoices.errors.email"
+        : document
+          ? "invoices.errors.emailOff"
+          : "send.errors.emailOff",
     );
+  }
   return res.logId;
 }

@@ -70,7 +70,8 @@
     "documents": "Documentos",
     "settings": "Ajustes",
     "account": "Tu cuenta",
-    "quickAdd": "Añadir rápido"
+    "quickAdd": "Añadir rápido",
+    "send": "Enviar"
   },
   "brandFilter": {
     "label": "Marca comercial",
@@ -419,7 +420,10 @@
     "task": "Crear tarea",
     "hours": "Registrar horas",
     "receipt": "Subir ticket",
-    "invoice": "Crear factura"
+    "invoice": "Crear factura",
+    "email": "Escribir un correo",
+    "call": "Programar una llamada",
+    "quote": "Crear presupuesto"
   },
   "email": {
     "magicLink": {
@@ -2188,6 +2192,53 @@
       "tradeName": "Es de otra marca comercial.",
       "projectCustomer": "Ese proyecto es de otro cliente.",
       "nothing": "No hay nada que cambiar."
+    }
+  },
+  "send": {
+    "lead": "Todo lo que le llega a un cliente, de uno en uno y revisado antes de salir.",
+    "to": "Enviar a este cliente",
+    "kinds": {
+      "email": "Correo",
+      "call": "Llamada",
+      "invoice": "Factura",
+      "quote": "Presupuesto"
+    },
+    "about": {
+      "email": "Con una de tus plantillas o desde cero.",
+      "call": "En Google Calendar, con Meet. El cliente recibe el enlace.",
+      "invoice": "Se emite y se envía con el PDF y el enlace de pago.",
+      "quote": "El cliente lo acepta con un enlace."
+    },
+    "recent": "Últimos correos a clientes",
+    "editTemplates": "Editar plantillas",
+    "noEmails": "Todavía no hay ninguno.",
+    "status": {
+      "sent": "Enviado",
+      "queued": "En camino",
+      "failed": "No enviado"
+    },
+    "customer": "Cliente",
+    "chooseCustomer": "Elige un cliente…",
+    "copyPayer": "Enviar copia a {name}",
+    "sending": "Enviando…",
+    "under16": "Tiene menos de 16 años, así que el correo va a {name}.",
+    "under16NoParent": "Tiene menos de 16 años y no tenemos el correo de su madre, padre o tutor. Añádelo en su ficha como quien paga, o escríbelo aquí.",
+    "email": {
+      "title": "Escribir un correo",
+      "template": "Plantilla",
+      "blank": "Desde cero",
+      "otherLanguage": "Esta plantilla aún no está en ese idioma. Este es el texto en {shown}: tradúcelo antes de enviarlo.",
+      "submit": "Enviar correo",
+      "sent": "Correo enviado."
+    },
+    "preview": {
+      "title": "Así lo verá el cliente",
+      "noAddress": "Falta la dirección.",
+      "gaps": "Falta completar: {gaps}."
+    },
+    "errors": {
+      "gaps": "Completa esto antes de enviarlo: {gaps}.",
+      "emailOff": "El correo no está configurado, así que no se ha enviado."
     }
   }
 }

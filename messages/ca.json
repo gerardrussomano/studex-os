@@ -70,7 +70,8 @@
     "documents": "Documents",
     "settings": "Configuració",
     "account": "El teu compte",
-    "quickAdd": "Afegeix ràpid"
+    "quickAdd": "Afegeix ràpid",
+    "send": "Envia"
   },
   "brandFilter": {
     "label": "Marca comercial",
@@ -419,7 +420,10 @@
     "task": "Crea una tasca",
     "hours": "Registra hores",
     "receipt": "Puja un tiquet",
-    "invoice": "Crea una factura"
+    "invoice": "Crea una factura",
+    "email": "Escriu un correu",
+    "call": "Programa una trucada",
+    "quote": "Crea un pressupost"
   },
   "email": {
     "magicLink": {
@@ -2188,6 +2192,53 @@
       "tradeName": "És d'una altra marca comercial.",
       "projectCustomer": "Aquest projecte és d'un altre client.",
       "nothing": "No hi ha res per canviar."
+    }
+  },
+  "send": {
+    "lead": "Tot el que rep un client, d'un en un i revisat abans de sortir.",
+    "to": "Envia a aquest client",
+    "kinds": {
+      "email": "Correu",
+      "call": "Trucada",
+      "invoice": "Factura",
+      "quote": "Pressupost"
+    },
+    "about": {
+      "email": "Amb una de les teves plantilles o des de zero.",
+      "call": "A Google Calendar, amb Meet. El client rep l'enllaç.",
+      "invoice": "S'emet i s'envia amb el PDF i l'enllaç de pagament.",
+      "quote": "El client l'accepta amb un enllaç."
+    },
+    "recent": "Últims correus a clients",
+    "editTemplates": "Edita les plantilles",
+    "noEmails": "Encara no n'hi ha cap.",
+    "status": {
+      "sent": "Enviat",
+      "queued": "En camí",
+      "failed": "No enviat"
+    },
+    "customer": "Client",
+    "chooseCustomer": "Tria un client…",
+    "copyPayer": "Envia una còpia a {name}",
+    "sending": "S'està enviant…",
+    "under16": "Té menys de 16 anys, així que el correu va a {name}.",
+    "under16NoParent": "Té menys de 16 anys i no tenim el correu de la seva mare, pare o tutor. Afegeix-lo a la seva fitxa com qui paga, o escriu-lo aquí.",
+    "email": {
+      "title": "Escriu un correu",
+      "template": "Plantilla",
+      "blank": "Des de zero",
+      "otherLanguage": "Aquesta plantilla encara no és en aquest idioma. Aquest és el text en {shown}: tradueix-lo abans d'enviar-lo.",
+      "submit": "Envia el correu",
+      "sent": "Correu enviat."
+    },
+    "preview": {
+      "title": "Així ho veurà el client",
+      "noAddress": "Falta l'adreça.",
+      "gaps": "Falta completar: {gaps}."
+    },
+    "errors": {
+      "gaps": "Completa això abans d'enviar-ho: {gaps}.",
+      "emailOff": "El correu no està configurat, així que no s'ha enviat."
     }
   }
 }

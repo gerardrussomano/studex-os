@@ -70,7 +70,8 @@
     "documents": "Documents",
     "settings": "Settings",
     "account": "Your account",
-    "quickAdd": "Quick add"
+    "quickAdd": "Quick add",
+    "send": "Send"
   },
   "brandFilter": {
     "label": "Trade name",
@@ -419,7 +420,10 @@
     "task": "Create task",
     "hours": "Log hours",
     "receipt": "Upload receipt",
-    "invoice": "Create invoice"
+    "invoice": "Create invoice",
+    "email": "Write an email",
+    "call": "Schedule a call",
+    "quote": "Create quote"
   },
   "email": {
     "magicLink": {
@@ -2188,6 +2192,53 @@
       "tradeName": "It belongs to another trade name.",
       "projectCustomer": "That project belongs to another customer.",
       "nothing": "There is nothing to change."
+    }
+  },
+  "send": {
+    "lead": "Everything a customer gets from you, one at a time and checked before it goes.",
+    "to": "Send to this customer",
+    "kinds": {
+      "email": "Email",
+      "call": "Call",
+      "invoice": "Invoice",
+      "quote": "Quote"
+    },
+    "about": {
+      "email": "From one of your templates or from scratch.",
+      "call": "In Google Calendar, with Meet. The customer gets the link.",
+      "invoice": "Issued and sent with the PDF and the payment link.",
+      "quote": "The customer accepts it with a link."
+    },
+    "recent": "Latest emails to customers",
+    "editTemplates": "Edit templates",
+    "noEmails": "None yet.",
+    "status": {
+      "sent": "Sent",
+      "queued": "On its way",
+      "failed": "Not sent"
+    },
+    "customer": "Customer",
+    "chooseCustomer": "Choose a customer…",
+    "copyPayer": "Send a copy to {name}",
+    "sending": "Sending…",
+    "under16": "They are under 16, so the email goes to {name}.",
+    "under16NoParent": "They are under 16 and we don't have a parent's or guardian's email. Add them to their page as the person who pays, or type the address here.",
+    "email": {
+      "title": "Write an email",
+      "template": "Template",
+      "blank": "From scratch",
+      "otherLanguage": "This template isn't in that language yet. This is the {shown} text: translate it before sending.",
+      "submit": "Send email",
+      "sent": "Email sent."
+    },
+    "preview": {
+      "title": "How the customer will see it",
+      "noAddress": "The address is missing.",
+      "gaps": "Still to complete: {gaps}."
+    },
+    "errors": {
+      "gaps": "Complete this before sending: {gaps}.",
+      "emailOff": "Email isn't set up, so it wasn't sent."
     }
   }
 }

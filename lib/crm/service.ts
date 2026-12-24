@@ -781,6 +781,8 @@ export async function timeline(
         .limit(limit)
     : [];
 
+  // An email written in the app has its own line, with the text.
+  const written = new Set(acts.filter((a) => a.refTable === "email_log").map((a) => a.refId));
   const items: TimelineItem[] = [
     ...acts.map((a) => ({
       key: `a-${a.id}`,
@@ -835,14 +837,16 @@ export async function timeline(
       userId: s.changedBy,
       stages: { from: s.fromStage, to: s.toStage },
     })),
-    ...mails.map((m) => ({
-      key: `m-${m.id}`,
-      type: "email" as const,
-      at: m.createdAt,
-      title: m.subject,
-      body: m.to,
-      status: m.status,
-    })),
+    ...mails
+      .filter((m) => !written.has(m.id))
+      .map((m) => ({
+        key: `m-${m.id}`,
+        type: "email" as const,
+        at: m.createdAt,
+        title: m.subject,
+        body: m.to,
+        status: m.status,
+      })),
   ];
   return items.sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, limit);
 }

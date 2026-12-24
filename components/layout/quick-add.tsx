@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Clock, FileText, Plus, Receipt, SquareCheckBig } from "lucide-react";
+import { Clock, Plus, Receipt, SquareCheckBig } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { quickTaskAction } from "@/app/(app)/tasks/actions";
@@ -9,6 +9,7 @@ import { saveEntryAction } from "@/app/(app)/time/actions";
 import { EntityForm, type Option } from "@/components/forms/entity-form";
 import { ACTIVITIES } from "@/lib/time/constants";
 import { todayInAmsterdam } from "@/lib/format";
+import { SEND_PAGES } from "@/lib/send/pages";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 type View = "menu" | "task" | "hours";
@@ -20,7 +21,7 @@ const items = [
 /** These have a page of their own. */
 const pages = [
   { key: "receipt", href: "/book/expenses/new", icon: Receipt },
-  { key: "invoice", href: "/invoices/new", icon: FileText },
+  ...SEND_PAGES,
 ] as const;
 
 /** Opens quick add from anywhere (e.g. the sidebar button). */
