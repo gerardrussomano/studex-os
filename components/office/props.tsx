@@ -146,6 +146,15 @@ const ball = (turned: boolean) => {
   return p;
 };
 const BALL = [ball(false), ball(true)];
+/** The one on the party button. */
+export const DiscoBall = () => (
+  <svg viewBox="72 10 17 17" shapeRendering="crispEdges" aria-hidden="true" className="size-5">
+    <circle cx="80.5" cy="18.5" r="8.5" style={{ fill: "var(--navy-900)" }} />
+    <g transform="translate(80.5 18.5) scale(0.88) translate(-80.5 -18.5)">
+      <Layer pixels={BALL[0]} />
+    </g>
+  </svg>
+);
 /** Coloured light on the wall, in two sets that take turns. */
 const LIGHTS = [0, 1].map((set) => {
   const p = canvas();

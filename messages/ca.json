@@ -2167,6 +2167,8 @@
     "ask": "Demana-li alguna cosa",
     "openMuse": "Obre Muse",
     "newTab": "(s'obre en una altra pestanya)",
+    "party": "Festa!",
+    "stopParty": "Para",
     "chat": {
       "title": "Demana alguna cosa a Claude",
       "intro": "Ho fa amb el teu compte de Claude i et contesta aquí. Pot consultar, afegir i canviar coses de l'ERP. No pot esborrar, enviar, emetre ni pagar.",

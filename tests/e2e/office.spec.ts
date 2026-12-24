@@ -129,6 +129,10 @@ test("Muse opens in its own tab, and its bubble shows what it does here", async 
   await muse("list_tasks");
   await page.reload();
   await expect(office(page).getByText("Estoy trabajando en la lista de tareas")).toBeVisible();
+  // Whoever is working doesn't join the party.
+  await office(page).getByRole("button", { name: "¡Fiesta!" }).click();
+  await expect(office(page).locator('[data-act="party"]')).toHaveCount(1);
+  await expect(office(page).getByText("Estoy trabajando en la lista de tareas")).toBeVisible();
 });
 
 test("only for the founders", async ({ request }) => {
@@ -146,4 +150,24 @@ test("without work they have breaks, and stop when you open the chat", async ({ 
   await office(page).getByRole("button", { name: "Pedirle algo" }).click();
   await expect(joke).toHaveCount(0);
   await expect(office(page).locator("[data-act]")).toHaveCount(0);
+});
+
+test("the button starts a party, also with the chat open, and stops it", async ({ page }) => {
+  await signIn(page);
+  // Both sit still at this moment.
+  await page.clock.setFixedTime(new Date("2027-01-12T09:00:16Z"));
+  await page.goto("/");
+  const party = office(page).locator('[data-act="party"]');
+  const start = office(page).getByRole("button", { name: "¡Fiesta!" });
+  // Muse may still be at work from the test before: then only Claude parties.
+  const idle = await office(page).locator('[data-working="false"]').count();
+  expect(idle).toBeGreaterThan(0);
+  await start.click();
+  await expect(party).toHaveCount(idle);
+  await expect(office(page).getByText("¡Fiesta en la oficina!")).toBeVisible();
+  await office(page).getByRole("button", { name: "Parar" }).click();
+  await expect(party).toHaveCount(0);
+  await office(page).getByRole("button", { name: "Pedirle algo" }).click();
+  await start.click();
+  await expect(party.first()).toBeVisible();
 });

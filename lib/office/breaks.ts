@@ -16,7 +16,7 @@ export interface Break {
 /** Claude has the first half of a turn, Muse the second, each with time to sit still. */
 const TURN = 40_000;
 const LASTS = 14_000;
-const PARTY_LASTS = 24_000;
+export const PARTY_LASTS = 24_000;
 const ROUND = ["joke", "dance", "joke", "sing"] as const;
 
 /**

@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/brand/empty-state";
 import { Eyebrow } from "@/components/brand/eyebrow";
 import { PageHeader } from "@/components/brand/page-header";
 import { Room } from "@/components/office/art";
+import { DiscoBall } from "@/components/office/props";
 import { Office } from "@/components/office/office";
 import { ReminderList } from "@/components/calendar/reminder-list";
 import { BrandFilter } from "@/components/layout/brand-filter";
@@ -91,6 +92,7 @@ export default async function DashboardPage() {
       <Office
         initial={office}
         rooms={{ claude: <Room who="claude" />, muse: <Room who="muse" /> }}
+        ball={<DiscoBall />}
         className="mb-8"
       />
       <div className="mb-8">

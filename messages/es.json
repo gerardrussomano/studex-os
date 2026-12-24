@@ -2167,6 +2167,8 @@
     "ask": "Pedirle algo",
     "openMuse": "Abrir Muse",
     "newTab": "(se abre en otra pestaña)",
+    "party": "¡Fiesta!",
+    "stopParty": "Parar",
     "chat": {
       "title": "Pídele algo a Claude",
       "intro": "Lo hace con tu cuenta de Claude y te contesta aquí. Puede consultar, añadir y cambiar cosas del ERP. No puede borrar, enviar, emitir ni pagar.",

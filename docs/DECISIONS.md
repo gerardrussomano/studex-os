@@ -125,7 +125,7 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 93. **Muse opens in its own app.** Meta's API would need a second key and account, and Muse already works in the ERP from there; its bubble shows that work.
 94. **Bubbles name the kind of work, never a customer,** and both founders see them. What a founder typed is only for that founder.
 95. **Office chats are erased after 30 days,** and at once when someone they name or link to is anonymised. They are a means, not a record: what Claude saved is in the ERP itself (GDPR art. 5(1)(c) and (e)).
-96. **Between jobs they take breaks:** jokes, songs, dances, lunch from 12:00 to 15:00, and a party together a few times an hour, more often on Friday from 17:00. It follows the clock, so both founders see the same without anything being stored. Work and an open chat come first, nothing moves under `prefers-reduced-motion`, and screen readers aren't told.
+96. **Between jobs they take breaks:** jokes, songs, dances, lunch from 12:00 to 15:00, and a party together a few times an hour, more often on Friday from 17:00. It follows the clock, so both founders see the same without anything being stored. The button between the offices starts a party for whoever isn't working; only the founder who pressed it sees that one. Work and an open chat come first, nothing moves under `prefers-reduced-motion`, and screen readers aren't told.
 
 ## Open items
 

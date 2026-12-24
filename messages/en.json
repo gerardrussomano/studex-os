@@ -2167,6 +2167,8 @@
     "ask": "Ask for something",
     "openMuse": "Open Muse",
     "newTab": "(opens in a new tab)",
+    "party": "Party!",
+    "stopParty": "Stop",
     "chat": {
       "title": "Ask Claude for something",
       "intro": "It works in your Claude account and answers you here. It can look things up in the ERP, add and change them. It can't delete, send, issue or pay.",
