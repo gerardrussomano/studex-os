@@ -1898,7 +1898,36 @@
       "credit_note_sent": "Credit note",
       "overdue_first": "First reminder",
       "overdue_second": "Second reminder",
-      "overdue_final": "Final reminder"
+      "overdue_final": "Final reminder",
+      "call_booked": "Call booked",
+      "call_moved": "New time",
+      "call_cancelled": "Call cancelled",
+      "call_followup": "Call summary",
+      "missing_documents": "Missing documents",
+      "welcome": "Welcome",
+      "deadline_reminder": "Deadline reminder"
+    },
+    "groups": {
+      "documents": "Invoices",
+      "calls": "Calls",
+      "general": "To write",
+      "own": "Yours"
+    },
+    "new": "Create template",
+    "create": "Create template",
+    "created": "Template created.",
+    "newHelp": "These gaps are filled in for you: {gaps}. If you write others, such as '{'date'}', you complete them before sending.",
+    "ownGaps": "If you write other gaps between braces, you complete them before sending.",
+    "byHand": "You write these before sending:",
+    "name": "Name",
+    "nameHelp": "Only you two see it.",
+    "rename": "Rename",
+    "delete": "Delete template",
+    "deleteConfirm": "\"{name}\" is deleted in every language. Emails already sent don't change.",
+    "deleteText": "Delete this text",
+    "otherLanguage": "There is no text in this language yet. Translate this one ({shown}) and save it.",
+    "errors": {
+      "lastText": "This is the only text of this template. Write it in another language first, or delete the template."
     }
   },
   "privacy": {

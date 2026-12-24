@@ -77,7 +77,8 @@
   "emails": {
     "cta": {
       "quote": "View and accept the quote",
-      "invoice": "View and pay the invoice"
+      "invoice": "View and pay the invoice",
+      "call": "Join the call"
     },
     "quote_sent": {
       "subject": "Quote {number} from {tradeName}",
@@ -102,6 +103,34 @@
     "overdue_final": {
       "subject": "Final reminder: invoice {number}",
       "body": "Hello {name},\n\nInvoice {number} was due on {dueDate} and {open} is still outstanding, despite our reminders.\n\nPlease pay it within 7 days, or reply to this email so we can agree on how to do it.\n\nKind regards,\n{tradeName}"
+    },
+    "call_booked": {
+      "subject": "Your call with {tradeName}: {date}",
+      "body": "Hello {name},\n\nYour call is booked for {date} at {time} (Amsterdam time). It takes about {minutes} minutes and you will speak with {person}.\n\nWhen it is time, press the button below to open Google Meet. If it asks for permission, ask to join and we will let you in. On a phone it may ask for the Meet app.\n\nIf the time doesn't suit you, reply to this email and we will find another one.\n\nKind regards,\n{tradeName}"
+    },
+    "call_moved": {
+      "subject": "New time for your call: {date}",
+      "body": "Hello {name},\n\nWe have moved your call. It is now on {date} at {time} (Amsterdam time). It takes about {minutes} minutes and you will speak with {person}.\n\nUse the button in this email to join.\n\nIf the time doesn't suit you, reply to this email and we will find another one.\n\nKind regards,\n{tradeName}"
+    },
+    "call_cancelled": {
+      "subject": "Call cancelled: {date}",
+      "body": "Hello {name},\n\nWe have cancelled the call on {date} at {time} (Amsterdam time).\n\nIf you would like to talk another time, reply to this email and tell us which days suit you.\n\nKind regards,\n{tradeName}"
+    },
+    "call_followup": {
+      "subject": "Summary of our call",
+      "body": "Hello {name},\n\nThank you for the call. This is what we discussed:\n\n{summary}\n\nThe next step: {step}\n\nIf you have any questions, reply to this email.\n\nKind regards,\n{tradeName}"
+    },
+    "missing_documents": {
+      "subject": "Documents we still need",
+      "body": "Hello {name},\n\nTo continue with the application we need these documents:\n\n{documents}\n\nCould you send them before {deadline}? Just reply to this email and attach them.\n\nIf one is missing or you have any questions, tell us and we will find a solution.\n\nKind regards,\n{tradeName}"
+    },
+    "welcome": {
+      "subject": "Welcome to {tradeName}",
+      "body": "Hello {name},\n\nThank you for your trust in us. We are ready to start.\n\nThe first thing we will do: {step}\n\nIf you have any questions, reply to this email.\n\nKind regards,\n{tradeName}"
+    },
+    "deadline_reminder": {
+      "subject": "Reminder: the deadline is {deadline}",
+      "body": "Hello {name},\n\nA reminder that {deadline} is the deadline to {step}.\n\nIf it is already done, reply to this email to let us know. If you need help, tell us when suits you and we will look at it together.\n\nKind regards,\n{tradeName}"
     }
   },
   "lines": {

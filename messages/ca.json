@@ -1898,7 +1898,36 @@
       "credit_note_sent": "Rectificativa",
       "overdue_first": "Primer recordatori",
       "overdue_second": "Segon recordatori",
-      "overdue_final": "Últim recordatori"
+      "overdue_final": "Últim recordatori",
+      "call_booked": "Trucada reservada",
+      "call_moved": "Canvi d'hora",
+      "call_cancelled": "Trucada cancel·lada",
+      "call_followup": "Resum de la trucada",
+      "missing_documents": "Falten documents",
+      "welcome": "Benvinguda",
+      "deadline_reminder": "Recordatori de termini"
+    },
+    "groups": {
+      "documents": "Factures",
+      "calls": "Trucades",
+      "general": "Per escriure",
+      "own": "Teves"
+    },
+    "new": "Crea una plantilla",
+    "create": "Crea la plantilla",
+    "created": "Plantilla creada.",
+    "newHelp": "Aquests buits s'omplen sols: {gaps}. Si n'escrius d'altres, com '{'data'}', els completes tu abans d'enviar.",
+    "ownGaps": "Si escrius altres buits entre claus, els completes tu abans d'enviar.",
+    "byHand": "Aquests els escrius tu abans d'enviar:",
+    "name": "Nom",
+    "nameHelp": "Només el veieu vosaltres.",
+    "rename": "Canvia el nom",
+    "delete": "Elimina la plantilla",
+    "deleteConfirm": "S'eliminarà «{name}» en tots els idiomes. Els correus ja enviats no canvien.",
+    "deleteText": "Elimina aquest text",
+    "otherLanguage": "Encara no hi ha text en aquest idioma. Tradueix aquest ({shown}) i desa'l.",
+    "errors": {
+      "lastText": "És l'únic text d'aquesta plantilla. Escriu-la abans en un altre idioma o elimina la plantilla."
     }
   },
   "privacy": {

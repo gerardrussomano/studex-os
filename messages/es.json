@@ -1898,7 +1898,36 @@
       "credit_note_sent": "Rectificativa",
       "overdue_first": "Primer recordatorio",
       "overdue_second": "Segundo recordatorio",
-      "overdue_final": "Último recordatorio"
+      "overdue_final": "Último recordatorio",
+      "call_booked": "Llamada reservada",
+      "call_moved": "Cambio de hora",
+      "call_cancelled": "Llamada cancelada",
+      "call_followup": "Resumen de la llamada",
+      "missing_documents": "Faltan documentos",
+      "welcome": "Bienvenida",
+      "deadline_reminder": "Recordatorio de plazo"
+    },
+    "groups": {
+      "documents": "Facturas",
+      "calls": "Llamadas",
+      "general": "Para escribir",
+      "own": "Tuyas"
+    },
+    "new": "Crear plantilla",
+    "create": "Crear plantilla",
+    "created": "Plantilla creada.",
+    "newHelp": "Estos huecos se rellenan solos: {gaps}. Si escribes otros, como '{'fecha'}', los completas tú antes de enviar.",
+    "ownGaps": "Si escribes otros huecos entre llaves, los completas tú antes de enviar.",
+    "byHand": "Estos los escribes tú antes de enviar:",
+    "name": "Nombre",
+    "nameHelp": "Solo lo veis vosotros.",
+    "rename": "Cambiar nombre",
+    "delete": "Eliminar plantilla",
+    "deleteConfirm": "Se eliminará «{name}» en todos los idiomas. Los correos ya enviados no cambian.",
+    "deleteText": "Eliminar este texto",
+    "otherLanguage": "Aún no hay texto en este idioma. Traduce este ({shown}) y guárdalo.",
+    "errors": {
+      "lastText": "Es el único texto de esta plantilla. Escríbela antes en otro idioma o elimina la plantilla."
     }
   },
   "privacy": {
