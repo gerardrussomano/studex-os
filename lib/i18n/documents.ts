@@ -2,18 +2,16 @@ import es from "@/messages/documents/es.json";
 import ca from "@/messages/documents/ca.json";
 import en from "@/messages/documents/en.json";
 import nl from "@/messages/documents/nl.json";
+import { type DocLanguage, fillTemplate } from "./doc-format";
+
+export { type DocLanguage, fillTemplate, formatDocDate, formatDocDay } from "./doc-format";
 
 /**
  * Texts of what customers read: PDFs, their emails and the public pages. They
  * exist in Dutch too, unlike the app itself, so they have their own files.
  */
-const MESSAGES = { es, ca, en, nl } as const;
-export type DocLanguage = keyof typeof MESSAGES;
+const MESSAGES: Record<DocLanguage, object> = { es, ca, en, nl };
 export const documentLanguages = ["es", "ca", "en", "nl"] as const;
-
-/** Replaces {name} with its value, once: a value with braces in it stays as typed. */
-export const fillTemplate = (text: string, values: Record<string, string | number> = {}) =>
-  text.replace(/\{(\w+)\}/g, (hole, k: string) => (k in values ? String(values[k]) : hole));
 
 export function docTranslator(lang: DocLanguage) {
   const raw = (key: string): string => {
@@ -27,13 +25,3 @@ export function docTranslator(lang: DocLanguage) {
   return Object.assign(t, { raw, messages: MESSAGES[lang] as object });
 }
 export type DocTranslator = ReturnType<typeof docTranslator>;
-
-const INTL = { es: "es-ES", ca: "ca-ES", en: "en-GB", nl: "nl-NL" } as const;
-/** "5 de marzo de 2027", "5 maart 2027". Takes a calendar date or a moment (Amsterdam). */
-export const formatDocDate = (d: string | Date, lang: DocLanguage) =>
-  new Intl.DateTimeFormat(INTL[lang], {
-    timeZone: "Europe/Amsterdam",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(typeof d === "string" ? new Date(`${d}T12:00:00Z`) : d);

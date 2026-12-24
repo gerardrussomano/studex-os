@@ -4,7 +4,7 @@ import { z } from "zod";
 import { PAYMENT_METHODS } from "@/lib/book/constants";
 import { action } from "@/lib/action";
 import { db } from "@/lib/db";
-import { UserError } from "@/lib/errors";
+import { mayEmail } from "@/lib/email/limit";
 import { createCreditNote, issueInvoice } from "@/lib/invoices/issue";
 import { deletePayment, recordPayment } from "@/lib/invoices/payments";
 import { saveRecurring, setRecurringState } from "@/lib/invoices/recurring";
@@ -22,7 +22,6 @@ import {
   saveQuote,
   sendQuote,
 } from "@/lib/quotes/service";
-import { rateLimit } from "@/lib/rate-limit";
 import { saveService, serviceSchema } from "@/lib/services/service";
 import { isCustomerRef } from "@/lib/time/schemas";
 import { idInput, optText, optUuid, reqDate, reqMoney } from "@/lib/validation/fields";
@@ -31,11 +30,6 @@ const draftMade = (id: string) => ({
   redirectTo: `/invoices/${id}`,
   message: "invoices.draftCreated",
 });
-/** Emails to customers: a mistake in a loop shouldn't empty the address book. */
-async function mayEmail(userId: string) {
-  if (!(await rateLimit(`mail:${userId}`, 60, 3600)))
-    throw new UserError("invoices.errors.tooMany");
-}
 
 // --- Invoices ---------------------------------------------------------------
 export const saveInvoiceAction = action(invoiceSchema, async (v, user) => {

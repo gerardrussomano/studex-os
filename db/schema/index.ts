@@ -11,5 +11,6 @@ export * from "./files";
 export * from "./book";
 export * from "./invoices";
 export * from "./system";
+export * from "./send";
 export * from "./assistants";
 export * from "./relations";
