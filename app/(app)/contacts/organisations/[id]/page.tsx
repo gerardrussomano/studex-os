@@ -7,6 +7,7 @@ import { FileList } from "@/components/files/file-list";
 import { UploadButton } from "@/components/files/upload-button";
 import { ActionButton } from "@/components/forms/action-button";
 import { CustomerProjects } from "@/components/projects-list";
+import { SendActions } from "@/components/send/send-actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Details } from "@/components/ui/details";
@@ -56,11 +57,6 @@ export default async function OrganisationPage({ params }: Props) {
               <Button asChild variant="ghost" size="sm">
                 <Link href={`/contacts/organisations/${id}/edit`}>{t("common.edit")}</Link>
               </Button>
-              <Button asChild variant="ghost" size="sm">
-                <Link href={`/invoices/quotes/new?customer=organisation:${id}`}>
-                  {t("invoices.newQuote")}
-                </Link>
-              </Button>
               <Button asChild size="sm">
                 <Link href={`/projects/new?customer=organisation:${id}`}>{t("projects.new")}</Link>
               </Button>
@@ -68,6 +64,7 @@ export default async function OrganisationPage({ params }: Props) {
           )
         }
       />
+      {o.anonymisedAt ? null : <SendActions customer={`organisation:${id}`} />}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="grid content-start gap-6">
           <Card>

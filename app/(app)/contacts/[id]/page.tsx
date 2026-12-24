@@ -8,6 +8,7 @@ import { FileList } from "@/components/files/file-list";
 import { UploadButton } from "@/components/files/upload-button";
 import { CustomerProjects } from "@/components/projects-list";
 import { ActionButton } from "@/components/forms/action-button";
+import { SendActions } from "@/components/send/send-actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Details } from "@/components/ui/details";
@@ -63,11 +64,6 @@ export default async function ContactPage({ params }: Props) {
               <Button asChild variant="ghost" size="sm">
                 <Link href={`/contacts/${id}/edit`}>{t("common.edit")}</Link>
               </Button>
-              <Button asChild variant="ghost" size="sm">
-                <Link href={`/invoices/quotes/new?customer=contact:${id}`}>
-                  {t("invoices.newQuote")}
-                </Link>
-              </Button>
               <Button asChild size="sm">
                 <Link href={`/projects/new?customer=contact:${id}`}>{t("projects.new")}</Link>
               </Button>
@@ -75,6 +71,7 @@ export default async function ContactPage({ params }: Props) {
           )
         }
       />
+      {c.anonymisedAt ? null : <SendActions customer={`contact:${id}`} />}
       {c.anonymisedAt ? (
         <Notice tone="info" className="mb-6">
           {t("crm.anonymised", { date: formatDateLong(c.anonymisedAt, locale) })}

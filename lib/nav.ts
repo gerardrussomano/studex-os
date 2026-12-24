@@ -7,6 +7,7 @@ import {
   House,
   type LucideIcon,
   Receipt,
+  Send,
   Settings,
   SquareCheckBig,
   Users,
@@ -17,6 +18,7 @@ export interface NavItem {
   key:
     | "dashboard"
     | "contacts"
+    | "send"
     | "projects"
     | "tasks"
     | "calendar"
@@ -31,6 +33,7 @@ export interface NavItem {
 export const NAV: NavItem[] = [
   { href: "/", key: "dashboard", icon: House },
   { href: "/contacts", key: "contacts", icon: Users },
+  { href: "/send", key: "send", icon: Send },
   { href: "/projects", key: "projects", icon: FolderKanban },
   { href: "/tasks", key: "tasks", icon: SquareCheckBig },
   { href: "/calendar", key: "calendar", icon: CalendarDays },

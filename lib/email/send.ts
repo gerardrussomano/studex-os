@@ -5,8 +5,15 @@ import { env } from "@/lib/env";
 import { db } from "@/lib/db";
 import { emailLog } from "@/db/schema";
 
+export interface Attachment {
+  filename: string;
+  content: Buffer;
+  contentType?: string;
+}
 export interface OutgoingEmail {
   to: string;
+  /** Somebody who gets a copy, such as the parent who pays. */
+  cc?: string | null;
   subject: string;
   html: string;
   text: string;
@@ -15,7 +22,7 @@ export interface OutgoingEmail {
   templateKey?: string;
   entityType?: string;
   entityId?: string;
-  attachments?: { filename: string; content: Buffer }[];
+  attachments?: Attachment[];
 }
 
 /**
@@ -31,6 +38,7 @@ export async function sendEmail(
     .insert(emailLog)
     .values({
       to: msg.to,
+      cc: msg.cc,
       subject: msg.subject,
       templateKey: msg.templateKey,
       entityType: msg.entityType,
@@ -47,7 +55,9 @@ export async function sendEmail(
     return { ok: false, error: "not_configured" };
   }
   if (!RESEND_API_KEY) {
-    console.info(`[email:dev] to=${msg.to} subject="${msg.subject}"\n${msg.text}`);
+    console.info(
+      `[email:dev] to=${msg.to}${msg.cc ? ` cc=${msg.cc}` : ""} subject="${msg.subject}"\n${msg.text}`,
+    );
     await db.update(emailLog).set({ status: "sent" }).where(eqId(log.id));
     return { ok: true, logId: log.id };
   }
@@ -55,6 +65,7 @@ export async function sendEmail(
   const { data, error } = await resend.emails.send({
     from: msg.from ?? EMAIL_FROM,
     to: msg.to,
+    cc: msg.cc ?? undefined,
     subject: msg.subject,
     html: msg.html,
     text: msg.text,

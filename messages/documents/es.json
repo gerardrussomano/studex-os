@@ -77,7 +77,8 @@
   "emails": {
     "cta": {
       "quote": "Ver y aceptar el presupuesto",
-      "invoice": "Ver y pagar la factura"
+      "invoice": "Ver y pagar la factura",
+      "call": "Entrar en la llamada"
     },
     "quote_sent": {
       "subject": "Presupuesto {number} de {tradeName}",
@@ -102,7 +103,36 @@
     "overdue_final": {
       "subject": "Último recordatorio: factura {number}",
       "body": "Hola, {name}:\n\nLa factura {number} venció el {dueDate} y siguen pendientes {open}, a pesar de nuestros recordatorios.\n\nPágala en los próximos 7 días o responde a este correo para acordar cómo hacerlo.\n\nUn saludo,\n{tradeName}"
-    }
+    },
+    "call_booked": {
+      "subject": "Tu llamada con {tradeName}: {date}",
+      "body": "Hola, {name}:\n\nTu llamada está reservada para el {date}, a las {time} (hora peninsular). Dura unos {minutes} minutos y hablarás con {person}.\n\nA esa hora, pulsa el botón de abajo para entrar en Google Meet. Si te pide permiso, solicita unirte y te abrimos. En el móvil puede pedirte la app de Meet.\n\nSi no te va bien, responde a este correo y buscamos otro momento.\n\nUn saludo,\n{tradeName}"
+    },
+    "call_moved": {
+      "subject": "Nueva hora para tu llamada: {date}",
+      "body": "Hola, {name}:\n\nHemos cambiado tu llamada. Ahora es el {date}, a las {time} (hora peninsular). Dura unos {minutes} minutos y hablarás con {person}.\n\nPara entrar, usa el botón de este correo.\n\nSi no te va bien, responde a este correo y buscamos otro momento.\n\nUn saludo,\n{tradeName}"
+    },
+    "call_cancelled": {
+      "subject": "Llamada cancelada: {date}",
+      "body": "Hola, {name}:\n\nHemos cancelado la llamada del {date}, a las {time} (hora peninsular).\n\nSi quieres hablar en otro momento, responde a este correo y dinos qué días te van bien.\n\nUn saludo,\n{tradeName}"
+    },
+    "call_followup": {
+      "subject": "Resumen de nuestra llamada",
+      "body": "Hola, {name}:\n\nGracias por la llamada. Esto es lo que hablamos:\n\n{summary}\n\nEl siguiente paso: {step}\n\nSi tienes dudas, responde a este correo.\n\nUn saludo,\n{tradeName}"
+    },
+    "missing_documents": {
+      "subject": "Documentos que nos faltan",
+      "body": "Hola, {name}:\n\nPara seguir con la solicitud necesitamos estos documentos:\n\n{documents}\n\n¿Puedes enviárnoslos antes del {deadline}? Basta con responder a este correo y adjuntarlos.\n\nSi te falta alguno o tienes dudas, dínoslo y buscamos una solución.\n\nUn saludo,\n{tradeName}"
+    },
+    "welcome": {
+      "subject": "Te damos la bienvenida a {tradeName}",
+      "body": "Hola, {name}:\n\nGracias por confiar en nosotros. Ya podemos empezar.\n\nLo primero que haremos: {step}\n\nSi tienes cualquier pregunta, responde a este correo.\n\nUn saludo,\n{tradeName}"
+    },
+    "deadline_reminder": {
+      "subject": "Recordatorio: el plazo termina el {deadline}",
+      "body": "Hola, {name}:\n\nTe recordamos que el {deadline} termina el plazo para {step}.\n\nSi ya está hecho, dínoslo respondiendo a este correo. Si necesitas ayuda, dinos cuándo te va bien y lo vemos juntos.\n\nUn saludo,\n{tradeName}"
+    },
+    "callTitle": "Llamada con {tradeName}"
   },
   "lines": {
     "projectHours": "{name}: horas de trabajo",

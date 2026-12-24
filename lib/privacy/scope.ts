@@ -3,6 +3,7 @@ import { and, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 import {
   applicationDeadlines,
   applications,
+  calls,
   contacts,
   emailLog,
   files,
@@ -90,6 +91,7 @@ export async function personScope(tx: Tx | typeof db, contactId: string) {
         inArray(files.entityType, ["contact", "project", "contract", "student_document", "task"]),
       ),
     );
+  const callRows = await tx.select().from(calls).where(eq(calls.contactId, contactId));
   return {
     contact,
     projects: projectRows,
@@ -99,12 +101,13 @@ export async function personScope(tx: Tx | typeof db, contactId: string) {
     deadlines,
     documents,
     tasks: taskRows,
+    calls: callRows,
     hours,
     /** Deleted ones too: they are still stored. */
     files: fileRows,
   };
 }
-/** Messages to the person or about their records. Not by name: others share it. */
+/** Messages to the person, with a copy to them, or about their records. Not by name: others share it. */
 export const emailsAbout = (
   tx: Tx | typeof db,
   contact: { email: string | null },
@@ -116,7 +119,9 @@ export const emailsAbout = (
     .where(
       any(
         among(emailLog.entityId, subjects),
-        contact.email ? sql`lower(${emailLog.to}) = lower(${contact.email})` : undefined,
+        contact.email
+          ? sql`lower(${contact.email}) in (lower(${emailLog.to}), lower(${emailLog.cc}))`
+          : undefined,
       ),
     );
 /** What was asked of Claude in the office that ended in something saved about them. Not by name either. */

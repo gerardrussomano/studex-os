@@ -70,7 +70,8 @@
     "documents": "Documents",
     "settings": "Configuració",
     "account": "El teu compte",
-    "quickAdd": "Afegeix ràpid"
+    "quickAdd": "Afegeix ràpid",
+    "send": "Envia"
   },
   "brandFilter": {
     "label": "Marca comercial",
@@ -165,7 +166,8 @@
       "categories": "Categories de despeses",
       "emails": "Correus a clients",
       "data": "Dades i privacitat",
-      "assistants": "Assistents"
+      "assistants": "Assistents",
+      "calendar": "Google Calendar"
     },
     "company": {
       "title": "Dades de l'empresa",
@@ -419,7 +421,10 @@
     "task": "Crea una tasca",
     "hours": "Registra hores",
     "receipt": "Puja un tiquet",
-    "invoice": "Crea una factura"
+    "invoice": "Crea una factura",
+    "email": "Escriu un correu",
+    "call": "Programa una trucada",
+    "quote": "Crea un pressupost"
   },
   "email": {
     "magicLink": {
@@ -428,6 +433,31 @@
       "body": "Fes servir aquest enllaç per entrar a Studex OS. Caduca en 15 minuts i només funciona una vegada.",
       "cta": "Entra a Studex OS",
       "footnote": "Si no l'has demanat tu, ignora aquest correu. Ningú més pot entrar amb la teva adreça."
+    },
+    "quizStudent": {
+      "subject": "El teu resultat del test i la teva trucada gratuïta",
+      "heading": "Parlem del teu resultat?",
+      "intro": "Hola! Gràcies per fer el test de Studex. A sota tens les àrees que encaixen millor amb les teves respostes. Toca'n una per veure'n els bachelors.",
+      "call": "La primera trucada, de 30 minuts, és gratuïta i sense compromís. Resolem els teus dubtes i mirem quines opcions encaixen amb tu. Escriu-nos per WhatsApp i digue'ns quin dia et va bé.",
+      "reply": "Si ho prefereixes, respon a aquest correu.",
+      "areas": "Les teves àrees",
+      "dutch": "També encaixen amb tu",
+      "dutchOnly": "A les universitats del test només es fa en neerlandès.",
+      "book": "Reservar la meva trucada gratuïta",
+      "footnote": "Aquest correu s'envia una sola vegada, en acabar el test a studexconsulting.eu. Si no l'has fet tu, no has de fer res.",
+      "noReply": "No responguis a aquest correu: ningú no llegeix aquesta bústia.",
+      "privacy": "Política de privacitat"
+    },
+    "quizTeam": {
+      "subject": "Test d'estudis: {areas}",
+      "heading": "Nou resultat del test",
+      "intro": "{email} ha fet el test del web. Llengua: {language}.",
+      "invited": "Ja té al correu el resultat i la invitació a la trucada gratuïta.",
+      "notInvited": "No li hem pogut enviar el resultat ni la invitació a la trucada gratuïta: escriu-li tu.",
+      "reply": "Si respons a aquest correu, li arriba directament.",
+      "areas": "Les seves àrees",
+      "dutch": "Encaixen més, però no es fan en la llengua que vol",
+      "answers": "Les seves respostes"
     }
   },
   "files": {
@@ -563,7 +593,8 @@
       "ownPayer": "Deixa el camp buit si paga la mateixa persona.",
       "lostReason": "Escriu el motiu.",
       "hasProjects": "Té projectes actius. Tanca'ls abans d'eliminar-lo.",
-      "isPayer": "Paga les factures d’una altra persona. Canvia abans qui paga."
+      "isPayer": "Paga les factures d’una altra persona. Canvia abans qui paga.",
+      "hasCalls": "Té una trucada pendent. Cancel·la-la abans."
     },
     "sections": {
       "basics": "Dades bàsiques",
@@ -692,6 +723,10 @@
       "payment": "Pagament",
       "stage_change": "Canvi d'etapa",
       "system": "Sistema"
+    },
+    "call": {
+      "booked": "{minutes} min",
+      "cancelled": "{minutes} min, cancel·lada"
     }
   },
   "projects": {
@@ -992,7 +1027,8 @@
       "reminders": "Avisos",
       "student": "Terminis d'estudiants",
       "finance": "Finances",
-      "tax": "Impostos"
+      "tax": "Impostos",
+      "calls": "Trucades"
     },
     "who": "De qui",
     "mine": "Les meves coses",
@@ -1872,7 +1908,16 @@
     "planAlso": "Aquest projecte té un pla de pagaments. Si factures el pressupost sencer, no facturis també els terminis.",
     "seePlan": "Veure el pla de pagaments",
     "overpaid": "Han pagat {amount} de més. Torna'ls o acorda-ho amb el client.",
-    "downloadZip": "Descarrega el ZIP"
+    "downloadZip": "Descarrega el ZIP",
+    "issueAndSend": "Emet i envia",
+    "issueAndSendHelp": {
+      "invoice": "Rep el seu número i ja no es pot canviar ni esborrar. Surt amb el PDF adjunt i un enllaç per pagar.",
+      "credit_note": "Rep el seu número i ja no es pot canviar ni esborrar. Surt amb el PDF adjunt."
+    },
+    "issuedAndSent": "Emesa i enviada al client.",
+    "issuedNotSent": "Està emesa, però el correu no ha sortit. Comprova l'adreça i torna-la a enviar.",
+    "numberLater": "[número]",
+    "gapsOnSending": "El que va entre claus s'omple en enviar."
   },
   "quotes": {
     "errors": {
@@ -1898,7 +1943,36 @@
       "credit_note_sent": "Rectificativa",
       "overdue_first": "Primer recordatori",
       "overdue_second": "Segon recordatori",
-      "overdue_final": "Últim recordatori"
+      "overdue_final": "Últim recordatori",
+      "call_booked": "Trucada reservada",
+      "call_moved": "Canvi d'hora",
+      "call_cancelled": "Trucada cancel·lada",
+      "call_followup": "Resum de la trucada",
+      "missing_documents": "Falten documents",
+      "welcome": "Benvinguda",
+      "deadline_reminder": "Recordatori de termini"
+    },
+    "groups": {
+      "documents": "Factures",
+      "calls": "Trucades",
+      "general": "Per escriure",
+      "own": "Teves"
+    },
+    "new": "Crea una plantilla",
+    "create": "Crea la plantilla",
+    "created": "Plantilla creada.",
+    "newHelp": "Aquests buits s'omplen sols: {gaps}. Si n'escrius d'altres, com '{'data'}', els completes tu abans d'enviar.",
+    "ownGaps": "Si escrius altres buits entre claus, els completes tu abans d'enviar.",
+    "byHand": "Aquests els escrius tu abans d'enviar:",
+    "name": "Nom",
+    "nameHelp": "Només el veieu vosaltres.",
+    "rename": "Canvia el nom",
+    "delete": "Elimina la plantilla",
+    "deleteConfirm": "S'eliminarà «{name}» en tots els idiomes. Els correus ja enviats no canvien.",
+    "deleteText": "Elimina aquest text",
+    "otherLanguage": "Encara no hi ha text en aquest idioma. Tradueix aquest ({shown}) i desa'l.",
+    "errors": {
+      "lastText": "És l'únic text d'aquesta plantilla. Escriu-la abans en un altre idioma o elimina la plantilla."
     }
   },
   "privacy": {
@@ -2048,6 +2122,10 @@
       "muse": {
         "purpose": "Assistent que consulta i afegeix informació a petició nostra",
         "data": "Noms, plans d'estudi, projectes, tasques i el que li demanem que desi"
+      },
+      "google": {
+        "purpose": "Calendari i videotrucades",
+        "data": "El teu nom, la data i l'hora de la trucada, i el que hi comparteixes"
       }
     }
   },
@@ -2160,6 +2238,134 @@
       "projectCustomer": "Aquest projecte és d'un altre client.",
       "nothing": "No hi ha res per canviar."
     }
+  },
+  "send": {
+    "lead": "Tot el que rep un client, d'un en un i revisat abans de sortir.",
+    "to": "Envia a aquest client",
+    "kinds": {
+      "email": "Correu",
+      "call": "Trucada",
+      "invoice": "Factura",
+      "quote": "Pressupost"
+    },
+    "about": {
+      "email": "Amb una de les teves plantilles o des de zero.",
+      "call": "A Google Calendar, amb Meet. El client rep l'enllaç.",
+      "invoice": "S'emet i s'envia amb el PDF i l'enllaç de pagament.",
+      "quote": "El client l'accepta amb un enllaç."
+    },
+    "recent": "Últims correus a clients",
+    "editTemplates": "Edita les plantilles",
+    "noEmails": "Encara no n'hi ha cap.",
+    "status": {
+      "sent": "Enviat",
+      "queued": "En camí",
+      "failed": "No enviat"
+    },
+    "customer": "Client",
+    "chooseCustomer": "Tria un client…",
+    "copyPayer": "Envia una còpia a {name}",
+    "sending": "S'està enviant…",
+    "under16": "Té menys de 16 anys, així que el correu va a {name}.",
+    "under16NoParent": "Té menys de 16 anys i no tenim el correu de la seva mare, pare o tutor. Afegeix-lo a la seva fitxa com qui paga, o escriu-lo aquí.",
+    "email": {
+      "title": "Escriu un correu",
+      "template": "Plantilla",
+      "blank": "Des de zero",
+      "otherLanguage": "Aquesta plantilla encara no és en aquest idioma. Aquest és el text en {shown}: tradueix-lo abans d'enviar-lo.",
+      "submit": "Envia el correu",
+      "sent": "Correu enviat."
+    },
+    "preview": {
+      "title": "Així ho veurà el client",
+      "noAddress": "Falta l'adreça.",
+      "gaps": "Falta completar: {gaps}."
+    },
+    "errors": {
+      "gaps": "Completa això abans d'enviar-ho: {gaps}.",
+      "emailOff": "El correu no està configurat, així que no s'ha enviat."
+    }
+  },
+  "googleCalendar": {
+    "title": "Calendari compartit",
+    "intro": "Les trucades que programes a l'app apareixen en un calendari «Studex» de Google, amb el seu enllaç de Google Meet. L'app només pot veure i canviar aquest calendari, que crea ella mateixa.",
+    "whichAccount": "Connecta'l amb un compte de Google on pugueu entrar tots dos: només aquest compte pot obrir la porta de Meet al client.",
+    "notReady": "Falta l'accés amb Google. Afegeix AUTH_GOOGLE_ID i AUTH_GOOGLE_SECRET a Vercel (els passos són al README).",
+    "connect": "Connecta amb Google",
+    "reconnect": "Torna a connectar",
+    "connected": "Calendari connectat. Ja pots programar trucades.",
+    "disconnect": "Desconnecta",
+    "disconnected": "Calendari desconnectat.",
+    "disconnectConfirm": "L'app deixa de tenir-hi accés. El calendari i les seves trucades continuen a Google, però no podràs programar, moure ni treure'n trucades fins que el connectis una altra vegada.",
+    "state": "Estat",
+    "isOn": "Connectat",
+    "isBroken": "Sense accés",
+    "account": "Compte",
+    "since": "Des de",
+    "broken": "Google ja no deixa entrar l'app. Torna a connectar el mateix compte.",
+    "noMeet": "Aquest compte no pot crear enllaços de Google Meet, així que les trucades no es podran programar. Prova-ho amb un altre.",
+    "shareTitle": "Veure'l tots dos",
+    "shareIntro": "El calendari és de {email}. Perquè surti també als vostres comptes, comparteix-lo una vegada:",
+    "shareSteps": {
+      "one": "Entra a calendar.google.com amb aquest compte.",
+      "two": "Al costat de «Studex», obre el menú i tria «Configura i comparteix».",
+      "three": "A «Comparteix amb persones concretes», afegeix les vostres adreces amb permís per veure tots els detalls."
+    },
+    "admitTitle": "En començar la trucada",
+    "admit": "Entra a Meet amb {email}. El client demana unir-s'hi i només aquest compte el pot deixar passar.",
+    "errors": {
+      "state": "La connexió ha trigat massa o ha començat en una altra finestra. Torna-ho a provar.",
+      "denied": "No has donat permís a l'app, així que no s'ha connectat.",
+      "scope": "Falta el permís del calendari. Torna a connectar i marca'n la casella a la pantalla de Google.",
+      "google": "Google no ha respost bé. Torna-ho a provar. Si continua igual, comprova que l'API de Google Calendar estigui activada."
+    },
+    "waiting": "{count, plural, one {Hi ha # trucada que falta canviar} other {Hi ha # trucades que falta canviar}} a Google. L'app ho farà quan tornis a connectar el mateix compte."
+  },
+  "calls": {
+    "errors": {
+      "notConnected": "El calendari de Google no està connectat. Connecta'l a Configuració.",
+      "reconnect": "Google ja no deixa entrar l'app. Torna a connectar el calendari a Configuració.",
+      "google": "Google Calendar no ha respost i no s'ha canviat res. Torna-ho a provar d'aquí a un moment.",
+      "past": "Tria un moment que encara no hagi passat.",
+      "overlap": "Ja hi ha una altra trucada a les {time}. Tria una altra hora o una altra persona.",
+      "noMeet": "Google no ha creat l'enllaç de Meet, així que no s'ha enviat res. Torna-ho a provar.",
+      "busy": "Algú està canviant aquesta trucada ara mateix. Torna a carregar la pàgina.",
+      "over": "Aquesta trucada ja ha començat i no es pot canviar.",
+      "cancelled": "Aquesta trucada ja està cancel·lada."
+    },
+    "title": "Programar una trucada",
+    "call": "Trucada",
+    "with": "Trucada amb {name}",
+    "when": "Quan",
+    "email": "Correu al client",
+    "timeHelp": "Hora d'Amsterdam, la mateixa que a Catalunya.",
+    "length": "Durada",
+    "minutes": "{n} min",
+    "person": "Qui la fa",
+    "bodyHelp": "El que va entre claus s'omple amb el que tries a dalt.",
+    "submit": "Reserva i envia",
+    "booking": "S'està reservant…",
+    "booked": "Trucada reservada. El client ja té l'enllaç.",
+    "openSettings": "Obre la configuració",
+    "upcoming": "Pròximes trucades",
+    "join": "Entra a Meet",
+    "admit": "Entra amb {email}: només aquest compte pot deixar passar el client.",
+    "sentTo": "Correu enviat a",
+    "status": {
+      "label": "Estat",
+      "booked": "Reservada",
+      "past": "Passada",
+      "cancelled": "Cancel·lada"
+    },
+    "waiting": "Google Calendar encara mostra el d'abans. L'app ho torna a provar cada hora.",
+    "move": "Canvia l'hora",
+    "moveHelp": "Es canvia a Google Calendar i el client rep aquest correu.",
+    "moveSubmit": "Canvia i envia",
+    "moved": "Hora canviada. El client ja ho sap.",
+    "cancel": "Cancel·la la trucada",
+    "cancelHelp": "El client rep aquest correu i la trucada surt de Google Calendar.",
+    "cancelSubmit": "Cancel·la i avisa",
+    "cancelled": "Trucada cancel·lada. El client ja ho sap."
   },
   "office": {
     "title": "Oficina virtual",

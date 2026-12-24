@@ -5,6 +5,7 @@ import {
   applicationDeadlines,
   applications,
   auditLog,
+  calls,
   contacts,
   contactTags,
   emailLog,
@@ -34,6 +35,7 @@ import {
   users,
 } from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
+import { assertNoCalls } from "@/lib/calls/to-come";
 import { fullName } from "@/lib/crm/name";
 import { db, type Tx } from "@/lib/db";
 import { PAGE_SIZE, pageOf } from "@/lib/documents/service";
@@ -81,6 +83,7 @@ async function blockers(tx: Tx, { contact, projects: theirs }: PersonScope) {
     .from(recurringInvoices)
     .where(and(eq(recurringInvoices.customerContactId, id), ne(recurringInvoices.active, "ended")));
   if (recurring.n) throw new UserError("privacy.errors.recurring");
+  await assertNoCalls(tx, { contactId: id });
 }
 
 /**
@@ -234,6 +237,28 @@ export async function anonymiseContact(
         })
         .where(eq(recurringInvoices.id, r.id));
 
+    // --- Calls: the hourly run takes the events out of Google and then these rows
+    await tx
+      .update(calls)
+      .set({
+        status: "erased",
+        googleTodo: "remove",
+        toEmail: null,
+        ccEmail: null,
+        meetUrl: null,
+      })
+      .where(eq(calls.contactId, contactId));
+    // Somebody else's, where they were written to or got a copy.
+    if (locked.email)
+      for (const [key, col] of [
+        ["toEmail", calls.toEmail],
+        ["ccEmail", calls.ccEmail],
+      ] as const)
+        await tx
+          .update(calls)
+          .set({ [key]: null })
+          .where(sql`lower(${col}) = lower(${locked.email})`);
+
     // --- Messages about them
     const bills = await tx
       .select({ id: invoices.id })
@@ -250,6 +275,7 @@ export async function anonymiseContact(
       ...idsOf(scope.applications),
       ...idsOf(scope.deadlines),
       ...idsOf(scope.documents),
+      ...idsOf(scope.calls),
       ...idsOf(bills),
       ...idsOf(offers),
     ];
@@ -270,17 +296,43 @@ export async function anonymiseContact(
     const team = new Set(
       (await tx.select({ email: users.email }).from(users)).map((u) => u.email.toLowerCase()),
     );
-    for (const m of await emailsAbout(tx, locked, subjects)) {
+    const theirs = (address: string | null) =>
+      !!address && address.toLowerCase() === locked.email?.toLowerCase();
+    const messages = await emailsAbout(tx, locked, subjects);
+    for (const m of messages) {
       const toUs = team.has(m.to.toLowerCase());
+      const about = subjects.includes(m.entityId ?? "");
+      // With only a copy to them it is somebody else's message, and stays that.
+      const main = about || theirs(m.to);
       await tx
         .update(emailLog)
         .set({
-          to: toUs ? m.to : alias,
+          to: toUs || !main ? m.to : alias,
+          cc: m.cc && (about || theirs(m.cc)) ? alias : m.cc,
           // Ours start with the name of a colleague, who may share theirs: goes whole.
-          subject: toUs ? alias : clean(m.subject),
+          subject: !main ? m.subject : toUs ? alias : clean(m.subject),
           error: m.error ? "–" : null,
         })
         .where(eq(emailLog.id, m.id));
+    }
+    // What we wrote stays on the timeline of whoever it was about, without their address.
+    if (locked.email && messages.length) {
+      const address = scrubber(
+        { firstName: "", lastName: null, email: locked.email, phone: null },
+        alias,
+      );
+      const lines = await tx
+        .select()
+        .from(activities)
+        .where(
+          and(eq(activities.refTable, "email_log"), inArray(activities.refId, idsOf(messages))),
+        );
+      for (const l of lines)
+        if (l.body && address.hits(l.body))
+          await tx
+            .update(activities)
+            .set({ body: address.text(l.body) })
+            .where(eq(activities.id, l.id));
     }
     // Notifications about something else that name them in full; a first name alone may be anyone's.
     if (locked.lastName) {
@@ -306,6 +358,7 @@ export async function anonymiseContact(
       ...idsOf(gone),
       ...idsOf(scope.applications),
       ...idsOf(scope.documents),
+      ...idsOf(scope.calls),
       ...idsOf(draftQuotes),
       ...idsOf(draftInvoices),
       ...idsOf(series),

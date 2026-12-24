@@ -63,7 +63,10 @@ async function enquiries(reader: Tx | typeof db = db) {
         c.lead_stage_changed_at,
         (select max(a.occurred_at) from activities a where a.contact_id = c.id
           and a.deleted_at is null and a.type in ('note', 'email', 'call', 'meeting')),
-        (select max(q.sent_at) from quotes q where q.customer_contact_id = c.id)
+        (select max(q.sent_at) from quotes q where q.customer_contact_id = c.id),
+        (select max(greatest(k.created_at, k.cancelled_at,
+          case when k.status = 'booked' then k.starts_at end)) from calls k
+          where k.contact_id = c.id and k.status in ('booked', 'cancelled'))
       ) at time zone 'Europe/Amsterdam', 'YYYY-MM-DD') as last
     from contacts c
     where c.anonymised_at is null`);

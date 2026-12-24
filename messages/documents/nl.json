@@ -77,7 +77,8 @@
   "emails": {
     "cta": {
       "quote": "Bekijk en accepteer de offerte",
-      "invoice": "Bekijk en betaal de factuur"
+      "invoice": "Bekijk en betaal de factuur",
+      "call": "Deelnemen aan het gesprek"
     },
     "quote_sent": {
       "subject": "Offerte {number} van {tradeName}",
@@ -102,7 +103,36 @@
     "overdue_final": {
       "subject": "Laatste herinnering: factuur {number}",
       "body": "Hallo {name},\n\nDe vervaldatum van factuur {number} was {dueDate} en er staat nog {open} open, ondanks onze herinneringen.\n\nBetaal de factuur binnen 7 dagen, of beantwoord deze e-mail om af te spreken hoe je betaalt.\n\nMet vriendelijke groet,\n{tradeName}"
-    }
+    },
+    "call_booked": {
+      "subject": "Je gesprek met {tradeName}: {date}",
+      "body": "Hallo {name},\n\nJe gesprek staat gepland op {date} om {time} (Nederlandse tijd). Het duurt ongeveer {minutes} minuten en je spreekt met {person}.\n\nKlik op dat moment op de knop hieronder om Google Meet te openen. Vraagt Meet om toestemming? Vraag dan om deel te nemen, dan laten we je binnen. Op je telefoon kan de app van Meet nodig zijn.\n\nKomt het niet uit? Beantwoord deze e-mail, dan zoeken we een ander moment.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "call_moved": {
+      "subject": "Nieuw tijdstip voor je gesprek: {date}",
+      "body": "Hallo {name},\n\nWe hebben je gesprek verplaatst. Het is nu op {date} om {time} (Nederlandse tijd). Het duurt ongeveer {minutes} minuten en je spreekt met {person}.\n\nGebruik de knop in deze e-mail om deel te nemen.\n\nKomt het niet uit? Beantwoord deze e-mail, dan zoeken we een ander moment.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "call_cancelled": {
+      "subject": "Gesprek geannuleerd: {date}",
+      "body": "Hallo {name},\n\nWe hebben het gesprek van {date} om {time} (Nederlandse tijd) geannuleerd.\n\nWil je op een ander moment praten? Beantwoord dan deze e-mail en laat weten welke dagen je uitkomen.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "call_followup": {
+      "subject": "Samenvatting van ons gesprek",
+      "body": "Hallo {name},\n\nBedankt voor het gesprek. Dit hebben we besproken:\n\n{summary}\n\nDe volgende stap: {step}\n\nHeb je vragen? Beantwoord dan deze e-mail.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "missing_documents": {
+      "subject": "Documenten die we nog nodig hebben",
+      "body": "Hallo {name},\n\nOm verder te gaan met de aanvraag hebben we deze documenten nodig:\n\n{documents}\n\nKun je ze vóór {deadline} sturen? Beantwoord deze e-mail en voeg ze als bijlage toe.\n\nOntbreekt er een document of heb je vragen? Laat het weten, dan zoeken we een oplossing.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "welcome": {
+      "subject": "Welkom bij {tradeName}",
+      "body": "Hallo {name},\n\nBedankt voor je vertrouwen. We kunnen beginnen.\n\nDit doen we als eerste: {step}\n\nHeb je vragen? Beantwoord dan deze e-mail.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "deadline_reminder": {
+      "subject": "Herinnering: de deadline is {deadline}",
+      "body": "Hallo {name},\n\nWe herinneren je eraan dat {deadline} de laatste dag is om {step}.\n\nIs het al gedaan? Laat het weten door deze e-mail te beantwoorden. Heb je hulp nodig? Laat weten wanneer het uitkomt, dan kijken we er samen naar.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "callTitle": "Gesprek met {tradeName}"
   },
   "lines": {
     "projectHours": "{name}: gewerkte uren",

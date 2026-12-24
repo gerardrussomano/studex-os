@@ -45,6 +45,7 @@
   --art-wood-dark: #9a7148;
   --art-tulip: #e2a33b;
   --layer-tasks: var(--navy);
+  --layer-calls: var(--text);
   --layer-reminders: var(--sky-ink);
   --layer-student: var(--sky);
   --layer-finance: var(--status-ok);
@@ -142,6 +143,7 @@
   --color-art-wood-dark: var(--art-wood-dark);
   --color-art-tulip: var(--art-tulip);
   --color-layer-tasks: var(--layer-tasks);
+  --color-layer-calls: var(--layer-calls);
   --color-layer-reminders: var(--layer-reminders);
   --color-layer-student: var(--layer-student);
   --color-layer-finance: var(--layer-finance);

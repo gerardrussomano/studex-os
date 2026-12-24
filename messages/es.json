@@ -70,7 +70,8 @@
     "documents": "Documentos",
     "settings": "Ajustes",
     "account": "Tu cuenta",
-    "quickAdd": "Añadir rápido"
+    "quickAdd": "Añadir rápido",
+    "send": "Enviar"
   },
   "brandFilter": {
     "label": "Marca comercial",
@@ -165,7 +166,8 @@
       "categories": "Categorías de gastos",
       "emails": "Correos a clientes",
       "data": "Datos y privacidad",
-      "assistants": "Asistentes"
+      "assistants": "Asistentes",
+      "calendar": "Google Calendar"
     },
     "company": {
       "title": "Datos de la empresa",
@@ -419,7 +421,10 @@
     "task": "Crear tarea",
     "hours": "Registrar horas",
     "receipt": "Subir ticket",
-    "invoice": "Crear factura"
+    "invoice": "Crear factura",
+    "email": "Escribir un correo",
+    "call": "Programar una llamada",
+    "quote": "Crear presupuesto"
   },
   "email": {
     "magicLink": {
@@ -428,6 +433,31 @@
       "body": "Usa este enlace para entrar en Studex OS. Caduca en 15 minutos y solo funciona una vez.",
       "cta": "Entrar en Studex OS",
       "footnote": "Si no lo has pedido tú, ignora este correo. Nadie más puede entrar con tu dirección."
+    },
+    "quizStudent": {
+      "subject": "Tu resultado del test y tu llamada gratuita",
+      "heading": "¿Hablamos de tu resultado?",
+      "intro": "¡Hola! Gracias por hacer el test de Studex. Abajo tienes las áreas que mejor encajan con tus respuestas. Toca una para ver sus bachelors.",
+      "call": "La primera llamada, de 30 minutos, es gratuita y sin compromiso. Resolvemos tus dudas y vemos qué opciones encajan contigo. Escríbenos por WhatsApp y dinos qué día te va bien.",
+      "reply": "Si lo prefieres, responde a este correo.",
+      "areas": "Tus áreas",
+      "dutch": "También encajan contigo",
+      "dutchOnly": "En las universidades del test solo se da en neerlandés.",
+      "book": "Reservar mi llamada gratuita",
+      "footnote": "Este correo se envía una sola vez, al terminar el test en studexconsulting.eu. Si no lo has hecho tú, no tienes que hacer nada.",
+      "noReply": "No respondas a este correo: nadie lee este buzón.",
+      "privacy": "Política de privacidad"
+    },
+    "quizTeam": {
+      "subject": "Test de estudios: {areas}",
+      "heading": "Nuevo resultado del test",
+      "intro": "{email} ha hecho el test de la web. Idioma: {language}.",
+      "invited": "Ya tiene en su correo el resultado y la invitación a la llamada gratuita.",
+      "notInvited": "No hemos podido enviarle el resultado ni la invitación a la llamada gratuita: escríbele tú.",
+      "reply": "Si respondes a este correo, le llega directamente.",
+      "areas": "Sus áreas",
+      "dutch": "Encajan más, pero no se dan en el idioma que quiere",
+      "answers": "Sus respuestas"
     }
   },
   "files": {
@@ -563,7 +593,8 @@
       "ownPayer": "Deja el campo vacío si paga la propia persona.",
       "lostReason": "Escribe el motivo.",
       "hasProjects": "Tiene proyectos activos. Ciérralos antes de eliminarlo.",
-      "isPayer": "Paga las facturas de otra persona. Cambia antes quién paga."
+      "isPayer": "Paga las facturas de otra persona. Cambia antes quién paga.",
+      "hasCalls": "Tiene una llamada pendiente. Cancélala antes."
     },
     "sections": {
       "basics": "Datos básicos",
@@ -692,6 +723,10 @@
       "payment": "Pago",
       "stage_change": "Cambio de etapa",
       "system": "Sistema"
+    },
+    "call": {
+      "booked": "{minutes} min",
+      "cancelled": "{minutes} min, cancelada"
     }
   },
   "projects": {
@@ -992,7 +1027,8 @@
       "reminders": "Avisos",
       "student": "Plazos de estudiantes",
       "finance": "Finanzas",
-      "tax": "Impuestos"
+      "tax": "Impuestos",
+      "calls": "Llamadas"
     },
     "who": "De quién",
     "mine": "Mis cosas",
@@ -1872,7 +1908,16 @@
     "planAlso": "Este proyecto tiene un plan de pagos. Si facturas el presupuesto entero, no factures también los plazos.",
     "seePlan": "Ver el plan de pagos",
     "overpaid": "Han pagado {amount} de más. Devuélvelo o acuérdalo con el cliente.",
-    "downloadZip": "Descargar ZIP"
+    "downloadZip": "Descargar ZIP",
+    "issueAndSend": "Emitir y enviar",
+    "issueAndSendHelp": {
+      "invoice": "Recibe su número y ya no se puede cambiar ni borrar. Sale con el PDF adjunto y un enlace para pagar.",
+      "credit_note": "Recibe su número y ya no se puede cambiar ni borrar. Sale con el PDF adjunto."
+    },
+    "issuedAndSent": "Emitida y enviada al cliente.",
+    "issuedNotSent": "Está emitida, pero el correo no ha salido. Comprueba la dirección y envíala otra vez.",
+    "numberLater": "[número]",
+    "gapsOnSending": "Lo que va entre llaves se rellena al enviar."
   },
   "quotes": {
     "errors": {
@@ -1898,7 +1943,36 @@
       "credit_note_sent": "Rectificativa",
       "overdue_first": "Primer recordatorio",
       "overdue_second": "Segundo recordatorio",
-      "overdue_final": "Último recordatorio"
+      "overdue_final": "Último recordatorio",
+      "call_booked": "Llamada reservada",
+      "call_moved": "Cambio de hora",
+      "call_cancelled": "Llamada cancelada",
+      "call_followup": "Resumen de la llamada",
+      "missing_documents": "Faltan documentos",
+      "welcome": "Bienvenida",
+      "deadline_reminder": "Recordatorio de plazo"
+    },
+    "groups": {
+      "documents": "Facturas",
+      "calls": "Llamadas",
+      "general": "Para escribir",
+      "own": "Tuyas"
+    },
+    "new": "Crear plantilla",
+    "create": "Crear plantilla",
+    "created": "Plantilla creada.",
+    "newHelp": "Estos huecos se rellenan solos: {gaps}. Si escribes otros, como '{'fecha'}', los completas tú antes de enviar.",
+    "ownGaps": "Si escribes otros huecos entre llaves, los completas tú antes de enviar.",
+    "byHand": "Estos los escribes tú antes de enviar:",
+    "name": "Nombre",
+    "nameHelp": "Solo lo veis vosotros.",
+    "rename": "Cambiar nombre",
+    "delete": "Eliminar plantilla",
+    "deleteConfirm": "Se eliminará «{name}» en todos los idiomas. Los correos ya enviados no cambian.",
+    "deleteText": "Eliminar este texto",
+    "otherLanguage": "Aún no hay texto en este idioma. Traduce este ({shown}) y guárdalo.",
+    "errors": {
+      "lastText": "Es el único texto de esta plantilla. Escríbela antes en otro idioma o elimina la plantilla."
     }
   },
   "privacy": {
@@ -2048,6 +2122,10 @@
       "muse": {
         "purpose": "Asistente que consulta y añade información a petición nuestra",
         "data": "Nombres, planes de estudio, proyectos, tareas y lo que le pedimos que guarde"
+      },
+      "google": {
+        "purpose": "Calendario y videollamadas",
+        "data": "Tu nombre, la fecha y la hora de la llamada, y lo que compartes en ella"
       }
     }
   },
@@ -2160,6 +2238,134 @@
       "projectCustomer": "Ese proyecto es de otro cliente.",
       "nothing": "No hay nada que cambiar."
     }
+  },
+  "send": {
+    "lead": "Todo lo que le llega a un cliente, de uno en uno y revisado antes de salir.",
+    "to": "Enviar a este cliente",
+    "kinds": {
+      "email": "Correo",
+      "call": "Llamada",
+      "invoice": "Factura",
+      "quote": "Presupuesto"
+    },
+    "about": {
+      "email": "Con una de tus plantillas o desde cero.",
+      "call": "En Google Calendar, con Meet. El cliente recibe el enlace.",
+      "invoice": "Se emite y se envía con el PDF y el enlace de pago.",
+      "quote": "El cliente lo acepta con un enlace."
+    },
+    "recent": "Últimos correos a clientes",
+    "editTemplates": "Editar plantillas",
+    "noEmails": "Todavía no hay ninguno.",
+    "status": {
+      "sent": "Enviado",
+      "queued": "En camino",
+      "failed": "No enviado"
+    },
+    "customer": "Cliente",
+    "chooseCustomer": "Elige un cliente…",
+    "copyPayer": "Enviar copia a {name}",
+    "sending": "Enviando…",
+    "under16": "Tiene menos de 16 años, así que el correo va a {name}.",
+    "under16NoParent": "Tiene menos de 16 años y no tenemos el correo de su madre, padre o tutor. Añádelo en su ficha como quien paga, o escríbelo aquí.",
+    "email": {
+      "title": "Escribir un correo",
+      "template": "Plantilla",
+      "blank": "Desde cero",
+      "otherLanguage": "Esta plantilla aún no está en ese idioma. Este es el texto en {shown}: tradúcelo antes de enviarlo.",
+      "submit": "Enviar correo",
+      "sent": "Correo enviado."
+    },
+    "preview": {
+      "title": "Así lo verá el cliente",
+      "noAddress": "Falta la dirección.",
+      "gaps": "Falta completar: {gaps}."
+    },
+    "errors": {
+      "gaps": "Completa esto antes de enviarlo: {gaps}.",
+      "emailOff": "El correo no está configurado, así que no se ha enviado."
+    }
+  },
+  "googleCalendar": {
+    "title": "Calendario compartido",
+    "intro": "Las llamadas que programas en la app aparecen en un calendario «Studex» de Google, con su enlace de Google Meet. La app solo puede ver y cambiar ese calendario, que crea ella misma.",
+    "whichAccount": "Conéctalo con una cuenta de Google en la que podáis entrar los dos: solo esa cuenta puede abrir la puerta de Meet al cliente.",
+    "notReady": "Falta el acceso con Google. Añade AUTH_GOOGLE_ID y AUTH_GOOGLE_SECRET en Vercel (los pasos están en el README).",
+    "connect": "Conectar con Google",
+    "reconnect": "Volver a conectar",
+    "connected": "Calendario conectado. Ya puedes programar llamadas.",
+    "disconnect": "Desconectar",
+    "disconnected": "Calendario desconectado.",
+    "disconnectConfirm": "La app deja de tener acceso. El calendario y sus llamadas siguen en Google, pero no podrás programar, mover ni quitar llamadas de allí hasta que lo conectes otra vez.",
+    "state": "Estado",
+    "isOn": "Conectado",
+    "isBroken": "Sin acceso",
+    "account": "Cuenta",
+    "since": "Desde",
+    "broken": "Google ya no deja entrar a la app. Vuelve a conectar la misma cuenta.",
+    "noMeet": "Esta cuenta no puede crear enlaces de Google Meet, así que las llamadas no se podrán programar. Prueba con otra.",
+    "shareTitle": "Verlo los dos",
+    "shareIntro": "El calendario es de {email}. Para que salga también en vuestras cuentas, compártelo una vez:",
+    "shareSteps": {
+      "one": "Entra en calendar.google.com con esa cuenta.",
+      "two": "Junto a «Studex», abre el menú y elige «Configurar y compartir».",
+      "three": "En «Compartir con determinadas personas», añade vuestras direcciones con permiso para ver todos los detalles."
+    },
+    "admitTitle": "Al empezar la llamada",
+    "admit": "Entra en Meet con {email}. El cliente pide unirse y solo esa cuenta puede dejarle pasar.",
+    "errors": {
+      "state": "La conexión tardó demasiado o empezó en otra ventana. Inténtalo de nuevo.",
+      "denied": "No le has dado permiso a la app, así que no se ha conectado.",
+      "scope": "Falta el permiso del calendario. Vuelve a conectar y marca su casilla en la pantalla de Google.",
+      "google": "Google no ha respondido bien. Inténtalo de nuevo. Si sigue igual, comprueba que la API de Google Calendar esté activada."
+    },
+    "waiting": "{count, plural, one {Hay # llamada que falta cambiar} other {Hay # llamadas que falta cambiar}} en Google. La app lo hará cuando vuelvas a conectar la misma cuenta."
+  },
+  "calls": {
+    "errors": {
+      "notConnected": "El calendario de Google no está conectado. Conéctalo en Ajustes.",
+      "reconnect": "Google ya no deja entrar a la app. Vuelve a conectar el calendario en Ajustes.",
+      "google": "Google Calendar no ha respondido y no se ha cambiado nada. Inténtalo dentro de un momento.",
+      "past": "Elige un momento que todavía no haya pasado.",
+      "overlap": "Ya hay otra llamada a las {time}. Elige otra hora u otra persona.",
+      "noMeet": "Google no ha creado el enlace de Meet, así que no se ha enviado nada. Inténtalo de nuevo.",
+      "busy": "Alguien está cambiando esta llamada ahora mismo. Vuelve a cargar la página.",
+      "over": "Esta llamada ya ha empezado y no se puede cambiar.",
+      "cancelled": "Esta llamada ya está cancelada."
+    },
+    "title": "Programar una llamada",
+    "call": "Llamada",
+    "with": "Llamada con {name}",
+    "when": "Cuándo",
+    "email": "Correo al cliente",
+    "timeHelp": "Hora de Ámsterdam, la misma que en la península.",
+    "length": "Duración",
+    "minutes": "{n} min",
+    "person": "Quién la hace",
+    "bodyHelp": "Lo que va entre llaves se rellena con lo que eliges arriba.",
+    "submit": "Reservar y enviar",
+    "booking": "Reservando…",
+    "booked": "Llamada reservada. El cliente ya tiene el enlace.",
+    "openSettings": "Abrir ajustes",
+    "upcoming": "Próximas llamadas",
+    "join": "Entrar en Meet",
+    "admit": "Entra con {email}: solo esa cuenta puede dejar pasar al cliente.",
+    "sentTo": "Correo enviado a",
+    "status": {
+      "label": "Estado",
+      "booked": "Reservada",
+      "past": "Pasada",
+      "cancelled": "Cancelada"
+    },
+    "waiting": "Google Calendar todavía muestra lo de antes. La app lo intenta de nuevo cada hora.",
+    "move": "Cambiar la hora",
+    "moveHelp": "Se cambia en Google Calendar y el cliente recibe este correo.",
+    "moveSubmit": "Cambiar y enviar",
+    "moved": "Hora cambiada. El cliente ya lo sabe.",
+    "cancel": "Cancelar la llamada",
+    "cancelHelp": "El cliente recibe este correo y la llamada sale de Google Calendar.",
+    "cancelSubmit": "Cancelar y avisar",
+    "cancelled": "Llamada cancelada. El cliente ya lo sabe."
   },
   "office": {
     "title": "Oficina virtual",

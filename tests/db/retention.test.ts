@@ -56,7 +56,7 @@ beforeAll(async () => {
     .returning();
 });
 beforeEach(async () => {
-  for (const x of [s.applications, s.quotes, s.projects, s.contacts, s.organisations])
+  for (const x of [s.calls, s.applications, s.quotes, s.projects, s.contacts, s.organisations])
     await db.delete(x);
   await db.delete(s.notifications);
   await db.delete(s.emailLog);
@@ -112,6 +112,38 @@ describe("enquiries that never became customers", () => {
     expect((await get(called)).eraseOn).toBeNull();
     expect(await erased(called)).toBe(false);
     expect(await erased(removed)).toBe(true);
+  });
+
+  it("start again with a call: from the day it takes place, or was cancelled before", async () => {
+    const [spoke, off, old] = [await add(), await add(), await add()];
+    const call = (contactId: string, day: string, o: object = {}) => ({
+      contactId,
+      tradeNameId: studex,
+      userId: ana,
+      language: "es" as const,
+      startsAt: at(day),
+      endsAt: at(day),
+      googleCalendarId: "cal",
+      googleEventId: contactId,
+      status: "booked" as const,
+      createdAt: at("2026-03-10"),
+      ...o,
+    });
+    await db
+      .insert(s.calls)
+      .values([
+        call(spoke, "2026-06-01"),
+        call(off, "2026-08-01", { status: "cancelled", createdAt: at("2026-05-01") }),
+        call(old, "2026-03-10"),
+      ]);
+    await fullTerm();
+    expect(await Promise.all([spoke, off, old].map(erased))).toEqual([false, false, true]);
+    await applyRetention("2027-04-17");
+    await applyRetention("2027-05-01");
+    expect(await Promise.all([spoke, off].map(erased))).toEqual([false, true]);
+    await applyRetention("2027-05-18");
+    await applyRetention("2027-06-01");
+    expect(await erased(spoke)).toBe(true);
   });
 
   it("include deleted contacts, and leave business contacts nobody deleted", async () => {

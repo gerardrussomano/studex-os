@@ -29,10 +29,14 @@ const schema = z.object({
   MOLLIE_API_KEY: z.string().optional(),
   CRON_SECRET: z.string().optional(),
   APP_URL: z.string().url().default("http://localhost:3000"),
+  /** The public website: its quiz sends results here. */
+  SITE_URL: z.string().url().default("https://studexconsulting.eu"),
   /** Test-only sign-in (Playwright). Refused on any Vercel deployment. */
   E2E_AUTH_SECRET: z.string().min(32, "E2E_AUTH_SECRET must be at least 32 characters").optional(),
   /** Test-only stand-in for api.anthropic.com. Refused on any Vercel deployment. */
   E2E_CLAUDE_URL: z.string().url().optional(),
+  /** Test-only server in Google's place (browser tests). Refused on any Vercel deployment. */
+  E2E_GOOGLE_URL: z.string().url().optional(),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -53,7 +57,7 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     throw new Error(`Invalid environment: ${issues}`);
   }
   const onVercel = Boolean(cleaned.VERCEL);
-  for (const key of ["E2E_AUTH_SECRET", "E2E_CLAUDE_URL"] as const)
+  for (const key of ["E2E_AUTH_SECRET", "E2E_CLAUDE_URL", "E2E_GOOGLE_URL"] as const)
     if (parsed.data[key] && onVercel)
       throw new Error(`${key} must never be set on a Vercel deployment`);
   return parsed.data;

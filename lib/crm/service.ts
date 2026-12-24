@@ -18,6 +18,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { db, type Tx } from "@/lib/db";
 import {
   activities,
+  calls,
   contacts,
   contactTags,
   emailLog,
@@ -36,6 +37,7 @@ import {
   users,
 } from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
+import { assertNoCalls } from "@/lib/calls/to-come";
 import type { BrandFilter } from "@/lib/brand-filter";
 import { amsterdamToUtc } from "@/lib/dates";
 import { UserError } from "@/lib/errors";
@@ -322,6 +324,7 @@ export async function deleteContact(id: string, userId: string) {
       .from(contacts)
       .where(and(eq(contacts.payerContactId, id), isNull(contacts.deletedAt)));
     if (pays.n > 0) throw new UserError("crm.errors.isPayer");
+    await assertNoCalls(tx, { contactId: id });
     await cancelRemindersOf(tx, "contact", id);
     await tx.update(contacts).set({ deletedAt: new Date() }).where(eq(contacts.id, id));
     await recordAudit(
@@ -329,6 +332,32 @@ export async function deleteContact(id: string, userId: string) {
       tx,
     );
   });
+}
+
+/**
+ * The one lead a customer stands for, if it is at one of these stages: they are
+ * it themselves, or pay for it. With several behind one payer we can't tell.
+ */
+export async function soleLead(
+  c: { contactId: string | null; organisationId: string | null },
+  stages: LeadStage[],
+): Promise<string | null> {
+  const leads = await db
+    .select({ id: contacts.id })
+    .from(contacts)
+    .where(
+      and(
+        c.contactId
+          ? or(eq(contacts.id, c.contactId), eq(contacts.payerContactId, c.contactId))
+          : or(
+              eq(contacts.organisationId, c.organisationId!),
+              eq(contacts.payerOrganisationId, c.organisationId!),
+            ),
+        inArray(contacts.leadStage, stages),
+        isNull(contacts.deletedAt),
+      ),
+    );
+  return leads.length === 1 ? leads[0].id : null;
 }
 
 /**
@@ -541,6 +570,7 @@ export async function deleteOrganisation(id: string, userId: string) {
       .from(contacts)
       .where(and(eq(contacts.payerOrganisationId, id), isNull(contacts.deletedAt)));
     if (pays.n > 0) throw new UserError("crm.errors.isPayer");
+    await assertNoCalls(tx, { organisationId: id });
     await cancelRemindersOf(tx, "organisation", id);
     await tx.update(organisations).set({ deletedAt: new Date() }).where(eq(organisations.id, id));
     await recordAudit(
@@ -619,6 +649,8 @@ export interface TimelineItem {
   /** Set on rows a person typed (they can be removed). */
   activityId?: string;
   stages?: { from: string | null; to: string };
+  /** A call booked in the app; `at` is when it takes place. */
+  call?: { minutes: number; status: "booked" | "cancelled" };
   status?: string;
 }
 
@@ -674,7 +706,7 @@ export async function timeline(
     (x): x is string => Boolean(x),
   );
 
-  const [acts, taskRows, fileRows, invoiceRows, quoteRows, stageRows] = await Promise.all([
+  const [acts, taskRows, fileRows, invoiceRows, quoteRows, stageRows, booked] = await Promise.all([
     db
       .select()
       .from(activities)
@@ -764,8 +796,25 @@ export async function timeline(
           .orderBy(desc(leadStageHistory.changedAt))
           .limit(limit)
       : [],
+    contactId || organisationId
+      ? db
+          .select()
+          .from(calls)
+          .where(
+            and(
+              contactId
+                ? eq(calls.contactId, contactId)
+                : eq(calls.organisationId, organisationId!),
+              inArray(calls.status, ["booked", "cancelled"]),
+            ),
+          )
+          .orderBy(desc(calls.startsAt))
+          .limit(limit)
+      : [],
   ]);
-  const mailRefs = [...invoiceRows.map((i) => i.id), ...quoteRows.map((q) => q.id), ...fileOwners];
+  const mailRefs = [invoiceRows, quoteRows, booked]
+    .flatMap((rows: { id: string }[]) => rows.map((r) => r.id))
+    .concat(fileOwners);
   const mails = mailRefs.length
     ? await db
         .select()
@@ -781,6 +830,8 @@ export async function timeline(
         .limit(limit)
     : [];
 
+  // An email written in the app has its own line, with the text.
+  const written = new Set(acts.filter((a) => a.refTable === "email_log").map((a) => a.refId));
   const items: TimelineItem[] = [
     ...acts.map((a) => ({
       key: `a-${a.id}`,
@@ -835,14 +886,28 @@ export async function timeline(
       userId: s.changedBy,
       stages: { from: s.fromStage, to: s.toStage },
     })),
-    ...mails.map((m) => ({
-      key: `m-${m.id}`,
-      type: "email" as const,
-      at: m.createdAt,
-      title: m.subject,
-      body: m.to,
-      status: m.status,
+    ...booked.map((c) => ({
+      key: `c-${c.id}`,
+      type: "call" as const,
+      at: c.startsAt,
+      title: "",
+      href: `/send/calls/${c.id}`,
+      userId: c.userId,
+      call: {
+        minutes: Math.round((c.endsAt.getTime() - c.startsAt.getTime()) / 60_000),
+        status: c.status as "booked" | "cancelled",
+      },
     })),
+    ...mails
+      .filter((m) => !written.has(m.id))
+      .map((m) => ({
+        key: `m-${m.id}`,
+        type: "email" as const,
+        at: m.createdAt,
+        title: m.subject,
+        body: m.to,
+        status: m.status,
+      })),
   ];
   return items.sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, limit);
 }

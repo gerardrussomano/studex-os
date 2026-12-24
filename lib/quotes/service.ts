@@ -4,10 +4,11 @@ import { contacts, organisations, projects, quoteLines, quotes, tradeNames } fro
 import { recordAudit } from "@/lib/audit";
 import type { BrandFilter } from "@/lib/brand-filter";
 import { missingInvoiceFields } from "@/lib/company/completeness";
-import { like, moveLead } from "@/lib/crm/service";
+import { like, moveLead, soleLead } from "@/lib/crm/service";
 import { addDays } from "@/lib/dates";
 import { db, type Tx } from "@/lib/db";
 import { sendCustomerEmail } from "@/lib/email/customer";
+import type { EmailLook } from "@/lib/email/customer-html";
 import { fillEmail } from "@/lib/email/templates";
 import { UserError } from "@/lib/errors";
 import { retainUntil } from "@/lib/files/retention";
@@ -312,27 +313,11 @@ async function wentOut(q: QuoteRow, userId: string) {
       tx,
     );
   });
-  const leads = await db
-    .select({ id: contacts.id })
-    .from(contacts)
-    .where(
-      and(
-        q.customerContactId
-          ? or(
-              eq(contacts.id, q.customerContactId),
-              eq(contacts.payerContactId, q.customerContactId),
-            )
-          : or(
-              eq(contacts.organisationId, q.customerOrganisationId!),
-              eq(contacts.payerOrganisationId, q.customerOrganisationId!),
-            ),
-        inArray(contacts.leadStage, ["new", "call_booked", "call_done"]),
-        isNull(contacts.deletedAt),
-      ),
-    );
-  // With several open leads behind one payer we can't tell whose quote it is.
-  if (leads.length === 1)
-    await moveLead({ id: leads[0].id, stage: "proposal_sent", reason: null }, userId);
+  const lead = await soleLead(
+    { contactId: q.customerContactId, organisationId: q.customerOrganisationId },
+    ["new", "call_booked", "call_done"],
+  );
+  if (lead) await moveLead({ id: lead, stage: "proposal_sent", reason: null }, userId);
 }
 
 export async function quoteEmail(id: string) {
@@ -345,7 +330,13 @@ export async function quoteEmail(id: string) {
     total: formatMoney(model.totalInclCents, { decimals: "always" }),
     validUntil: quote.validUntil ? formatDocDate(quote.validUntil, quote.language) : "",
   });
-  return { ...text, to: customer.email ?? "" };
+  const look: EmailLook = {
+    brand: tradeName.brand,
+    tradeName: tradeName.name,
+    language: quote.language,
+    cta: { label: docTranslator(quote.language)("emails.cta.quote"), url: quoteUrl(id) },
+  };
+  return { ...text, to: customer.email ?? "", look };
 }
 export async function sendQuote(
   v: { id: string; to: string; subject: string; body: string },

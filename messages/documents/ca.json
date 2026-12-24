@@ -77,7 +77,8 @@
   "emails": {
     "cta": {
       "quote": "Veure i acceptar el pressupost",
-      "invoice": "Veure i pagar la factura"
+      "invoice": "Veure i pagar la factura",
+      "call": "Entrar a la trucada"
     },
     "quote_sent": {
       "subject": "Pressupost {number} de {tradeName}",
@@ -102,7 +103,36 @@
     "overdue_final": {
       "subject": "Últim recordatori: factura {number}",
       "body": "Hola, {name},\n\nLa factura {number} va vèncer el {dueDate} i encara queden {open} pendents, malgrat els nostres recordatoris.\n\nPaga-la en els pròxims 7 dies o respon a aquest correu per acordar com fer-ho.\n\nSalutacions,\n{tradeName}"
-    }
+    },
+    "call_booked": {
+      "subject": "La teva trucada amb {tradeName}: {date}",
+      "body": "Hola, {name},\n\nTens la trucada reservada per al {date}, a les {time} (hora peninsular). Dura uns {minutes} minuts i parlaràs amb {person}.\n\nA aquella hora, prem el botó de sota per entrar a Google Meet. Si et demana permís, sol·licita unir-t'hi i t'obrim. Al mòbil pot demanar-te l'app de Meet.\n\nSi no et va bé, respon a aquest correu i busquem un altre moment.\n\nSalutacions,\n{tradeName}"
+    },
+    "call_moved": {
+      "subject": "Nova hora per a la teva trucada: {date}",
+      "body": "Hola, {name},\n\nHem canviat la teva trucada. Ara és el {date}, a les {time} (hora peninsular). Dura uns {minutes} minuts i parlaràs amb {person}.\n\nPer entrar-hi, fes servir el botó d'aquest correu.\n\nSi no et va bé, respon a aquest correu i busquem un altre moment.\n\nSalutacions,\n{tradeName}"
+    },
+    "call_cancelled": {
+      "subject": "Trucada cancel·lada: {date}",
+      "body": "Hola, {name},\n\nHem cancel·lat la trucada del {date}, a les {time} (hora peninsular).\n\nSi vols parlar en un altre moment, respon a aquest correu i digue'ns quins dies et van bé.\n\nSalutacions,\n{tradeName}"
+    },
+    "call_followup": {
+      "subject": "Resum de la nostra trucada",
+      "body": "Hola, {name},\n\nGràcies per la trucada. Això és el que vam parlar:\n\n{summary}\n\nEl pas següent: {step}\n\nSi tens dubtes, respon a aquest correu.\n\nSalutacions,\n{tradeName}"
+    },
+    "missing_documents": {
+      "subject": "Documents que ens falten",
+      "body": "Hola, {name},\n\nPer continuar amb la sol·licitud necessitem aquests documents:\n\n{documents}\n\nEns els pots enviar abans del {deadline}? Només cal que responguis a aquest correu i els hi adjuntis.\n\nSi te'n falta algun o tens dubtes, digue'ns-ho i busquem una solució.\n\nSalutacions,\n{tradeName}"
+    },
+    "welcome": {
+      "subject": "Et donem la benvinguda a {tradeName}",
+      "body": "Hola, {name},\n\nGràcies per confiar en nosaltres. Ja podem començar.\n\nEl primer que farem: {step}\n\nSi tens qualsevol pregunta, respon a aquest correu.\n\nSalutacions,\n{tradeName}"
+    },
+    "deadline_reminder": {
+      "subject": "Recordatori: el termini acaba el {deadline}",
+      "body": "Hola, {name},\n\nEt recordem que el {deadline} acaba el termini per {step}.\n\nSi ja està fet, digue'ns-ho responent a aquest correu. Si necessites ajuda, digue'ns quan et va bé i ho mirem junts.\n\nSalutacions,\n{tradeName}"
+    },
+    "callTitle": "Trucada amb {tradeName}"
   },
   "lines": {
     "projectHours": "{name}: hores de feina",

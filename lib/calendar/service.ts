@@ -1,7 +1,8 @@
 import "server-only";
-import { and, asc, eq, gte, inArray, isNull, lte } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
+  calls,
   contacts,
   invoices,
   organisations,
@@ -13,6 +14,7 @@ import {
   users,
 } from "@/db/schema";
 import type { BrandFilter } from "@/lib/brand-filter";
+import { listCalls } from "@/lib/calls/service";
 import { addDays, amsterdamParts, amsterdamToUtc } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 import type { AnyTranslator } from "@/lib/i18n/translator";
@@ -33,6 +35,8 @@ export interface CalendarItem {
   layer: Layer;
   date: string;
   time: string | null;
+  /** How long a call lasts. */
+  minutes?: number;
   title: string;
   detail?: string;
   href: string | null;
@@ -48,7 +52,12 @@ export interface CalendarItem {
   userId?: string | null;
 }
 
-/** Everything with a date, from the five layers, sorted. */
+const amsterdamDay = (at: Date) => {
+  const { date, time } = amsterdamParts(at);
+  return { date, time };
+};
+
+/** Everything with a date, from every layer, sorted. */
 export async function calendarItems(
   t: AnyTranslator,
   f: {
@@ -95,6 +104,28 @@ export async function calendarItems(
           href: `/tasks/${r.id}`,
           done: r.status === "done",
           userId: r.assigneeId,
+        });
+  }
+  if (layers.has("calls")) {
+    const rows = await listCalls(
+      and(
+        eq(calls.status, "booked"),
+        gte(calls.startsAt, amsterdamToUtc(f.from)),
+        lt(calls.startsAt, amsterdamToUtc(addDays(f.to, 1))),
+      ),
+    );
+    for (const c of rows)
+      if (mine(c.userId) && inBrand(c.tradeNameId))
+        out.push({
+          id: `call-${c.id}`,
+          layer: "calls",
+          ...amsterdamDay(c.startsAt),
+          minutes: c.minutes,
+          title: t("calls.with", { name: c.customer }),
+          detail: c.person,
+          href: `/send/calls/${c.id}`,
+          done: false,
+          userId: c.userId,
         });
   }
   if (layers.has("reminders")) {

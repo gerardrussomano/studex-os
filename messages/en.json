@@ -70,7 +70,8 @@
     "documents": "Documents",
     "settings": "Settings",
     "account": "Your account",
-    "quickAdd": "Quick add"
+    "quickAdd": "Quick add",
+    "send": "Send"
   },
   "brandFilter": {
     "label": "Trade name",
@@ -165,7 +166,8 @@
       "categories": "Expense categories",
       "emails": "Customer emails",
       "data": "Data and privacy",
-      "assistants": "Assistants"
+      "assistants": "Assistants",
+      "calendar": "Google Calendar"
     },
     "company": {
       "title": "Company details",
@@ -419,7 +421,10 @@
     "task": "Create task",
     "hours": "Log hours",
     "receipt": "Upload receipt",
-    "invoice": "Create invoice"
+    "invoice": "Create invoice",
+    "email": "Write an email",
+    "call": "Schedule a call",
+    "quote": "Create quote"
   },
   "email": {
     "magicLink": {
@@ -428,6 +433,31 @@
       "body": "Use this link to sign in to Studex OS. It expires in 15 minutes and works only once.",
       "cta": "Sign in to Studex OS",
       "footnote": "If you didn't ask for it, ignore this email. Nobody else can sign in with your address."
+    },
+    "quizStudent": {
+      "subject": "Your quiz result and your free call",
+      "heading": "Shall we talk about your result?",
+      "intro": "Hi! Thanks for taking the Studex quiz. Below are the areas that best match your answers. Tap one to see its bachelor's degrees.",
+      "call": "The first call, of 30 minutes, is free and without obligation. We'll answer your questions and look at which options suit you. Message us on WhatsApp and tell us which day works for you.",
+      "reply": "If you prefer, reply to this email.",
+      "areas": "Your areas",
+      "dutch": "These suit you too",
+      "dutchOnly": "At the quiz's universities it's only taught in Dutch.",
+      "book": "Book my free call",
+      "footnote": "This email is sent once, when the quiz on studexconsulting.eu is finished. If that wasn't you, you don't need to do anything.",
+      "noReply": "Please don't reply to this email: nobody reads this inbox.",
+      "privacy": "Privacy policy"
+    },
+    "quizTeam": {
+      "subject": "Study quiz: {areas}",
+      "heading": "New quiz result",
+      "intro": "{email} took the quiz on the website. Language: {language}.",
+      "invited": "They already have the result and the invitation to the free call in their inbox.",
+      "notInvited": "We couldn't send them the result or the invitation to the free call: write to them yourself.",
+      "reply": "If you reply to this email, it goes straight to them.",
+      "areas": "Their areas",
+      "dutch": "A better match, but not taught in the language they want",
+      "answers": "Their answers"
     }
   },
   "files": {
@@ -563,7 +593,8 @@
       "ownPayer": "Leave this empty if they pay for themselves.",
       "lostReason": "Enter the reason.",
       "hasProjects": "It has active projects. Close them before deleting it.",
-      "isPayer": "They pay someone else’s invoices. Change who pays first."
+      "isPayer": "They pay someone else’s invoices. Change who pays first.",
+      "hasCalls": "There is a call still to come. Cancel it first."
     },
     "sections": {
       "basics": "Basic details",
@@ -692,6 +723,10 @@
       "payment": "Payment",
       "stage_change": "Stage change",
       "system": "System"
+    },
+    "call": {
+      "booked": "{minutes} min",
+      "cancelled": "{minutes} min, cancelled"
     }
   },
   "projects": {
@@ -992,7 +1027,8 @@
       "reminders": "Reminders",
       "student": "Student deadlines",
       "finance": "Finance",
-      "tax": "Tax"
+      "tax": "Tax",
+      "calls": "Calls"
     },
     "who": "Whose",
     "mine": "Mine",
@@ -1872,7 +1908,16 @@
     "planAlso": "This project has a payment plan. If you invoice the whole quote, don't invoice the instalments as well.",
     "seePlan": "See the payment plan",
     "overpaid": "They paid {amount} too much. Return it or agree on it with the customer.",
-    "downloadZip": "Download ZIP"
+    "downloadZip": "Download ZIP",
+    "issueAndSend": "Issue and send",
+    "issueAndSendHelp": {
+      "invoice": "It gets its number and can't be changed or deleted. It goes out with the PDF attached and a link to pay.",
+      "credit_note": "It gets its number and can't be changed or deleted. It goes out with the PDF attached."
+    },
+    "issuedAndSent": "Issued and sent to the customer.",
+    "issuedNotSent": "It is issued, but the email didn't go out. Check the address and send it again.",
+    "numberLater": "[number]",
+    "gapsOnSending": "Whatever is between braces is filled in on sending."
   },
   "quotes": {
     "errors": {
@@ -1898,7 +1943,36 @@
       "credit_note_sent": "Credit note",
       "overdue_first": "First reminder",
       "overdue_second": "Second reminder",
-      "overdue_final": "Final reminder"
+      "overdue_final": "Final reminder",
+      "call_booked": "Call booked",
+      "call_moved": "New time",
+      "call_cancelled": "Call cancelled",
+      "call_followup": "Call summary",
+      "missing_documents": "Missing documents",
+      "welcome": "Welcome",
+      "deadline_reminder": "Deadline reminder"
+    },
+    "groups": {
+      "documents": "Invoices",
+      "calls": "Calls",
+      "general": "To write",
+      "own": "Yours"
+    },
+    "new": "Create template",
+    "create": "Create template",
+    "created": "Template created.",
+    "newHelp": "These gaps are filled in for you: {gaps}. If you write others, such as '{'date'}', you complete them before sending.",
+    "ownGaps": "If you write other gaps between braces, you complete them before sending.",
+    "byHand": "You write these before sending:",
+    "name": "Name",
+    "nameHelp": "Only you two see it.",
+    "rename": "Rename",
+    "delete": "Delete template",
+    "deleteConfirm": "\"{name}\" is deleted in every language. Emails already sent don't change.",
+    "deleteText": "Delete this text",
+    "otherLanguage": "There is no text in this language yet. Translate this one ({shown}) and save it.",
+    "errors": {
+      "lastText": "This is the only text of this template. Write it in another language first, or delete the template."
     }
   },
   "privacy": {
@@ -2048,6 +2122,10 @@
       "muse": {
         "purpose": "Assistant that looks up and adds information when we ask it to",
         "data": "Names, study plans, projects, tasks and whatever we ask it to save"
+      },
+      "google": {
+        "purpose": "Calendar and video calls",
+        "data": "Your name, the date and time of the call, and what you share in it"
       }
     }
   },
@@ -2160,6 +2238,134 @@
       "projectCustomer": "That project belongs to another customer.",
       "nothing": "There is nothing to change."
     }
+  },
+  "send": {
+    "lead": "Everything a customer gets from you, one at a time and checked before it goes.",
+    "to": "Send to this customer",
+    "kinds": {
+      "email": "Email",
+      "call": "Call",
+      "invoice": "Invoice",
+      "quote": "Quote"
+    },
+    "about": {
+      "email": "From one of your templates or from scratch.",
+      "call": "In Google Calendar, with Meet. The customer gets the link.",
+      "invoice": "Issued and sent with the PDF and the payment link.",
+      "quote": "The customer accepts it with a link."
+    },
+    "recent": "Latest emails to customers",
+    "editTemplates": "Edit templates",
+    "noEmails": "None yet.",
+    "status": {
+      "sent": "Sent",
+      "queued": "On its way",
+      "failed": "Not sent"
+    },
+    "customer": "Customer",
+    "chooseCustomer": "Choose a customer…",
+    "copyPayer": "Send a copy to {name}",
+    "sending": "Sending…",
+    "under16": "They are under 16, so the email goes to {name}.",
+    "under16NoParent": "They are under 16 and we don't have a parent's or guardian's email. Add them to their page as the person who pays, or type the address here.",
+    "email": {
+      "title": "Write an email",
+      "template": "Template",
+      "blank": "From scratch",
+      "otherLanguage": "This template isn't in that language yet. This is the {shown} text: translate it before sending.",
+      "submit": "Send email",
+      "sent": "Email sent."
+    },
+    "preview": {
+      "title": "How the customer will see it",
+      "noAddress": "The address is missing.",
+      "gaps": "Still to complete: {gaps}."
+    },
+    "errors": {
+      "gaps": "Complete this before sending: {gaps}.",
+      "emailOff": "Email isn't set up, so it wasn't sent."
+    }
+  },
+  "googleCalendar": {
+    "title": "Shared calendar",
+    "intro": "Calls you schedule in the app appear in a Google calendar called \"Studex\", each with its Google Meet link. The app can only see and change that calendar, which it makes itself.",
+    "whichAccount": "Connect it with a Google account you can both sign in to: only that account can let the customer into Meet.",
+    "notReady": "Google sign-in is missing. Add AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET in Vercel (the steps are in the README).",
+    "connect": "Connect to Google",
+    "reconnect": "Connect again",
+    "connected": "Calendar connected. You can schedule calls now.",
+    "disconnect": "Disconnect",
+    "disconnected": "Calendar disconnected.",
+    "disconnectConfirm": "The app no longer has access. The calendar and its calls stay in Google, but you can't schedule, move or remove calls there until you connect it again.",
+    "state": "Status",
+    "isOn": "Connected",
+    "isBroken": "No access",
+    "account": "Account",
+    "since": "Since",
+    "broken": "Google no longer lets the app in. Connect the same account again.",
+    "noMeet": "This account can't make Google Meet links, so calls can't be scheduled. Try another one.",
+    "shareTitle": "See it both",
+    "shareIntro": "The calendar belongs to {email}. To see it in your own accounts too, share it once:",
+    "shareSteps": {
+      "one": "Go to calendar.google.com with that account.",
+      "two": "Next to \"Studex\", open the menu and choose \"Settings and sharing\".",
+      "three": "Under \"Share with specific people\", add your addresses with permission to see all event details."
+    },
+    "admitTitle": "When a call starts",
+    "admit": "Join Meet as {email}. The customer asks to join, and only that account can let them in.",
+    "errors": {
+      "state": "Connecting took too long or started in another window. Try again.",
+      "denied": "You didn't give the app permission, so it isn't connected.",
+      "scope": "The calendar permission is missing. Connect again and tick its box on Google's screen.",
+      "google": "Google didn't answer properly. Try again. If it keeps happening, check that the Google Calendar API is switched on."
+    },
+    "waiting": "{count, plural, one {# call still has to change} other {# calls still have to change}} in Google. The app does it once you connect the same account again."
+  },
+  "calls": {
+    "errors": {
+      "notConnected": "Google Calendar isn't connected. Connect it in Settings.",
+      "reconnect": "Google no longer lets the app in. Connect the calendar again in Settings.",
+      "google": "Google Calendar didn't answer and nothing was changed. Try again in a moment.",
+      "past": "Choose a moment that is still to come.",
+      "overlap": "There is already another call at {time}. Choose another time or person.",
+      "noMeet": "Google didn't make the Meet link, so nothing was sent. Try again.",
+      "busy": "Somebody is changing this call right now. Reload the page.",
+      "over": "This call has already started and can't be changed.",
+      "cancelled": "This call is already cancelled."
+    },
+    "title": "Schedule a call",
+    "call": "Call",
+    "with": "Call with {name}",
+    "when": "When",
+    "email": "Email to the customer",
+    "timeHelp": "Amsterdam time.",
+    "length": "Length",
+    "minutes": "{n} min",
+    "person": "Who takes it",
+    "bodyHelp": "Whatever is between braces is filled in with what you choose above.",
+    "submit": "Book and send",
+    "booking": "Booking…",
+    "booked": "Call booked. The customer has the link.",
+    "openSettings": "Open settings",
+    "upcoming": "Upcoming calls",
+    "join": "Join Meet",
+    "admit": "Join as {email}: only that account can let the customer in.",
+    "sentTo": "Email sent to",
+    "status": {
+      "label": "Status",
+      "booked": "Booked",
+      "past": "Past",
+      "cancelled": "Cancelled"
+    },
+    "waiting": "Google Calendar still shows how it was before. The app tries again every hour.",
+    "move": "Change the time",
+    "moveHelp": "It changes in Google Calendar and the customer gets this email.",
+    "moveSubmit": "Change and send",
+    "moved": "Time changed. The customer has been told.",
+    "cancel": "Cancel the call",
+    "cancelHelp": "The customer gets this email and the call leaves Google Calendar.",
+    "cancelSubmit": "Cancel and tell them",
+    "cancelled": "Call cancelled. The customer has been told."
   },
   "office": {
     "title": "Virtual office",

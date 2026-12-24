@@ -2,7 +2,7 @@ import { addDays } from "@/lib/dates";
 import type { CalendarItem } from "./service";
 
 /** RFC 5545 text escaping and 75-octet line folding. */
-const escapeText = (s: string) =>
+export const escapeText = (s: string) =>
   s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 export function foldLine(line: string): string {
   const out: string[] = [];
@@ -21,14 +21,14 @@ export function foldLine(line: string): string {
   out.push(current);
   return out.join("\r\n ");
 }
-const stamp = (d: Date) =>
+export const stamp = (d: Date) =>
   d
     .toISOString()
     .replace(/[-:]/g, "")
     .replace(/\.\d{3}/, "");
 const day = (d: string) => d.replace(/-/g, "");
 
-/** Builds the feed. Untimed items are all-day events; timed ones last 30 minutes. */
+/** Builds the feed. Untimed items are all-day events; timed ones last 30 minutes unless they say so. */
 export function buildIcal(
   items: (CalendarItem & { startsAt?: Date; layerLabel: string; note?: string })[],
   o: { name: string; appUrl: string; now: Date },
@@ -49,7 +49,7 @@ export function buildIcal(
     if (i.startsAt)
       lines.push(
         `DTSTART:${stamp(i.startsAt)}`,
-        `DTEND:${stamp(new Date(i.startsAt.getTime() + 30 * 60_000))}`,
+        `DTEND:${stamp(new Date(i.startsAt.getTime() + (i.minutes ?? 30) * 60_000))}`,
       );
     else
       lines.push(

@@ -18,6 +18,7 @@ const PUBLIC_PREFIXES = [
   "/.well-known", // how assistants find the sign-in; holds nothing private
   "/api/oauth", // one-time codes and tokens of assistants
   "/api/mcp", // Authorization: Bearer <assistant's token>
+  "/api/quiz", // the website's quiz: known names only, with limits
 ];
 
 function buildCsp(nonce: string, https: boolean): string {

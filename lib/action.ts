@@ -6,7 +6,7 @@ import { zodFieldErrors } from "@/lib/company/schemas";
 import { UserError } from "@/lib/errors";
 
 export type FormResult =
-  | { ok: true; redirectTo?: string; message?: string; data?: unknown }
+  | { ok: true; redirectTo?: string; message?: string; warning?: boolean; data?: unknown }
   | {
       ok: false;
       fieldErrors?: Record<string, string>;

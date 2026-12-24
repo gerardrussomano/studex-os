@@ -16,12 +16,24 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: "off",
   },
-  webServer: {
-    command: `pnpm start -p ${PORT}`,
-    url: `http://localhost:${PORT}/login`,
-    reuseExistingServer: !process.env.E2E_ISOLATED,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: `pnpm start -p ${PORT}`,
+      url: `http://localhost:${PORT}/login`,
+      reuseExistingServer: !process.env.E2E_ISOLATED,
+      timeout: 60_000,
+    },
+    // Only the isolated run (scripts/e2e.ts) has a stand-in for Google.
+    ...(process.env.E2E_GOOGLE_URL
+      ? [
+          {
+            command: `pnpm exec tsx scripts/fake-google.ts ${new URL(process.env.E2E_GOOGLE_URL).port}`,
+            url: `${process.env.E2E_GOOGLE_URL}/events`,
+            reuseExistingServer: false,
+          },
+        ]
+      : []),
+  ],
   projects: [
     {
       name: "desktop",

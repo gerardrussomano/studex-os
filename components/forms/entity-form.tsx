@@ -55,6 +55,8 @@ export interface FieldDef {
   placeholder?: string;
   /** A textarea for a long text, such as a contract. */
   tall?: boolean;
+  /** A textarea for something of a page or less, such as an email. */
+  roomy?: boolean;
   /** Full width in the two-column grid. */
   wide?: boolean;
   /** Only shown while another field has one of these values. */
@@ -164,7 +166,7 @@ function FormField({
               <Textarea
                 {...p}
                 placeholder={def.placeholder}
-                className={def.tall ? "min-h-[60vh]" : undefined}
+                className={def.tall ? "min-h-[60vh]" : def.roomy ? "min-h-72" : undefined}
                 {...ctx.register(name)}
               />
             );
@@ -293,6 +295,7 @@ export function EntityForm({
   hidden,
   action,
   submitLabel,
+  pendingLabel,
   variant = "page",
   successMessage,
   onDone,
@@ -310,6 +313,8 @@ export function EntityForm({
   hidden?: Values;
   action: (input: unknown) => Promise<FormResult>;
   submitLabel?: string;
+  /** While it runs, when that isn't "saving". */
+  pendingLabel?: string;
   /** page = one card per section; plain = fields only (dialogs, inline forms). */
   variant?: "page" | "plain";
   successMessage?: string;
@@ -353,7 +358,9 @@ export function EntityForm({
         return;
       }
       if (res.ok) {
-        toast.success(successMessage ?? t(res.message ?? "common.saved"));
+        toast[res.warning ? "warning" : "success"](
+          successMessage ?? t(res.message ?? "common.saved"),
+        );
         if (resetOnSuccess) form.reset(defaults ?? {});
         else form.reset(v);
         onDone?.(res);
@@ -405,7 +412,7 @@ export function EntityForm({
           size={variant === "plain" ? "sm" : "md"}
           className="w-full sm:w-auto"
         >
-          {pending ? t("common.saving") : (submitLabel ?? t("common.save"))}
+          {pending ? (pendingLabel ?? t("common.saving")) : (submitLabel ?? t("common.save"))}
         </Button>
       </div>
     </form>

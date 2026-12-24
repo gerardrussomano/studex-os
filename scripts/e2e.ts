@@ -72,6 +72,11 @@ async function main() {
             APP_URL: `http://localhost:${3101 + i}`,
             AUTH_URL: `http://localhost:${3101 + i}`,
             E2E_ISOLATED: "1",
+            E2E_GOOGLE_URL: `http://localhost:${3201 + i}`,
+            AUTH_GOOGLE_ID: "e2e",
+            AUTH_GOOGLE_SECRET: "e2e",
+            // Emails are printed by the server, never sent.
+            RESEND_API_KEY: "",
             ANTHROPIC_API_KEY: "",
             E2E_CLAUDE_URL: claude.url,
           },

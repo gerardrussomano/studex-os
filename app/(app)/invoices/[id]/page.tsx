@@ -15,10 +15,11 @@ import { requireUser } from "@/lib/auth/session";
 import { PAYMENT_METHODS } from "@/lib/book/constants";
 import { db } from "@/lib/db";
 import { formatDateShort, formatMoney, todayInAmsterdam } from "@/lib/format";
+import { formatDocDate } from "@/lib/i18n/documents";
 import { i18n, pageTitle } from "@/lib/i18n/server";
 import type { Problem } from "@/lib/invoices/check";
 import { documentModel, prepare } from "@/lib/invoices/issue";
-import { invoiceEmail, remindersOf } from "@/lib/invoices/send";
+import { draftInvoiceEmail, invoiceEmail, remindersOf } from "@/lib/invoices/send";
 import { customerKey, getInvoice } from "@/lib/invoices/service";
 import { payUrl } from "@/lib/links";
 import { moneyInput } from "@/lib/money";
@@ -28,6 +29,7 @@ import {
   creditNoteAction,
   deleteDraftAction,
   deletePaymentAction,
+  issueAndSendAction,
   issueInvoiceAction,
   markSentAction,
   pauseRemindersAction,
@@ -52,7 +54,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
     i18n(),
     documentModel(id, today),
     draft ? db.transaction(async (tx) => (await prepare(tx, i, today)).problems) : [],
-    draft ? null : invoiceEmail(id),
+    draft ? draftInvoiceEmail(id) : invoiceEmail(id),
     remindersOf(id),
   ]);
   const date = (v: string) => formatDateShort(v, locale);
@@ -131,13 +133,26 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
               <ActionButton
                 action={issueInvoiceAction}
                 input={{ id, expectedTotalCents: model.totalInclCents }}
-                variant="primary"
                 disabled={problems.length > 0}
                 confirmTitle={t("invoices.issueTitle")}
                 confirm={t("invoices.issueConfirm", { total: formatMoney(model.totalInclCents) })}
               >
                 {t(credit ? "invoices.issueCredit" : "invoices.issue")}
               </ActionButton>
+              <SendDialog
+                id={id}
+                mail={mail}
+                values={{
+                  number: t("invoices.numberLater"),
+                  dueDate: model.dueDate ? formatDocDate(model.dueDate, i.language) : "",
+                }}
+                issue={{ expectedTotalCents: model.totalInclCents }}
+                kind={i.kind}
+                action={issueAndSendAction}
+                trigger={t("invoices.issueAndSend")}
+                variant="primary"
+                disabled={problems.length > 0}
+              />
             </>
           ) : (
             <>
@@ -152,16 +167,14 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                 </ActionButton>
               ) : null}
               {openCents ? payment : null}
-              {mail ? (
-                <SendDialog
-                  id={id}
-                  mail={mail}
-                  kind={i.kind}
-                  action={sendInvoiceAction}
-                  trigger={t(i.sentAt ? "invoices.sendAgain" : "invoices.send")}
-                  variant={i.sentAt ? "ghost" : "primary"}
-                />
-              ) : null}
+              <SendDialog
+                id={id}
+                mail={mail}
+                kind={i.kind}
+                action={sendInvoiceAction}
+                trigger={t(i.sentAt ? "invoices.sendAgain" : "invoices.send")}
+                variant={i.sentAt ? "ghost" : "primary"}
+              />
             </>
           )
         }

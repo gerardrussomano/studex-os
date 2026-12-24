@@ -47,6 +47,7 @@ export const brandThemes = {
       "art-wood-dark": "#9a7148",
       "art-tulip": "#e2a33b",
       "layer-tasks": "#172e50",
+      "layer-calls": "#34415a",
       "layer-reminders": "#1d6a80",
       "layer-student": "#5eb4ca",
       "layer-finance": "#1e6b4a",

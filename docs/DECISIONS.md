@@ -93,7 +93,7 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 71. **Anonymising** keeps issued invoices, numbered quotes, payments, their PDFs, the contracts of invoiced projects, and hours without the name. It is refused while there are active projects, open invoices, drafts or recurring invoices. It also blanks the old values in the audit log, through a database switch only that action uses.
 72. **Deleting a contact** hides it; the data stays until it is anonymised. Settings lists the people this applies to.
 73. **The full export** leaves out sign-in data, link tokens and storage paths.
-74. **Sub-processors:** the page lists the five providers of the plan. Google isn't on it: it only signs in the two founders. If a founder subscribes to the calendar feed from Google or Apple, the names in it reach that company too.
+74. **Sub-processors:** the page lists the five providers of the plan. Google is listed only while the shared calendar is connected (see 104). If a founder subscribes to the calendar feed from Google or Apple, the names in it reach that company too.
 75. **Installable app:** the service worker stores only the "no connection" page, so no customer data stays on a phone. There is no offline editing.
 76. **An anonymised contact is closed.** No new files, notes or stage changes: they would hold personal data that can't be erased again from the app.
 77. **Contracts only print characters the brand's fonts have.** Others are named when saving, instead of coming out as a different sign.
@@ -126,6 +126,27 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 94. **Bubbles name the kind of work, never a customer,** and both founders see them. What a founder typed is only for that founder.
 95. **Office chats are erased after 30 days,** and at once when someone they name or link to is anonymised. They are a means, not a record: what Claude saved is in the ERP itself (GDPR art. 5(1)(c) and (e)).
 96. **Between jobs they take breaks:** jokes, songs, dances, lunch from 12:00 to 15:00, and a party together a few times an hour, more often on Friday from 17:00. It follows the clock, so both founders see the same without anything being stored. The button between the offices starts a party for whoever isn't working; only the founder who pressed it sees that one. Work and an open chat come first, nothing moves under `prefers-reduced-motion`, and screen readers aren't told.
+
+## Send page: emails, calls, invoices and quotes
+
+97. **Everything a customer gets is shown first and goes to one customer at a time.** There is no bulk mail: the privacy policy allows marketing only with consent. A text with an open gap (`{documents}`) isn't sent, and a founder can send at most 60 emails an hour.
+98. **Templates:** four starter ones in Spanish, Catalan, English and Dutch, plus their own. An own template keeps one general text, which every trade name and language falls back on until it has its own.
+99. **One shared Google calendar, "Studex",** made by the app in the account that is connected in Settings. The app can only see and change that calendar (`calendar.app.created`), nothing else in the account. Changes made by hand in Google don't come back to the app.
+100.  **Google first, then the email.** Without a Meet link nothing is sent, and if the email fails the event is taken out again, so the customer and the calendar never disagree. For a cancellation the customer hears first. What an interruption leaves half done is put right by the hourly run.
+101.  **The customer isn't a guest of the event,** so Google never gets their address. They ask to join, and with a personal Google account only the one that made the meeting can let them in, so it must be an account both founders can sign in to.
+102.  **Issue and send** first issues and then sends. If the email fails, the invoice stays issued and the page says so. The number and due date are filled in when it is sent.
+103.  **Under 16,** the app proposes the parent's address, because the privacy policy asks them to have a parent contact us. Without one it asks for it.
+104.  **Calls and privacy:** Google is on the sub-processors page while the calendar is connected. The access is stored encrypted with a key made from `AUTH_SECRET` (changing that secret means connecting again) and is left out of the full export. A person with a call to come can't be deleted or anonymised. Anonymising takes their calls out of Google as well, with the hourly run; while Google is disconnected they wait there, and Settings says so. After connecting a different account, what is in the old one's calendar is removed by hand.
+105.  **A call counts as contact** for the 12 months, from the day it takes place, or from the day it was cancelled.
+
+## The website's quiz (after phase 6)
+
+106.  **`/api/quiz` is open to the website only.** The study quiz on studexconsulting.eu posts each result from the student's browser: the address, the language and the names of the areas and answers. Names that aren't in the quiz are refused, so nobody can use it to send a text of their own.
+107.  **The words come from the website** (`data/quiz.json`), read for every result. Changing the quiz there needs no change here, as long as it keeps its format.
+108.  **One automatic email per result** goes to the student, in the language of the page: their areas and an invitation to the free call through the website's WhatsApp link. It offers to reply only when the Studex trade name has a reply address. Both founders get the result with the answers; replying writes to the student.
+109.  **Nothing gets lost:** when the app can't take a result (too many, no email service, website data unreadable) it says so and the website sends it through its contact form.
+110.  **Limits:** 20 results an hour from one place, 3 a day for one address, and none once 75 emails have left that day. Resend's free plan sends 100 a day, and sign-in links and reminders need the rest.
+111.  **No contact is created.** The addresses are only in the record of sent emails, and those rows are deleted after 12 months, like enquiries (87).
 
 ## Open items
 

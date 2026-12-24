@@ -1,9 +1,16 @@
+import { randomUUID } from "node:crypto";
 import { strFromU8, unzipSync } from "fflate";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as s from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
-import { addActivity, customerOptions, listContacts, moveLead } from "@/lib/crm/service";
+import {
+  addActivity,
+  customerOptions,
+  deleteContact,
+  listContacts,
+  moveLead,
+} from "@/lib/crm/service";
 import { addDays } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { addVersion, assertRecord, readFileContent, saveFile } from "@/lib/files/service";
@@ -27,6 +34,26 @@ const t = translatorFor("es");
 const unzip = async (zip: ReadableStream<Uint8Array>) =>
   unzipSync(new Uint8Array(await new Response(zip).arrayBuffer()));
 const text = (z: Record<string, Uint8Array>, path: string) => strFromU8(z[path]);
+
+const callWith = (
+  contactId: string,
+  o: Partial<typeof s.calls.$inferInsert> = {},
+): typeof s.calls.$inferInsert => ({
+  contactId,
+  tradeNameId: studex,
+  userId: ana,
+  language: "es",
+  startsAt: new Date("2026-03-02T09:00:00Z"),
+  endsAt: new Date("2026-03-02T09:30:00Z"),
+  toEmail: "lucia@example.test",
+  ccEmail: "rosa.ferrer@example.test",
+  meetUrl: "https://meet.google.com/lucia",
+  status: "booked",
+  googleCalendarId: "cal",
+  googleEventId: randomUUID().replace(/-/g, ""),
+  ...o,
+});
+const toCome = { startsAt: new Date("2099-01-01T09:00Z"), endsAt: new Date("2099-01-01T10:00Z") };
 
 beforeAll(async () => {
   vi.spyOn(console, "info").mockImplementation(() => {});
@@ -168,6 +195,17 @@ beforeAll(async () => {
       templateKey: "notification.task.delegated",
     },
   ]);
+  // A call that took place, and its email with a copy to somebody else.
+  const [call] = await db.insert(s.calls).values(callWith(lucia)).returning();
+  await db.insert(s.emailLog).values({
+    to: "lucia@example.test",
+    cc: "rosa.ferrer@example.test",
+    subject: "Tu llamada, Lucía",
+    status: "sent",
+    templateKey: "call_booked",
+    entityType: "call",
+    entityId: call.id,
+  });
   await addVersion(passport.id, {
     name: "pasaporte-lucia.pdf",
     data: new TextEncoder().encode("%PDF-renovado"),
@@ -214,7 +252,10 @@ describe("a person's data", () => {
     expect(data.studentDocuments).toHaveLength(1);
     expect(data.projects[0].name).toBe("Plan completo de Lucía Ferrer");
     expect(data.tasks[0].comments).toHaveLength(1);
-    expect(data.emails).toHaveLength(2);
+    expect(data.emails).toHaveLength(3);
+    expect(data.calls).toMatchObject([
+      { startsAt: "2026-03-02T09:00:00.000Z", toEmail: "lucia@example.test" },
+    ]);
     expect(JSON.stringify(data)).not.toContain("Otero");
     expect(data.reminders).toHaveLength(1);
     // By what it saved, not by name: others share it.
@@ -236,7 +277,14 @@ describe("the full export", () => {
       providerAccountId: "1",
       access_token: "secreto-2",
     });
+    await db.insert(s.googleCalendar).values({
+      email: "studex@gmail.test",
+      calendarId: "cal",
+      refreshToken: "secreto-3",
+    });
     const z = await unzip(await fullExport(ana));
+    expect(Object.keys(z)).not.toContain("json/google_calendar.json");
+    await db.delete(s.googleCalendar);
     const paths = Object.keys(z);
     expect(JSON.parse(text(z, "json/contacts.json"))[0].email).toBe("lucia@example.test");
     expect(text(z, "csv/contacts.csv")).toContain("lucia@example.test");
@@ -274,6 +322,10 @@ describe("anonymising a person", () => {
       .returning();
     await expect(anonymiseContact(lucia, ana)).rejects.toThrow("crm.errors.isPayer");
     await db.delete(s.contacts).where(eq(s.contacts.id, child.id));
+    const [call] = await db.insert(s.calls).values(callWith(lucia, toCome)).returning();
+    await expect(anonymiseContact(lucia, ana)).rejects.toThrow("crm.errors.hasCalls");
+    await expect(deleteContact(lucia, ana)).rejects.toThrow("crm.errors.hasCalls");
+    await db.update(s.calls).set({ status: "cancelled" }).where(eq(s.calls.id, call.id));
   });
 
   it("leaves nothing that says who it was, except the invoices", async () => {
@@ -321,6 +373,18 @@ describe("anonymising a person", () => {
     // The hours still count.
     const [hours] = await db.select().from(s.timeEntries);
     expect(hours).toMatchObject({ durationMinutes: 60 });
+
+    // The calls go from Google too; until then the row only says which event.
+    const calls = await db.select().from(s.calls);
+    expect(calls).toHaveLength(2);
+    for (const k of calls)
+      expect(k).toMatchObject({
+        status: "erased",
+        googleTodo: "remove",
+        toEmail: null,
+        ccEmail: null,
+        meetUrl: null,
+      });
 
     // Nowhere else in the database.
     const tables = await ctx.sql<{ table_name: string }[]>`
@@ -374,5 +438,52 @@ describe("anonymising a person", () => {
         await tx.update(s.auditLog).set({ userId: null, before: null, after: null });
       }),
     ).rejects.toThrow();
+  });
+});
+
+describe("somebody who only got a copy", () => {
+  it("disappears from the emails and calls of the other person, who stays as they are", async () => {
+    const [rosa] = await db
+      .insert(s.contacts)
+      .values({ kind: "parent", firstName: "Rosa", lastName: "Vila", email: "rosa@example.test" })
+      .returning();
+    const [pau] = await db
+      .insert(s.contacts)
+      .values({ kind: "student", firstName: "Pau", lastName: "Soler", email: "pau@example.test" })
+      .returning();
+    const [mail] = await db
+      .insert(s.emailLog)
+      .values({
+        to: "pau@example.test",
+        cc: "Rosa@example.test",
+        subject: "Documentos de Pau",
+        status: "sent",
+        entityType: "contact",
+        entityId: pau.id,
+      })
+      .returning();
+    const [line] = await db
+      .insert(s.activities)
+      .values({
+        type: "email",
+        contactId: pau.id,
+        title: "Documentos de Pau",
+        body: "pau@example.test, rosa@example.test\n\nHola, Pau",
+        refTable: "email_log",
+        refId: mail.id,
+      })
+      .returning();
+    const [call] = await db
+      .insert(s.calls)
+      .values(callWith(pau.id, { toEmail: "pau@example.test", ccEmail: "rosa@example.test" }))
+      .returning();
+    await anonymiseContact(rosa.id, ana);
+    const [after] = await db.select().from(s.emailLog).where(eq(s.emailLog.id, mail.id));
+    expect(after).toMatchObject({ to: "pau@example.test", subject: "Documentos de Pau" });
+    expect(after.cc).toMatch(/^Anónimo/);
+    const [activity] = await db.select().from(s.activities).where(eq(s.activities.id, line.id));
+    expect(activity.body).toMatch(/^pau@example\.test, Anónimo \w+\n\nHola, Pau$/);
+    const [k] = await db.select().from(s.calls).where(eq(s.calls.id, call.id));
+    expect(k).toMatchObject({ status: "booked", toEmail: "pau@example.test", ccEmail: null });
   });
 });

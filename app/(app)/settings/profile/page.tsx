@@ -2,7 +2,7 @@ import { FeedCard } from "@/components/calendar/feed-card";
 import { EntityForm } from "@/components/forms/entity-form";
 import { requireUser } from "@/lib/auth/session";
 import { currentFeed } from "@/lib/calendar/feeds";
-import { LAYERS } from "@/lib/calendar/layers";
+import { FEED_LAYERS } from "@/lib/calendar/layers";
 import { db } from "@/lib/db";
 import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -88,7 +88,7 @@ export default async function ProfilePage() {
           },
         ]}
       />
-      <FeedCard active={Boolean(feed)} initial={feed?.layers ?? [...LAYERS]} />
+      <FeedCard active={Boolean(feed)} initial={feed?.layers ?? FEED_LAYERS} />
     </div>
   );
 }

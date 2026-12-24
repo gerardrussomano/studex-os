@@ -75,6 +75,7 @@ export const emailLog = pgTable(
   {
     id: id(),
     to: text("to").notNull(),
+    cc: text("cc"),
     subject: text("subject").notNull(),
     templateKey: text("template_key"),
     entityType: text("entity_type"),
