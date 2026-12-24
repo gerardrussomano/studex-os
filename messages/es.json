@@ -2234,6 +2234,56 @@
       "creditAnthropic": "Falta crédito para usar Claude. Se compra en la consola de Anthropic, en Billing.",
       "crowded": "Hay demasiados encargos a la vez. Espera un minuto y vuelve a pedirlo.",
       "unreachable": "No hemos podido hablar con Claude. Mira qué quedó guardado y vuelve a pedirlo."
+    },
+    "breaks": {
+      "claude": {
+        "joke": {
+          "1": "Le he puesto nombre al cactus: Token.",
+          "2": "¿Eso de ahí fuera es el sol? Avisa a alguien.",
+          "3": "Me sé un chiste del IVA, pero te lo cobro al 21 %.",
+          "4": "Tienes toda la razón. No sé en qué, pero la tienes.",
+          "5": "Mi bici favorita es la que todavía no me han robado.",
+          "6": "Estoy pensando. Vale, estoy mirando por la ventana.",
+          "7": "Cada mañana saludo al Torentje. Aún no me contestan.",
+          "8": "El cactus y yo tenemos una relación espinosa."
+        },
+        "sing": {
+          "1": "Oh, Haya mía, ¿por qué llueve?",
+          "2": "La, la, la… tecla, tecla, tecla…"
+        },
+        "lunch": {
+          "1": "Pan con queso. Otra vez.",
+          "2": "Un minuto, que hoy hay queso."
+        },
+        "party": {
+          "1": "¡Fiesta en la oficina!",
+          "2": "¿Quién ha invitado a la cigüeña?"
+        }
+      },
+      "muse": {
+        "joke": {
+          "1": "La cigüeña me está mirando otra vez.",
+          "2": "Busco una rima para «Scheveningen». Llevo tres semanas.",
+          "3": "Somos nueve musas y ninguna contesta en el grupo.",
+          "4": "Esta corona de laurel es la de diario.",
+          "5": "80 % de lluvia. En La Haya eso es verano.",
+          "6": "¿Y si las facturas rimaran?",
+          "7": "Una gaviota me ha robado las patatas. Otra vez.",
+          "8": "He afinado la lira. Al cactus no le ha gustado."
+        },
+        "sing": {
+          "1": "Do, re, mi, fa… sol no, que llueve.",
+          "2": "Tulipán, tulipán, tu-li-paaaán…"
+        },
+        "lunch": {
+          "1": "Arenque con cebolla. No te acerques.",
+          "2": "¿Alguien quiere cebolla? ¿Nadie?"
+        },
+        "party": {
+          "1": "¡Que suba la música!",
+          "2": "¡Esta es mi canción!"
+        }
+      }
     }
   }
 }

@@ -119,6 +119,190 @@
     transform: scaleY(0.15);
   }
 }
+/* Breaks: data-act on the room says which (lib/office/breaks.ts). */
+.office-prop {
+  display: none;
+}
+[data-act="sing"] .office-prop[data-during~="sing"],
+[data-act="dance"] .office-prop[data-during~="dance"],
+[data-act="lunch"] .office-prop[data-during~="lunch"],
+[data-act="party"] .office-prop[data-during~="party"] {
+  display: inline;
+}
+:is([data-act="sing"], [data-act="dance"], [data-act="lunch"], [data-act="party"]) .office-laptop {
+  display: none;
+}
+[data-act="joke"] .office-hand-right {
+  animation: office-wave 500ms steps(1) 4;
+}
+[data-act="sing"] .office-self {
+  animation: office-sway 1600ms steps(1) infinite;
+}
+[data-act="sing"] .office-mouth {
+  animation: office-la 800ms steps(1) infinite;
+}
+[data-act="sing"] .office-hand {
+  translate: 9px -2px;
+}
+[data-act="sing"] .office-hand-right {
+  translate: -9px 0;
+  animation: office-strum 400ms steps(1) infinite;
+}
+[data-act="dance"] .office-self {
+  animation: office-dance 1200ms steps(1) infinite;
+}
+[data-act="party"] .office-self {
+  animation: office-dance 900ms steps(1) infinite;
+}
+:is([data-act="dance"], [data-act="party"]) .office-hand {
+  animation: office-arm 1200ms steps(1) infinite;
+}
+:is([data-act="dance"], [data-act="party"]) .office-hand-right {
+  animation-delay: -600ms;
+}
+[data-act="party"] .office-hand {
+  animation-duration: 600ms;
+}
+[data-act="party"] .office-hand-right {
+  animation-delay: -300ms;
+}
+[data-act="lunch"] .office-hand {
+  translate: 9px 0;
+}
+[data-act="lunch"] .office-hand-right {
+  translate: -9px 0;
+}
+[data-act="lunch"] .office-holds {
+  animation: office-eat 2300ms steps(1) infinite;
+}
+.office-bite {
+  animation: office-bite 14s steps(1) both;
+}
+.office-bite-2 {
+  animation-name: office-bite-2;
+}
+.office-bite-3 {
+  animation-name: office-bite-3;
+}
+.office-note {
+  animation: office-float 2800ms steps(14) infinite;
+}
+.office-flash {
+  animation: office-flash 800ms steps(1) infinite;
+}
+.office-flash-2 {
+  animation-delay: -400ms;
+}
+.office-confetti {
+  animation: office-fall 4s steps(60) infinite;
+}
+.office-confetti-2 {
+  animation-duration: 2700ms;
+}
+@keyframes office-wave {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+@keyframes office-sway {
+  0% {
+    transform: translateX(-2px);
+  }
+  50% {
+    transform: translateX(2px);
+  }
+}
+@keyframes office-la {
+  50% {
+    transform: translateY(1px) scaleY(0.5);
+  }
+}
+.office-mouth {
+  transform-box: fill-box;
+}
+@keyframes office-strum {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes office-dance {
+  0% {
+    transform: translate(-5px, 0);
+  }
+  25% {
+    transform: translate(-2px, -5px);
+  }
+  50% {
+    transform: translate(5px, 0);
+  }
+  75% {
+    transform: translate(2px, -5px);
+  }
+}
+@keyframes office-arm {
+  0% {
+    transform: translateY(-19px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes office-eat {
+  60% {
+    transform: translateY(-6px);
+  }
+  85% {
+    transform: none;
+  }
+}
+@keyframes office-bite {
+  32% {
+    visibility: hidden;
+  }
+  100% {
+    visibility: hidden;
+  }
+}
+@keyframes office-bite-2 {
+  0% {
+    visibility: hidden;
+  }
+  32% {
+    visibility: visible;
+  }
+  65% {
+    visibility: hidden;
+  }
+  100% {
+    visibility: hidden;
+  }
+}
+@keyframes office-bite-3 {
+  0% {
+    visibility: hidden;
+  }
+  65% {
+    visibility: visible;
+  }
+}
+@keyframes office-float {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: translateY(-46px);
+  }
+}
+@keyframes office-flash {
+  50% {
+    visibility: hidden;
+  }
+}
+@keyframes office-fall {
+  to {
+    transform: translateY(120px);
+  }
+}
 /* A speech bubble with stepped corners, like the drawing. */
 .office-bubble {
   --step: 3px;

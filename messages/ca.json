@@ -2234,6 +2234,56 @@
       "creditAnthropic": "Falta crèdit per fer servir Claude. Es compra a la consola d'Anthropic, a Billing.",
       "crowded": "Hi ha massa encàrrecs alhora. Espera un minut i torna-ho a demanar.",
       "unreachable": "No hem pogut parlar amb Claude. Mira què va quedar desat i torna-ho a demanar."
+    },
+    "breaks": {
+      "claude": {
+        "joke": {
+          "1": "He batejat el cactus: es diu Token.",
+          "2": "Això d'allà fora és el sol? Avisa algú.",
+          "3": "Sé un acudit de l'IVA, però te'l cobro al 21 %.",
+          "4": "Tens tota la raó. No sé en què, però la tens.",
+          "5": "La meva bici preferida és la que encara no m'han robat.",
+          "6": "Estic pensant. D'acord, estic mirant per la finestra.",
+          "7": "Cada matí saludo el Torentje. Encara no em contesten.",
+          "8": "El cactus i jo tenim una relació espinosa."
+        },
+        "sing": {
+          "1": "Oh, Haia meva, per què plou?",
+          "2": "La, la, la… tecla, tecla, tecla…"
+        },
+        "lunch": {
+          "1": "Pa amb formatge. Un altre cop.",
+          "2": "Un minut, que avui hi ha formatge."
+        },
+        "party": {
+          "1": "Festa a l'oficina!",
+          "2": "Qui ha convidat la cigonya?"
+        }
+      },
+      "muse": {
+        "joke": {
+          "1": "La cigonya em torna a mirar.",
+          "2": "Busco una rima per a «Scheveningen». Ja fa tres setmanes.",
+          "3": "Som nou muses i cap no contesta al grup.",
+          "4": "Aquesta corona de llorer és la de cada dia.",
+          "5": "80 % de pluja. A la Haia, d'això en diuen estiu.",
+          "6": "I si les factures rimessin?",
+          "7": "Una gavina m'ha robat les patates. Un altre cop.",
+          "8": "He afinat la lira. Al cactus no li ha agradat."
+        },
+        "sing": {
+          "1": "Do, re, mi, fa… sol no, que plou.",
+          "2": "Tulipa, tulipa, tu-li-paaaa…"
+        },
+        "lunch": {
+          "1": "Arengada amb ceba. No t'acostis.",
+          "2": "Algú vol ceba? Ningú?"
+        },
+        "party": {
+          "1": "Que pugi la música!",
+          "2": "Aquesta és la meva cançó!"
+        }
+      }
     }
   }
 }

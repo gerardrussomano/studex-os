@@ -92,3 +92,16 @@ test("Muse opens in its own tab, and its bubble shows what it does here", async 
 test("only for the founders", async ({ request }) => {
   expect((await request.get("/api/office")).status()).toBe(401);
 });
+
+test("without work they have breaks, and stop when you open the chat", async ({ page }) => {
+  await signIn(page);
+  // A joke of Claude's (lib/office/breaks.ts)
+  await page.clock.setFixedTime(new Date("2027-01-12T09:00:02Z"));
+  await page.goto("/");
+  const joke = office(page).getByText("Estoy pensando. Vale, estoy mirando por la ventana.");
+  await expect(joke).toBeVisible();
+  await expect(office(page).locator('[data-act="joke"]')).toHaveCount(1);
+  await office(page).getByRole("button", { name: "Pedirle algo" }).click();
+  await expect(joke).toHaveCount(0);
+  await expect(office(page).locator("[data-act]")).toHaveCount(0);
+});

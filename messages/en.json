@@ -2234,6 +2234,56 @@
       "creditAnthropic": "There's no credit left to use Claude. Buy it in the Anthropic console, under Billing.",
       "crowded": "Too many requests at once. Wait a minute and ask again.",
       "unreachable": "We couldn't reach Claude. Check what was saved and ask again."
+    },
+    "breaks": {
+      "claude": {
+        "joke": {
+          "1": "I've named the cactus Token.",
+          "2": "Is that the sun out there? Someone should be told.",
+          "3": "I know a VAT joke, but I'd have to charge you 21%.",
+          "4": "You're absolutely right. No idea about what, but you are.",
+          "5": "My favourite bike is the one that hasn't been stolen yet.",
+          "6": "I'm thinking. Fine, I'm looking out of the window.",
+          "7": "I wave at the Torentje every morning. No wave back yet.",
+          "8": "The cactus and I have a prickly relationship."
+        },
+        "sing": {
+          "1": "Oh, The Hague, why all the rain?",
+          "2": "La, la, la… tap, tap, tap…"
+        },
+        "lunch": {
+          "1": "Bread and cheese. Again.",
+          "2": "One minute, it's cheese day."
+        },
+        "party": {
+          "1": "Office party!",
+          "2": "Who invited the stork?"
+        }
+      },
+      "muse": {
+        "joke": {
+          "1": "The stork is looking at me again.",
+          "2": "What rhymes with Scheveningen? This is week three.",
+          "3": "Nine muses, and nobody answers the group chat.",
+          "4": "This laurel wreath is my everyday one.",
+          "5": "80% chance of rain. In The Hague we call that summer.",
+          "6": "What if invoices rhymed?",
+          "7": "A seagull stole my chips. Again.",
+          "8": "I tuned the lyre. The cactus didn't like it."
+        },
+        "sing": {
+          "1": "Do, re, mi, fa… so much rain.",
+          "2": "Tulip, tulip, tu-li-iiip…"
+        },
+        "lunch": {
+          "1": "Herring with onions. Keep your distance.",
+          "2": "Onion, anyone? No one?"
+        },
+        "party": {
+          "1": "Turn it up!",
+          "2": "This is my song!"
+        }
+      }
     }
   }
 }
