@@ -7,6 +7,7 @@ import {
   contacts,
   emailLog,
   files,
+  officeJobs,
   projects,
   studentDocuments,
   tasks,
@@ -123,6 +124,11 @@ export const emailsAbout = (
           : undefined,
       ),
     );
+/** What was asked of Claude in the office that ended in something saved about them. Not by name either. */
+export const chatsAbout = async (tx: Tx | typeof db, subjects: string[]) =>
+  (await tx.select().from(officeJobs)).filter((j) =>
+    j.links.some((l) => subjects.some((id) => l.href.includes(id))),
+  );
 export type PersonScope = NonNullable<Awaited<ReturnType<typeof personScope>>>;
 export const notDeleted = <T extends { deletedAt: Date | null }>(rows: T[]) =>
   rows.filter((r) => !r.deletedAt);

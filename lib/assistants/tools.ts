@@ -51,6 +51,7 @@ import {
 import { applicationSchema, projectSchema } from "@/lib/projects/schemas";
 import { getProject, listApplications, saveApplication, saveProject } from "@/lib/projects/service";
 import { saveQuote } from "@/lib/quotes/service";
+import { rateLimit } from "@/lib/rate-limit";
 import { saveReminder, syncReminders } from "@/lib/reminders/service";
 import { TASK_PRIORITIES, TASK_STATUSES } from "@/lib/tasks/constants";
 import { recurrenceOf, RECURRENCES } from "@/lib/tasks/recurrence";
@@ -999,7 +1000,8 @@ export const TOOLS: Tool[] = [
 
 const nameOfError = (e: unknown) => (e instanceof Error ? e.name : "error");
 
-export type ToolResult = { ok: true; data: Record<string, unknown> } | { ok: false; error: string };
+export type ToolResult =
+  { ok: true; data: Record<string, unknown>; href?: string } | { ok: false; error: string };
 
 /** Runs a tool for an assistant, and keeps a line of what it added. */
 export async function runTool(t: Tool, args: unknown, me: Assistant): Promise<ToolResult> {
@@ -1023,11 +1025,26 @@ export async function runTool(t: Tool, args: unknown, me: Assistant): Promise<To
         .values({ assistantId: me.id, tool: t.name, href })
         // It is saved already: saying otherwise would make the assistant add it twice.
         .catch((e) => console.error("assistant action not logged", nameOfError(e)));
-    return { ok: true, data };
+    return { ok: true, data, href };
   } catch (e) {
     if (!(e instanceof UserError)) throw e;
     const say = translatorFor("en");
     const message = say.has(e.message) ? say(e.message, e.values) : say("common.invalidField");
     return { ok: false, error: e.field ? `${e.field}: ${message}` : message };
+  }
+}
+
+/** The door every assistant's call comes through: counted, run, and never an exception. */
+export async function callTool(t: Tool, args: unknown, me: Assistant): Promise<ToolResult> {
+  if (!(await rateLimit(`mcp:${t.write ? "write" : "read"}:${me.id}`, 300, 3600)))
+    return { ok: false, error: "Too many requests this hour. Try again later." };
+  try {
+    return await runTool(t, args, me);
+  } catch (e) {
+    console.error(`assistant tool ${t.name} failed`, nameOfError(e));
+    return {
+      ok: false,
+      error: "Something went wrong on our side. Nothing may have been saved.",
+    };
   }
 }

@@ -21,6 +21,7 @@ import {
   leadStageHistory,
   mileageEntries,
   notifications,
+  officeJobs,
   projects,
   quoteLines,
   quotes,
@@ -41,7 +42,7 @@ import { PAGE_SIZE, pageOf } from "@/lib/documents/service";
 import { UserError } from "@/lib/errors";
 import { storage } from "@/lib/files/storage";
 import { balancesOf } from "@/lib/invoices/balances";
-import { among, emailsAbout, idsOf, personScope, type PersonScope } from "./scope";
+import { among, chatsAbout, emailsAbout, idsOf, personScope, type PersonScope } from "./scope";
 import { scrubber } from "./scrub";
 
 /** What still has to be finished before the person's data can go. */
@@ -284,6 +285,14 @@ export async function anonymiseContact(
       .where(
         sql`substring(${notifications.href} from '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}') in ${subjects}`,
       );
+    // Chats go in a month anyway: one that may be about them goes now, whole.
+    const chats = new Set([
+      ...idsOf(await chatsAbout(tx, subjects)),
+      ...(await tx.select().from(officeJobs))
+        .filter((j) => scrub.hits(`${j.request}\n${j.reply ?? ""}`))
+        .map((j) => j.id),
+    ]);
+    if (chats.size) await tx.delete(officeJobs).where(inArray(officeJobs.id, [...chats]));
     const team = new Set(
       (await tx.select({ email: users.email }).from(users)).map((u) => u.email.toLowerCase()),
     );

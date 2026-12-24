@@ -1,4 +1,14 @@
-import { boolean, index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { createdAt, id } from "./_shared";
 import { users } from "./auth";
 
@@ -24,6 +34,9 @@ export const assistants = pgTable("assistants", {
     .references(() => users.id),
   createdAt: createdAt(),
   lastUsedAt: at("last_used_at"),
+  /** The last tool it called from its own app, and when: the bubble in the office. */
+  workingTool: text("working_tool"),
+  workingAt: at("working_at"),
   removedAt: at("removed_at"),
 });
 
@@ -81,4 +94,42 @@ export const assistantActions = pgTable(
     at: at("at").notNull().defaultNow(),
   },
   (t) => [index("assistant_actions_idx").on(t.assistantId, t.at)],
+);
+
+/**
+ * What a founder asks an assistant in the office, and its answer. Free text that
+ * may name students, so rows are erased after 30 days (lib/office/retention.ts).
+ */
+export const officeJobs = pgTable(
+  "office_jobs",
+  {
+    id: id(),
+    assistantId: uuid("assistant_id")
+      .notNull()
+      .references(() => assistants.id, { onDelete: "cascade" }),
+    /** The founder who asked. Only they can read it. */
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    request: text("request").notNull(),
+    reply: text("reply"),
+    status: text("status", { enum: ["working", "done", "failed"] })
+      .notNull()
+      .default("working"),
+    /** What it is doing now. */
+    tool: text("tool"),
+    /** What it saved: which tool and where to see it. */
+    links: jsonb("links").$type<{ tool: string; href: string }[]>().notNull().default([]),
+    /** Message key, when it failed. */
+    error: text("error"),
+    createdAt: createdAt(),
+    finishedAt: at("finished_at"),
+  },
+  (t) => [
+    index("office_jobs_idx").on(t.userId, t.createdAt),
+    // One job at a time per founder, also with two tabs open.
+    uniqueIndex("office_jobs_working_idx")
+      .on(t.userId)
+      .where(sql`${t.status} = 'working'`),
+  ],
 );

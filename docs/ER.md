@@ -1,6 +1,6 @@
 # Data model (ER overview)
 
-Generated from the foreign keys of the migrated database (76 tables, 14 migrations). Each diagram shows one area; arrows point from the referencing table to the referenced one. `users` and `company` are referenced almost everywhere (created_by, owner, assignee) and are left out of the area diagrams after the first one to keep them readable.
+Generated from the foreign keys of the migrated database (77 tables, 15 migrations). Each diagram shows one area; arrows point from the referencing table to the referenced one. `users` and `company` are referenced almost everywhere (created_by, owner, assignee) and are left out of the area diagrams after the first one to keep them readable.
 
 Conventions: `id` is a UUID (except `company`, a single row with id 1, and `audit_log`, a bigserial); money columns end in `_cents` (integer); entity tables carry `created_at`/`updated_at` (timestamptz), join tables do not; contacts, organisations, projects, applications, tasks, files, invoices, quotes, payments and other user-facing records are soft-deleted via `deleted_at`; issued invoices are locked by database triggers (`db/migrations/0001_invoice_lock.sql`).
 
@@ -228,7 +228,7 @@ erDiagram
 
 ## Assistants
 
-Tables: `assistants`, `assistant_tokens`, `assistant_actions`, `oauth_clients`.
+Tables: `assistants`, `assistant_tokens`, `assistant_actions`, `oauth_clients`, `office_jobs`.
 
 ```mermaid
 erDiagram
@@ -238,4 +238,6 @@ erDiagram
   oauth_clients ||--o{ assistant_tokens : "client_id"
   users ||--o{ assistant_tokens : "approved_by"
   assistants ||--o{ assistant_actions : "assistant_id"
+  assistants ||--o{ office_jobs : "assistant_id"
+  users ||--o{ office_jobs : "user_id"
 ```

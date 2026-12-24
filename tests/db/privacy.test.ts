@@ -139,6 +139,20 @@ beforeAll(async () => {
   await db
     .insert(s.taskComments)
     .values({ taskId: task.id, authorId: ana, body: "Lucía no contesta" });
+  const [claude] = await db
+    .insert(s.assistants)
+    .values({ userId: ana, kind: "claude", name: "Claude", createdBy: ana } as never)
+    .returning();
+  const chat = { assistantId: claude.id, userId: ana, status: "done" as const };
+  await db.insert(s.officeJobs).values([
+    { ...chat, request: "¿Qué le falta a Ferrer?", reply: "El pasaporte." },
+    {
+      ...chat,
+      request: "Apunta que llame mañana",
+      links: [{ tool: "create_task", href: `/projects/${project}?task=${task.id}` }],
+    },
+    { ...chat, request: "¿Qué tengo hoy?", reply: "Nada." },
+  ]);
   await db.insert(s.activities).values({ type: "note", contactId: lucia, title: "Llamada" });
   await db.insert(s.timeEntries).values({
     userId: ana,
@@ -244,6 +258,8 @@ describe("a person's data", () => {
     ]);
     expect(JSON.stringify(data)).not.toContain("Otero");
     expect(data.reminders).toHaveLength(1);
+    // By what it saved, not by name: others share it.
+    expect(data.assistantChats).toMatchObject([{ request: "Apunta que llame mañana" }]);
     expect(text(z, "archivos/pasaporte-lucia.pdf")).toBe("%PDF-renovado");
     expect(text(z, "archivos/v1-pasaporte-lucia.pdf")).toBe("%PDF-pasaporte");
     const [log] = await db.select().from(s.auditLog).where(eq(s.auditLog.action, "export"));
@@ -384,6 +400,9 @@ describe("anonymising a person", () => {
       )
         found.push(table_name);
     }
+    expect((await db.select().from(s.officeJobs)).map((j) => j.request)).toEqual([
+      "¿Qué tengo hoy?",
+    ]);
     // The audit trail of the invoice itself goes with the invoice.
     expect(found.sort()).toEqual(["audit_log", "invoices"]);
     const trail = await db.select().from(s.auditLog);

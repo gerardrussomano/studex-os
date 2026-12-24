@@ -7,6 +7,7 @@ import { getCompany } from "@/lib/company";
 import type { UiLocale } from "@/lib/format";
 import { connection } from "@/lib/google/connection";
 import { translatorFor } from "@/lib/i18n/translator";
+import { officeProcessors } from "@/lib/office/service";
 
 /** The companies that process personal data for us (GDPR art. 28). */
 const PROCESSORS = [
@@ -36,19 +37,25 @@ export const generateMetadata = async () => ({
 });
 
 export default async function SubprocessorsPage() {
-  const [lang, company, helpers, calendar] = await Promise.all([
+  const [lang, company, helpers, office, calendar] = await Promise.all([
     language(),
     getCompany(),
     listAssistants(),
+    officeProcessors(),
     connection(),
   ]);
   const t = translatorFor(lang);
   const rows = [
-    ...PROCESSORS,
+    // While Neon passes on what we write to Claude, its line says so.
+    ...PROCESSORS.map(([key, name]) =>
+      key === "neon" && office.viaNeon ? (["neonClaude", name] as const) : ([key, name] as const),
+    ),
     // Only while the shared calendar is connected.
     ...(calendar ? ([["google", "Google"]] as const) : []),
-    ...ASSISTANTS.filter(([kind]) =>
-      helpers.some((a) => a.kind === kind && (a.connected || a.keyExpiresAt)),
+    ...ASSISTANTS.filter(
+      ([kind]) =>
+        (kind === "claude" && office.claude) ||
+        helpers.some((a) => a.kind === kind && (a.connected || a.keyExpiresAt)),
     ),
   ];
   return (

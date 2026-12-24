@@ -5,6 +5,8 @@ import { DeadlineCard } from "@/components/brand/deadline-card";
 import { EmptyState } from "@/components/brand/empty-state";
 import { Eyebrow } from "@/components/brand/eyebrow";
 import { PageHeader } from "@/components/brand/page-header";
+import { Room } from "@/components/office/art";
+import { Office } from "@/components/office/office";
 import { ReminderList } from "@/components/calendar/reminder-list";
 import { BrandFilter } from "@/components/layout/brand-filter";
 import { TaskList } from "@/components/tasks/task-list";
@@ -24,9 +26,13 @@ import { getCompany, listTradeNames } from "@/lib/company";
 import { daysUntil, formatDateLong, formatMoney, todayInAmsterdam } from "@/lib/format";
 import { i18n } from "@/lib/i18n/server";
 import { getTranslations } from "next-intl/server";
+import { officeView } from "@/lib/office/service";
 import { remindersForToday } from "@/lib/reminders/service";
 import { listTasks } from "@/lib/tasks/service";
 import { addDays } from "@/lib/dates";
+
+/** What Claude is asked in the office goes on after the answer: 4 minutes, and one to round off. */
+export const maxDuration = 300;
 
 export default async function DashboardPage() {
   const user = await requireUser();
@@ -38,7 +44,7 @@ export default async function DashboardPage() {
     listTradeNames(),
   ]);
   const today = todayInAmsterdam();
-  const [next, mine, delegated, reminders, leads, money] = await Promise.all([
+  const [next, mine, delegated, reminders, leads, money, office] = await Promise.all([
     nextDeadline(t, today, brand),
     listTasks({
       scope: "mine",
@@ -52,6 +58,7 @@ export default async function DashboardPage() {
     remindersForToday(t, user.id),
     pipeline(brand),
     moneySummary(today, names.find((n) => n.slug === brand)?.id),
+    officeView(user.id),
   ]);
   const missing = missingInvoiceFields(company);
   const firstName = user.name?.split(" ")[0];
@@ -61,9 +68,6 @@ export default async function DashboardPage() {
         eyebrow={t("dashboard.eyebrow")}
         title={firstName ? t("dashboard.title", { name: firstName }) : t("dashboard.titleNoName")}
       />
-      <div className="mb-8">
-        <BrandFilter value={brand} />
-      </div>
       {missing.length ? (
         <Notice tone="warning" title={t("dashboard.setupTitle")} className="mb-8">
           <p>{t("dashboard.setupBody")}</p>
@@ -87,6 +91,14 @@ export default async function DashboardPage() {
           </p>
         </Notice>
       ) : null}
+      <Office
+        initial={office}
+        rooms={{ claude: <Room who="claude" />, muse: <Room who="muse" /> }}
+        className="mb-8"
+      />
+      <div className="mb-8">
+        <BrandFilter value={brand} />
+      </div>
       <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="grid gap-8">
           <section aria-label={t("dashboard.nextDeadline")}>

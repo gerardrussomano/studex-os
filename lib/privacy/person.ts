@@ -23,7 +23,7 @@ import { fileEntry, textEntry, zipStream } from "@/lib/book/export";
 import { db } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import type { AnyTranslator } from "@/lib/i18n/translator";
-import { among, emailsAbout, idsOf, notDeleted, personScope } from "./scope";
+import { among, chatsAbout, emailsAbout, idsOf, notDeleted, personScope } from "./scope";
 
 /** Everything the app holds about one person: one JSON document and their files (GDPR art. 15, 20). */
 export async function personData(contactId: string) {
@@ -66,8 +66,9 @@ export async function personData(contactId: string) {
     ...idsOf(invoiceRows),
     ...idsOf(quoteRows),
   ];
-  const [emails, remindersAbout, trips, recurring, versions] = await Promise.all([
+  const [emails, chats, remindersAbout, trips, recurring, versions] = await Promise.all([
     emailsAbout(db, contact, subjects),
+    chatsAbout(db, subjects),
     db.select().from(reminders).where(inArray(reminders.entityId, subjects)),
     projectIds.length
       ? db.select().from(mileageEntries).where(inArray(mileageEntries.projectId, projectIds))
@@ -147,6 +148,11 @@ export async function personData(contactId: string) {
       payments: notDeleted(paid).filter((p) => p.invoiceId === i.id),
     })),
     emails,
+    assistantChats: chats.map((j) => ({
+      request: j.request,
+      reply: j.reply,
+      createdAt: j.createdAt,
+    })),
     reminders: remindersAbout,
     trips: notDeleted(trips),
     recurringInvoices: recurring,

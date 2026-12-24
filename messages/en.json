@@ -2101,6 +2101,10 @@
       "google": {
         "purpose": "Calendar and video calls",
         "data": "Your name, the date and time of the call, and what you share in it"
+      },
+      "neonClaude": {
+        "purpose": "Database, and connection to Claude",
+        "data": "Records, projects, applications, hours and invoices, and what Claude looks up and writes for us"
       }
     }
   },
@@ -2341,5 +2345,76 @@
     "cancelHelp": "The customer gets this email and the call leaves Google Calendar.",
     "cancelSubmit": "Cancel and tell them",
     "cancelled": "Call cancelled. The customer has been told."
+  },
+  "office": {
+    "title": "Virtual office",
+    "working": "I'm working on {what}",
+    "ask": "Ask for something",
+    "openMuse": "Open Muse",
+    "newTab": "(opens in a new tab)",
+    "chat": {
+      "title": "Ask Claude for something",
+      "intro": "It does it right away, here in the ERP. It can look things up, add and change them. It can't delete, send, issue or pay.",
+      "examples": {
+        "1": "What do I have to do this week?",
+        "2": "Create a task for tomorrow: ",
+        "3": "Log one hour for today on "
+      },
+      "label": "Your request",
+      "send": "Ask",
+      "wait": "You can leave this page: Claude will finish anyway.",
+      "you": "You",
+      "saved": "Saved",
+      "privacy": "What you write reaches Anthropic. It's erased here after 30 days.",
+      "privacyNeon": "What you write reaches Anthropic through Neon. It's erased here after 30 days."
+    },
+    "missing": {
+      "title": "Claude doesn't have access to the ERP yet.",
+      "body": "Add it in Settings, Assistants, and you can ask it for things from here.",
+      "action": "Go to Assistants"
+    },
+    "off": {
+      "title": "The office isn't connected to Claude yet.",
+      "body": "It needs the connection with Neon or an Anthropic key in Vercel. Until then, you can ask from Claude's own app."
+    },
+    "doing": {
+      "job": "a request from {name}",
+      "any": "a request",
+      "get_options": "the ERP's data",
+      "search": "a search",
+      "get_contact": "a contact's record",
+      "get_project": "a project's record",
+      "list_tasks": "the task list",
+      "list_calendar": "the calendar",
+      "create_contact": "a new contact",
+      "update_contact": "a contact's details",
+      "create_organisation": "a new organisation",
+      "create_project": "a new project",
+      "add_application": "a new application",
+      "create_task": "a new task",
+      "update_task": "changes to a task",
+      "comment_on_task": "a comment on a task",
+      "log_activity": "a note for the timeline",
+      "add_reminder": "a reminder",
+      "log_hours": "the hours",
+      "add_expense": "an expense",
+      "add_trip": "a trip",
+      "draft_quote": "a draft quote",
+      "draft_invoice": "a draft invoice"
+    },
+    "errors": {
+      "missing": "Claude no longer has access to the ERP. You can give it back in Settings, Assistants.",
+      "off": "The office isn't connected to Claude yet.",
+      "busy": "Claude is still on your last request. Wait for it to finish.",
+      "tooMany": "You've reached the limit of 50 requests a day. You can carry on tomorrow.",
+      "tooLong": "It was too much for one request and Claude left it half done. Ask for it in parts.",
+      "interrupted": "The work was cut off before it finished. Check what was saved before asking again.",
+      "declined": "Claude declined this request. Try asking in a different way.",
+      "refusedKey": "Claude's key isn't valid. Check it in Vercel.",
+      "creditNeon": "There's no credit left to use Claude. Buy it in the Neon console, under Billing, from 5 dollars.",
+      "creditAnthropic": "There's no credit left to use Claude. Buy it in the Anthropic console, under Billing.",
+      "crowded": "Too many requests at once. Wait a minute and ask again.",
+      "unreachable": "We couldn't reach Claude. Check what was saved and ask again."
+    }
   }
 }
