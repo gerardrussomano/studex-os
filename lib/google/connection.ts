@@ -114,6 +114,8 @@ export async function finishConnect(code: string, userId: string) {
         tx,
       );
     });
+    // Only for another account: revoking one access ends every one of the same account.
+    if (before?.refreshToken && before.email !== email) await revoke(before.refreshToken);
   } catch (e) {
     if (!(e instanceof GoogleError)) throw e;
     console.error(`[google] connect: ${e.message}`);
@@ -138,7 +140,11 @@ export async function disconnect(userId: string) {
       tx,
     );
   });
-  const token = unseal(before.refreshToken);
+  await revoke(before.refreshToken);
+}
+/** Google forgets it too. If it doesn't answer, we no longer have it anyway. */
+async function revoke(sealed: string) {
+  const token = unseal(sealed);
   if (token)
     await post(googleUrls().revoke, { token }).catch((e: unknown) =>
       console.error(`[google] revoke: ${e instanceof Error ? e.message : "?"}`),

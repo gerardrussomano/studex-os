@@ -79,6 +79,18 @@ describe("connecting the shared calendar", () => {
     expect(await stored()).toMatchObject({ email: "other@gmail.test" });
     expect((await stored()).calendarId).not.toBe(second);
   });
+  it("gives up the access to the previous account, but not when it is the same one", async () => {
+    const revoked = () => google.requests.filter((r) => r.url.endsWith("/revoke"));
+    await finishConnect("good-code", ana);
+    await finishConnect("good-code", ana);
+    expect(revoked()).toHaveLength(0);
+    google.account = "other@gmail.test";
+    await finishConnect("good-code", ana);
+    expect(revoked().map((r) => new URLSearchParams(r.body).get("token"))).toEqual([
+      expect.stringContaining("refresh-"),
+    ]);
+    expect(await connection()).toMatchObject({ email: "other@gmail.test", broken: false });
+  });
   it("isn't connected when the calendar box was left unticked, or the code is no good", async () => {
     google.scope = "openid email";
     await expect(finishConnect("good-code", ana)).rejects.toThrow("googleCalendar.errors.scope");

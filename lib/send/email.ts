@@ -98,6 +98,10 @@ export async function recentEmails(limit = 20) {
     to: r.to,
     subject: r.subject,
     status: r.status,
-    href: r.entityId ? `${HREF[r.entityType as keyof typeof HREF]}${r.entityId}` : null,
+    // A call whose first email failed was never booked.
+    href:
+      r.entityId && !(r.status === "failed" && r.templateKey === "call_booked")
+        ? `${HREF[r.entityType as keyof typeof HREF]}${r.entityId}`
+        : null,
   }));
 }

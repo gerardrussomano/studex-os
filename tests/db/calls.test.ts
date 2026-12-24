@@ -24,6 +24,7 @@ import { timeline } from "@/lib/crm/service";
 import { db } from "@/lib/db";
 import { disconnect, finishConnect } from "@/lib/google/connection";
 import { translatorFor } from "@/lib/i18n/translator";
+import { recentEmails } from "@/lib/send/email";
 import { FakeGoogle } from "../helpers/fake-google";
 import { mailbox } from "../helpers/mailbox";
 import { freshDb } from "./setup";
@@ -205,6 +206,8 @@ describe("booking a call", () => {
     await expect(book()).rejects.toThrow("invoices.errors.email");
     expect(google.visible).toEqual([]);
     expect(await db.select().from(s.calls)).toEqual([]);
+    // The list of emails says so, and doesn't lead to a call that isn't there.
+    expect((await recentEmails(1))[0]).toMatchObject({ status: "failed", href: null });
   });
   it("isn't booked without a Meet link, and nobody gets an email", async () => {
     google.meet = false;

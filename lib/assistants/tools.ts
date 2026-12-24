@@ -503,7 +503,7 @@ export const TOOLS: Tool[] = [
     name: "list_calendar",
     title: "Look at the calendar",
     description:
-      "Tasks, reminders, application deadlines, invoice dates and tax dates between two days (at most 100 days).",
+      "Tasks, calls with customers, reminders, application deadlines, invoice dates and tax dates between two days (at most 100 days).",
     input: z.object({ from: day("First day"), to: day("Last day") }),
     run: async (v) => {
       const [from, to] = [check(reqDate, v.from), check(reqDate, v.to)];
