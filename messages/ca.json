@@ -568,7 +568,8 @@
       "ownPayer": "Deixa el camp buit si paga la mateixa persona.",
       "lostReason": "Escriu el motiu.",
       "hasProjects": "Té projectes actius. Tanca'ls abans d'eliminar-lo.",
-      "isPayer": "Paga les factures d’una altra persona. Canvia abans qui paga."
+      "isPayer": "Paga les factures d’una altra persona. Canvia abans qui paga.",
+      "hasCalls": "Té una trucada pendent. Cancel·la-la abans."
     },
     "sections": {
       "basics": "Dades bàsiques",
@@ -2096,6 +2097,10 @@
       "muse": {
         "purpose": "Assistent que consulta i afegeix informació a petició nostra",
         "data": "Noms, plans d'estudi, projectes, tasques i el que li demanem que desi"
+      },
+      "google": {
+        "purpose": "Calendari i videotrucades",
+        "data": "El teu nom, la data i l'hora de la trucada, i el que hi comparteixes"
       }
     }
   },

@@ -62,6 +62,7 @@ export async function personData(contactId: string) {
     ...idsOf(scope.applications),
     ...idsOf(scope.deadlines),
     ...idsOf(scope.documents),
+    ...idsOf(scope.calls),
     ...idsOf(invoiceRows),
     ...idsOf(quoteRows),
   ];
@@ -121,6 +122,19 @@ export async function personData(contactId: string) {
       checklist: items.filter((i) => i.taskId === x.id),
     })),
     timeline: notDeleted(notes),
+    calls: scope.calls
+      .filter((c) => c.status === "booked" || c.status === "cancelled")
+      .map((c) => ({
+        startsAt: c.startsAt,
+        endsAt: c.endsAt,
+        status: c.status,
+        language: c.language,
+        toEmail: c.toEmail,
+        ccEmail: c.ccEmail,
+        meetUrl: c.meetUrl,
+        createdAt: c.createdAt,
+        cancelledAt: c.cancelledAt,
+      })),
     hours: notDeleted(scope.hours),
     quotes: notDeleted(quoteRows).map((q) => ({
       ...q,

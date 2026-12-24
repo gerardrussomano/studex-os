@@ -568,7 +568,8 @@
       "ownPayer": "Leave this empty if they pay for themselves.",
       "lostReason": "Enter the reason.",
       "hasProjects": "It has active projects. Close them before deleting it.",
-      "isPayer": "They pay someone else’s invoices. Change who pays first."
+      "isPayer": "They pay someone else’s invoices. Change who pays first.",
+      "hasCalls": "There is a call still to come. Cancel it first."
     },
     "sections": {
       "basics": "Basic details",
@@ -2096,6 +2097,10 @@
       "muse": {
         "purpose": "Assistant that looks up and adds information when we ask it to",
         "data": "Names, study plans, projects, tasks and whatever we ask it to save"
+      },
+      "google": {
+        "purpose": "Calendar and video calls",
+        "data": "Your name, the date and time of the call, and what you share in it"
       }
     }
   },

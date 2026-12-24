@@ -16,6 +16,7 @@ const SKIPPED = new Set([
   "rate_limits",
   "assistant_tokens",
   "oauth_clients",
+  "google_calendar",
 ]);
 const SECRET = new Set(["tokenHash", "acceptTokenHash", "blobPathname"]);
 

@@ -568,7 +568,8 @@
       "ownPayer": "Deja el campo vacío si paga la propia persona.",
       "lostReason": "Escribe el motivo.",
       "hasProjects": "Tiene proyectos activos. Ciérralos antes de eliminarlo.",
-      "isPayer": "Paga las facturas de otra persona. Cambia antes quién paga."
+      "isPayer": "Paga las facturas de otra persona. Cambia antes quién paga.",
+      "hasCalls": "Tiene una llamada pendiente. Cancélala antes."
     },
     "sections": {
       "basics": "Datos básicos",
@@ -2096,6 +2097,10 @@
       "muse": {
         "purpose": "Asistente que consulta y añade información a petición nuestra",
         "data": "Nombres, planes de estudio, proyectos, tareas y lo que le pedimos que guarde"
+      },
+      "google": {
+        "purpose": "Calendario y videollamadas",
+        "data": "Tu nombre, la fecha y la hora de la llamada, y lo que compartes en ella"
       }
     }
   },

@@ -5,6 +5,7 @@ import { listAssistants } from "@/lib/assistants/service";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getCompany } from "@/lib/company";
 import type { UiLocale } from "@/lib/format";
+import { connection } from "@/lib/google/connection";
 import { translatorFor } from "@/lib/i18n/translator";
 
 /** The companies that process personal data for us (GDPR art. 28). */
@@ -35,10 +36,17 @@ export const generateMetadata = async () => ({
 });
 
 export default async function SubprocessorsPage() {
-  const [lang, company, helpers] = await Promise.all([language(), getCompany(), listAssistants()]);
+  const [lang, company, helpers, calendar] = await Promise.all([
+    language(),
+    getCompany(),
+    listAssistants(),
+    connection(),
+  ]);
   const t = translatorFor(lang);
   const rows = [
     ...PROCESSORS,
+    // Only while the shared calendar is connected.
+    ...(calendar ? ([["google", "Google"]] as const) : []),
     ...ASSISTANTS.filter(([kind]) =>
       helpers.some((a) => a.kind === kind && (a.connected || a.keyExpiresAt)),
     ),

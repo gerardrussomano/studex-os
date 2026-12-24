@@ -37,6 +37,7 @@ import {
   users,
 } from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
+import { assertNoCalls } from "@/lib/calls/to-come";
 import type { BrandFilter } from "@/lib/brand-filter";
 import { amsterdamToUtc } from "@/lib/dates";
 import { UserError } from "@/lib/errors";
@@ -323,6 +324,7 @@ export async function deleteContact(id: string, userId: string) {
       .from(contacts)
       .where(and(eq(contacts.payerContactId, id), isNull(contacts.deletedAt)));
     if (pays.n > 0) throw new UserError("crm.errors.isPayer");
+    await assertNoCalls(tx, { contactId: id });
     await cancelRemindersOf(tx, "contact", id);
     await tx.update(contacts).set({ deletedAt: new Date() }).where(eq(contacts.id, id));
     await recordAudit(
@@ -568,6 +570,7 @@ export async function deleteOrganisation(id: string, userId: string) {
       .from(contacts)
       .where(and(eq(contacts.payerOrganisationId, id), isNull(contacts.deletedAt)));
     if (pays.n > 0) throw new UserError("crm.errors.isPayer");
+    await assertNoCalls(tx, { organisationId: id });
     await cancelRemindersOf(tx, "organisation", id);
     await tx.update(organisations).set({ deletedAt: new Date() }).where(eq(organisations.id, id));
     await recordAudit(

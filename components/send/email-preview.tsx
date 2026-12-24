@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Notice } from "@/components/ui/status";
 import { customerEmailHtml, type EmailLook } from "@/lib/email/customer-html";
 import { openGaps } from "@/lib/email/gaps";
@@ -34,6 +34,13 @@ export function EmailPreview({
   // While somebody types, the frame follows at every pause instead of at every key.
   const [shown, setShown] = useState(html);
   const [height, setHeight] = useState(420);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const measure = () => {
+    const page = frame.current?.contentDocument;
+    if (page?.body?.childElementCount) setHeight(page.documentElement.scrollHeight);
+  };
+  // The first one may have loaded before the page's scripts did.
+  useEffect(measure, []);
   useEffect(() => {
     const timer = setTimeout(() => setShown(html), 250);
     return () => clearTimeout(timer);
@@ -48,13 +55,12 @@ export function EmailPreview({
       </div>
       {gaps.length ? <Notice tone="warning">{t("gaps", { gaps: gaps.join(", ") })}</Notice> : null}
       <iframe
+        ref={frame}
         title={t("title")}
         srcDoc={shown}
         sandbox="allow-same-origin"
         inert
-        onLoad={(e) =>
-          setHeight(e.currentTarget.contentDocument?.documentElement.scrollHeight ?? 420)
-        }
+        onLoad={measure}
         height={height}
         className="block w-full rounded-lg border border-line"
       />
