@@ -2029,6 +2029,10 @@
         "purpose": "Database",
         "data": "Records, projects, applications, hours and invoices"
       },
+      "neonClaude": {
+        "purpose": "Database, and connection to Claude",
+        "data": "Records, projects, applications, hours and invoices, and what Claude looks up and writes for us"
+      },
       "resend": {
         "purpose": "Sending email",
         "data": "Name, email address and the content of the message"

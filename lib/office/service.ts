@@ -13,6 +13,7 @@ import type { CurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import { rateLimit } from "@/lib/rate-limit";
+import { oldest } from "./retention";
 import { OFFICE, type OfficeView, type OfficeWho, type Working } from "./constants";
 
 const MINUTE = 60_000;
@@ -22,7 +23,7 @@ const LANGUAGE = { es: "Spanish", ca: "Catalan", en: "English" } as const;
 type Founder = Pick<CurrentUser, "id" | "name" | "initials" | "locale">;
 
 const since = (ms: number) => new Date(Date.now() - ms);
-const kept = () => gt(officeJobs.createdAt, since(OFFICE.keepDays * 24 * 60 * MINUTE));
+const kept = () => gt(officeJobs.createdAt, oldest());
 
 /** The Claude that sits in the office: the first one added that still has access. */
 async function officeClaude(): Promise<Assistant | null> {
@@ -241,10 +242,6 @@ export async function runJob(id: string, founder: Founder): Promise<void> {
 }
 
 // --- Privacy --------------------------------------------------------------------
-/** Chats may name students: they go after 30 days. */
-export const eraseOldChats = () =>
-  db.delete(officeJobs).where(lt(officeJobs.createdAt, since(OFFICE.keepDays * 24 * 60 * MINUTE)));
-
 /** For the public list of who handles our data. */
 export async function officeProcessors() {
   const connection = claudeConnection();

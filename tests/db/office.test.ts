@@ -5,7 +5,8 @@ import { addAssistant, noteWork, removeAssistant, setCanWrite } from "@/lib/assi
 import { callTool, TOOLS } from "@/lib/assistants/tools";
 import { db } from "@/lib/db";
 import { OFFICE } from "@/lib/office/constants";
-import { askClaude, eraseOldChats, officeView, runJob } from "@/lib/office/service";
+import { eraseOldChats } from "@/lib/office/retention";
+import { askClaude, officeProcessors, officeView, runJob } from "@/lib/office/service";
 import type { ClaudeAnswer, ClaudeRequest } from "../helpers/fake-claude";
 import { fails, says, stopsWith, uses } from "../helpers/fake-claude";
 import { freshDb } from "./setup";
@@ -238,6 +239,12 @@ describe("the door for tool calls", () => {
     });
     expect((await callTool(create, args, { ...me, canWrite: false })).ok).toBe(false);
   });
+});
+
+it("knows who handles what is typed here, for the public list", async () => {
+  expect(await officeProcessors()).toEqual({ claude: true, viaNeon: true });
+  await removeAssistant(claudeId, ana.id);
+  expect(await officeProcessors()).toEqual({ claude: false, viaNeon: false });
 });
 
 it("erases chats after 30 days", async () => {

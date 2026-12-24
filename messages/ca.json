@@ -2029,6 +2029,10 @@
         "purpose": "Base de dades",
         "data": "Fitxes, projectes, sol·licituds, hores i factures"
       },
+      "neonClaude": {
+        "purpose": "Base de dades, i connexió amb Claude",
+        "data": "Fitxes, projectes, sol·licituds, hores i factures, i el que Claude consulta i escriu per nosaltres"
+      },
       "resend": {
         "purpose": "Enviament de correus",
         "data": "Nom, adreça de correu i contingut del missatge"
