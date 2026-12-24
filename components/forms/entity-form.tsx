@@ -358,7 +358,9 @@ export function EntityForm({
         return;
       }
       if (res.ok) {
-        toast.success(successMessage ?? t(res.message ?? "common.saved"));
+        toast[res.warning ? "warning" : "success"](
+          successMessage ?? t(res.message ?? "common.saved"),
+        );
         if (resetOnSuccess) form.reset(defaults ?? {});
         else form.reset(v);
         onDone?.(res);

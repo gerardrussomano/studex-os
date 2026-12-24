@@ -1882,7 +1882,16 @@
     "planAlso": "Este proyecto tiene un plan de pagos. Si facturas el presupuesto entero, no factures también los plazos.",
     "seePlan": "Ver el plan de pagos",
     "overpaid": "Han pagado {amount} de más. Devuélvelo o acuérdalo con el cliente.",
-    "downloadZip": "Descargar ZIP"
+    "downloadZip": "Descargar ZIP",
+    "issueAndSend": "Emitir y enviar",
+    "issueAndSendHelp": {
+      "invoice": "Recibe su número y ya no se puede cambiar ni borrar. Sale con el PDF adjunto y un enlace para pagar.",
+      "credit_note": "Recibe su número y ya no se puede cambiar ni borrar. Sale con el PDF adjunto."
+    },
+    "issuedAndSent": "Emitida y enviada al cliente.",
+    "issuedNotSent": "Está emitida, pero el correo no ha salido. Comprueba la dirección y envíala otra vez.",
+    "numberLater": "[número]",
+    "gapsOnSending": "Lo que va entre llaves se rellena al enviar."
   },
   "quotes": {
     "errors": {

@@ -78,8 +78,8 @@ export default async function EmailPage({ searchParams }: { searchParams: Promis
                 brand: tradeName.brand,
                 tradeName: tradeName.name,
                 language,
-                values: messageValues(target, tradeName),
               }}
+              values={messageValues(target, tradeName)}
               payer={copyTo(target)}
             />
           </>

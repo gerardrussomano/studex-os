@@ -4,12 +4,14 @@ import { z } from "zod";
 import { PAYMENT_METHODS } from "@/lib/book/constants";
 import { action } from "@/lib/action";
 import { db } from "@/lib/db";
+import { assertNoGaps } from "@/lib/email/gaps";
 import { mayEmail } from "@/lib/email/limit";
+import { fillTemplate } from "@/lib/i18n/doc-format";
 import { createCreditNote, issueInvoice } from "@/lib/invoices/issue";
 import { deletePayment, recordPayment } from "@/lib/invoices/payments";
 import { saveRecurring, setRecurringState } from "@/lib/invoices/recurring";
 import { emailSchema, invoiceSchema, quoteSchema, recurringSchema } from "@/lib/invoices/schemas";
-import { markSent, sendInvoice } from "@/lib/invoices/send";
+import { issueAndSend, markSent, sendInvoice } from "@/lib/invoices/send";
 import { deleteDraft, setRemindersPaused, saveInvoice } from "@/lib/invoices/service";
 import { draftFromHours, draftFromInstalment } from "@/lib/invoices/sources";
 import {
@@ -51,7 +53,18 @@ export const creditNoteAction = action(idInput, async ({ id }, user) => ({
   redirectTo: `/invoices/${await createCreditNote(id, user.id)}`,
   message: "invoices.draftCreated",
 }));
+export const issueAndSendAction = action(
+  emailSchema.extend({ expectedTotalCents: z.number().int() }),
+  async (v, user) => {
+    await mayEmail(user.id);
+    const { sent } = await issueAndSend(v, user.id);
+    return sent
+      ? { message: "invoices.issuedAndSent" }
+      : { message: "invoices.issuedNotSent", warning: true };
+  },
+);
 export const sendInvoiceAction = action(emailSchema, async (v, user) => {
+  assertNoGaps(v.subject, v.body);
   await mayEmail(user.id);
   await sendInvoice(v, user.id);
   return { message: "invoices.sent" };
@@ -110,6 +123,7 @@ export const duplicateQuoteAction = action(idInput, async ({ id }, user) => ({
   message: "invoices.quoteCopied",
 }));
 export const sendQuoteAction = action(emailSchema, async (v, user) => {
+  assertNoGaps(...[v.subject, v.body].map((s) => fillTemplate(s, { number: "1" })));
   await mayEmail(user.id);
   await sendQuote(v, user.id);
   return { message: "invoices.quoteSent" };

@@ -1882,7 +1882,16 @@
     "planAlso": "This project has a payment plan. If you invoice the whole quote, don't invoice the instalments as well.",
     "seePlan": "See the payment plan",
     "overpaid": "They paid {amount} too much. Return it or agree on it with the customer.",
-    "downloadZip": "Download ZIP"
+    "downloadZip": "Download ZIP",
+    "issueAndSend": "Issue and send",
+    "issueAndSendHelp": {
+      "invoice": "It gets its number and can't be changed or deleted. It goes out with the PDF attached and a link to pay.",
+      "credit_note": "It gets its number and can't be changed or deleted. It goes out with the PDF attached."
+    },
+    "issuedAndSent": "Issued and sent to the customer.",
+    "issuedNotSent": "It is issued, but the email didn't go out. Check the address and send it again.",
+    "numberLater": "[number]",
+    "gapsOnSending": "Whatever is between braces is filled in on sending."
   },
   "quotes": {
     "errors": {

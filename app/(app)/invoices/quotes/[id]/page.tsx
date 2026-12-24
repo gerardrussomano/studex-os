@@ -49,6 +49,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
     <SendDialog
       id={id}
       mail={mail}
+      values={{ number: t("invoices.numberLater") }}
       action={sendQuoteAction}
       trigger={t(q.status === "draft" ? "invoices.sendQuote" : "invoices.sendAgain")}
       variant={q.status === "draft" ? "primary" : "ghost"}

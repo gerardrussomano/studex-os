@@ -12,19 +12,22 @@ export function FormDialog({
   triggerVariant = "ghost",
   title,
   description,
+  disabled,
   ...form
 }: {
   trigger: ReactNode;
   triggerVariant?: ComponentProps<typeof Button>["variant"];
   title: string;
   description?: string;
+  /** The button is there but can't be used yet. */
+  disabled?: boolean;
 } & Omit<ComponentProps<typeof EntityForm>, "variant" | "onDone">) {
   const t = useTranslations("common");
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant={triggerVariant} size="sm">
+        <Button variant={triggerVariant} size="sm" disabled={disabled}>
           {trigger}
         </Button>
       </DialogTrigger>

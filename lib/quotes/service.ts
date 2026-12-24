@@ -8,6 +8,7 @@ import { like, moveLead, soleLead } from "@/lib/crm/service";
 import { addDays } from "@/lib/dates";
 import { db, type Tx } from "@/lib/db";
 import { sendCustomerEmail } from "@/lib/email/customer";
+import type { EmailLook } from "@/lib/email/customer-html";
 import { fillEmail } from "@/lib/email/templates";
 import { UserError } from "@/lib/errors";
 import { retainUntil } from "@/lib/files/retention";
@@ -329,7 +330,13 @@ export async function quoteEmail(id: string) {
     total: formatMoney(model.totalInclCents, { decimals: "always" }),
     validUntil: quote.validUntil ? formatDocDate(quote.validUntil, quote.language) : "",
   });
-  return { ...text, to: customer.email ?? "" };
+  const look: EmailLook = {
+    brand: tradeName.brand,
+    tradeName: tradeName.name,
+    language: quote.language,
+    cta: { label: docTranslator(quote.language)("emails.cta.quote"), url: quoteUrl(id) },
+  };
+  return { ...text, to: customer.email ?? "", look };
 }
 export async function sendQuote(
   v: { id: string; to: string; subject: string; body: string },

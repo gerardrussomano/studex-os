@@ -5,55 +5,102 @@ import { recordAudit } from "@/lib/audit";
 import { diffDays } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { sendCustomerEmail } from "@/lib/email/customer";
+import type { EmailLook } from "@/lib/email/customer-html";
+import { assertNoGaps } from "@/lib/email/gaps";
 import { fillEmail, type TemplateKey } from "@/lib/email/templates";
 import { UserError } from "@/lib/errors";
 import { formatMoney, todayInAmsterdam } from "@/lib/format";
-import { docTranslator, formatDocDate } from "@/lib/i18n/documents";
+import { docTranslator, fillTemplate, formatDocDate } from "@/lib/i18n/documents";
 import { payUrl } from "@/lib/links";
 import { getSetting } from "@/lib/settings";
 import { type InvoiceRow, openBalances } from "./balances";
-import { invoicePdf } from "./issue";
+import { documentModel, invoicePdf, issueInvoice } from "./issue";
 import { readParty } from "./party";
 import { syncInvoice } from "./payments";
 
+type TradeName = typeof tradeNames.$inferSelect;
 const money = (cents: number) => formatMoney(cents, { decimals: "always" });
 
-async function issued(id: string) {
+/** What an invoice only has once it is issued. */
+const numbered = (inv: InvoiceRow) => ({
+  number: inv.number ?? "{number}",
+  dueDate: inv.dueDate ? formatDocDate(inv.dueDate, inv.language) : "",
+});
+const sentKey = (inv: InvoiceRow) => (inv.kind === "invoice" ? "invoice_sent" : "credit_note_sent");
+
+async function read(id: string) {
   const [row] = await db
     .select({ inv: invoices, tradeName: tradeNames })
     .from(invoices)
     .innerJoin(tradeNames, eq(tradeNames.id, invoices.tradeNameId))
     .where(and(eq(invoices.id, id), isNull(invoices.deletedAt)));
   if (!row) throw new UserError("common.notFound");
+  return row;
+}
+async function issued(id: string) {
+  const row = await read(id);
   if (row.inv.status === "draft") throw new UserError("payments.errors.draft");
   return row;
 }
-async function fill(key: TemplateKey, inv: InvoiceRow, tradeName: string, openCents: number) {
+async function fill(
+  key: TemplateKey,
+  inv: InvoiceRow,
+  tradeName: string,
+  openCents: number,
+  values: Record<string, string> = {},
+) {
   const party = await readParty(db, inv);
   const text = await fillEmail(key, inv.language, inv.tradeNameId, {
     name: party.greeting,
-    number: inv.number!,
+    ...numbered(inv),
     tradeName,
     total: money(Math.abs(inv.totalInclCents)),
     open: money(openCents),
-    dueDate: inv.dueDate ? formatDocDate(inv.dueDate, inv.language) : "",
+    ...values,
   });
   return { ...text, to: party.email ?? inv.customerSnapshot?.email ?? "" };
 }
-/** Text and address proposed in the "Enviar" dialog. */
+const lookOf = (inv: InvoiceRow, tradeName: TradeName): EmailLook => ({
+  brand: tradeName.brand,
+  tradeName: tradeName.name,
+  language: inv.language,
+  cta:
+    inv.kind === "invoice"
+      ? { label: docTranslator(inv.language)("emails.cta.invoice"), url: payUrl(inv.id) }
+      : undefined,
+});
+/** Text and address proposed in the "Enviar" dialog, and how the email looks. */
 export async function invoiceEmail(id: string) {
   const { inv, tradeName } = await issued(id);
-  return fill(
-    inv.kind === "invoice" ? "invoice_sent" : "credit_note_sent",
-    inv,
-    tradeName.name,
-    inv.totalInclCents - inv.amountPaidCents,
-  );
+  const openCents = inv.totalInclCents - inv.amountPaidCents;
+  return {
+    ...(await fill(sentKey(inv), inv, tradeName.name, openCents)),
+    look: lookOf(inv, tradeName),
+  };
+}
+/**
+ * The same for a draft. The number and the due date come with issuing, so in the
+ * text they stay between braces.
+ */
+export async function draftInvoiceEmail(id: string) {
+  const { inv, tradeName } = await read(id);
+  if (inv.status !== "draft") throw new UserError("invoices.errors.issued");
+  const { model } = await documentModel(id);
+  const total = money(Math.abs(model.totalInclCents));
+  return {
+    ...(await fill(sentKey(inv), inv, tradeName.name, 0, {
+      number: "{number}",
+      dueDate: "{dueDate}",
+      total,
+      open: total,
+    })),
+    look: lookOf(inv, tradeName),
+  };
 }
 
 async function deliver(
   inv: InvoiceRow,
-  tradeName: typeof tradeNames.$inferSelect,
+  tradeName: TradeName,
   mail: { to: string; subject: string; body: string },
   templateKey: TemplateKey,
 ) {
@@ -66,10 +113,7 @@ async function deliver(
     entityType: "invoice",
     entityId: inv.id,
     attachments: [{ filename: pdf.name, content: Buffer.from(pdf.data) }],
-    cta:
-      inv.kind === "invoice"
-        ? { label: docTranslator(inv.language)("emails.cta.invoice"), url: payUrl(inv.id) }
-        : undefined,
+    cta: lookOf(inv, tradeName).cta,
   });
 }
 
@@ -79,8 +123,37 @@ export async function sendInvoice(
   userId: string | null,
 ) {
   const { inv, tradeName } = await issued(v.id);
-  await deliver(inv, tradeName, v, inv.kind === "invoice" ? "invoice_sent" : "credit_note_sent");
+  await deliver(inv, tradeName, v, sentKey(inv));
   await markSent(v.id, userId);
+}
+/**
+ * One button: gives a draft its number and emails it. An email that fails doesn't
+ * undo that, because a number can't be given back: `sent` tells which it was.
+ */
+export async function issueAndSend(
+  v: { id: string; expectedTotalCents: number; to: string; subject: string; body: string },
+  userId: string,
+): Promise<{ sent: boolean }> {
+  const known = { number: "1", dueDate: "1" };
+  assertNoGaps(fillTemplate(v.subject, known), fillTemplate(v.body, known));
+  await issueInvoice(v.id, userId, { expectedTotalCents: v.expectedTotalCents });
+  try {
+    const { inv } = await issued(v.id);
+    const values = numbered(inv);
+    await sendInvoice(
+      {
+        id: v.id,
+        to: v.to,
+        subject: fillTemplate(v.subject, values),
+        body: fillTemplate(v.body, values),
+      },
+      userId,
+    );
+    return { sent: true };
+  } catch (e) {
+    console.error("[invoices] issued, not sent:", e instanceof Error ? e.message : e);
+    return { sent: false };
+  }
 }
 /** Also used by hand, for invoices delivered another way. */
 export async function markSent(id: string, userId: string | null) {

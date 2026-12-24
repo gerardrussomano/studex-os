@@ -1882,7 +1882,16 @@
     "planAlso": "Aquest projecte té un pla de pagaments. Si factures el pressupost sencer, no facturis també els terminis.",
     "seePlan": "Veure el pla de pagaments",
     "overpaid": "Han pagat {amount} de més. Torna'ls o acorda-ho amb el client.",
-    "downloadZip": "Descarrega el ZIP"
+    "downloadZip": "Descarrega el ZIP",
+    "issueAndSend": "Emet i envia",
+    "issueAndSendHelp": {
+      "invoice": "Rep el seu número i ja no es pot canviar ni esborrar. Surt amb el PDF adjunt i un enllaç per pagar.",
+      "credit_note": "Rep el seu número i ja no es pot canviar ni esborrar. Surt amb el PDF adjunt."
+    },
+    "issuedAndSent": "Emesa i enviada al client.",
+    "issuedNotSent": "Està emesa, però el correu no ha sortit. Comprova l'adreça i torna-la a enviar.",
+    "numberLater": "[número]",
+    "gapsOnSending": "El que va entre claus s'omple en enviar."
   },
   "quotes": {
     "errors": {

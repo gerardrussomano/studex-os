@@ -4,7 +4,7 @@ import { activities, emailLog, type tradeNames } from "@/db/schema";
 import { listTradeNames } from "@/lib/company";
 import { db } from "@/lib/db";
 import { sendCustomerEmail } from "@/lib/email/customer";
-import { openGaps } from "@/lib/email/gaps";
+import { assertNoGaps } from "@/lib/email/gaps";
 import { mayEmail } from "@/lib/email/limit";
 import type { AnyKey } from "@/lib/email/template-keys";
 import { readTemplate } from "@/lib/email/templates";
@@ -41,12 +41,6 @@ export async function messageDraft(
     body: fillTemplate(tpl.body, values),
     language: tpl.language,
   };
-}
-
-/** Nobody should get an email that still says "{documents}". */
-export function assertNoGaps(...texts: string[]) {
-  const gaps = openGaps(...texts);
-  if (gaps.length) throw new UserError("send.errors.gaps", "body", { gaps: gaps.join(", ") });
 }
 
 /** One email to one customer, and a line on their timeline with what it said. */

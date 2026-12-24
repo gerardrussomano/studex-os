@@ -5,12 +5,13 @@ import { bookCallAction, cancelCallAction, moveCallAction } from "@/app/(app)/se
 import { EntityForm, type FieldDef } from "@/components/forms/entity-form";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { callValues } from "@/lib/calls/text";
-import { type EmailLook, EmailPreview } from "./email-preview";
+import type { EmailLook } from "@/lib/email/customer-html";
+import { EmailPreview } from "./email-preview";
 import { mailFormFields } from "./mail-fields";
 
 const LENGTHS = [15, 20, 30, 45, 60, 90];
 interface Mail {
-  look: Omit<EmailLook, "values">;
+  look: EmailLook;
   /** The name the email starts with. */
   name: string;
   /** Can get a copy. */
@@ -38,10 +39,8 @@ const preview = ({ look, name, payer }: Mail, fixed: Partial<When> & { person?: 
     const call = { date: "", time: "", minutes: "", person: "", ...v, ...fixed };
     return (
       <EmailPreview
-        look={{
-          ...look,
-          values: callValues({ ...call, name, tradeName: look.tradeName }, look.language),
-        }}
+        look={look}
+        values={callValues({ ...call, name, tradeName: look.tradeName }, look.language)}
         to={v.to as string}
         cc={v.copyPayer ? payer?.email : null}
         subject={v.subject as string}

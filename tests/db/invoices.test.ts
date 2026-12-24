@@ -4,11 +4,18 @@ import * as s from "@/db/schema";
 import { addDays } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { todayInAmsterdam } from "@/lib/format";
+import { formatDocDate } from "@/lib/i18n/documents";
 import { createCreditNote, documentModel, invoicePdf, issueInvoice } from "@/lib/invoices/issue";
 import { recordPayment } from "@/lib/invoices/payments";
 import { runRecurring, saveRecurring, setRecurringState } from "@/lib/invoices/recurring";
 import { invoiceSchema, quoteSchema, recurringSchema } from "@/lib/invoices/schemas";
-import { reminderStage, sendInvoice, sendOverdueReminders } from "@/lib/invoices/send";
+import {
+  draftInvoiceEmail,
+  issueAndSend,
+  reminderStage,
+  sendInvoice,
+  sendOverdueReminders,
+} from "@/lib/invoices/send";
 import { deleteDraft, getInvoice, listInvoices, saveInvoice } from "@/lib/invoices/service";
 import { draftFromHours, draftFromInstalment } from "@/lib/invoices/sources";
 import { payToken, quoteToken, readPayToken } from "@/lib/links";
@@ -561,4 +568,70 @@ it("lists with what is open", async () => {
   const { rows } = await listInvoices({ status: "paid" });
   expect(rows.every((r) => r.openCents === 0)).toBe(true);
   expect((await listInvoices({ q: "rosa" })).total).toBeGreaterThan(3);
+});
+
+describe("issue and send in one step", () => {
+  const press = async (id: string, o: object = {}) => {
+    const mail = await draftInvoiceEmail(id);
+    return issueAndSend(
+      {
+        id,
+        expectedTotalCents: 121_000,
+        to: mail.to,
+        subject: mail.subject,
+        body: mail.body,
+        ...o,
+      },
+      ana,
+    );
+  };
+  const mailsOf = (id: string) => db.select().from(s.emailLog).where(eq(s.emailLog.entityId, id));
+
+  it("shows the email beforehand; what isn't known until then stays open", async () => {
+    const id = await make();
+    const mail = await draftInvoiceEmail(id);
+    expect(mail).toMatchObject({
+      to: "rosa@example.test",
+      subject: "Factura {number} de Studex",
+    });
+    expect(mail.body).toContain("Hola, Rosa:");
+    expect(mail.body).toMatch(
+      /la factura \{number\}, por un total de 1\.210,00.€\. Vence el \{dueDate\}\./,
+    );
+  });
+  it("gives it its number, sends it with that number and marks it as sent", async () => {
+    const print = vi.spyOn(console, "info").mockClear();
+    const id = await make();
+    expect(await press(id)).toEqual({ sent: true });
+    const inv = await read(id);
+    expect(inv).toMatchObject({ status: "sent", sentAt: expect.any(Date) });
+    expect(await mailsOf(id)).toMatchObject([
+      { subject: `Factura ${inv.number} de Studex`, status: "sent", templateKey: "invoice_sent" },
+    ]);
+    expect(print.mock.lastCall![0]).toContain(`factura ${inv.number}, por un total`);
+    expect(print.mock.lastCall![0]).toContain(`Vence el ${formatDocDate(inv.dueDate!, "es")}.`);
+  });
+  it("stays issued when the email fails, and can then be sent", async () => {
+    const id = await make();
+    const mail = await draftInvoiceEmail(id);
+    vi.stubEnv("VERCEL", "1");
+    expect(await press(id)).toEqual({ sent: false });
+    expect(await read(id)).toMatchObject({ status: "issued", sentAt: null });
+    vi.unstubAllEnvs();
+    await sendInvoice({ id, to: mail.to, subject: "Factura", body: "Hola" }, ana);
+    expect(await read(id)).toMatchObject({ status: "sent" });
+  });
+  it("neither issues nor sends when the total isn't the one that was shown, or a gap is open", async () => {
+    const id = await make();
+    await expect(press(id, { expectedTotalCents: 100 })).rejects.toThrow("totalChanged");
+    await expect(press(id, { body: "Hola {nombre}" })).rejects.toThrow("send.errors.gaps");
+    expect(await read(id)).toMatchObject({ status: "draft", number: null });
+    expect(await mailsOf(id)).toEqual([]);
+  });
+  it("goes out once when the button is pressed twice", async () => {
+    const id = await make();
+    const r = await Promise.allSettled([press(id), press(id)]);
+    expect(r.map((x) => x.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect(await mailsOf(id)).toHaveLength(1);
+  });
 });

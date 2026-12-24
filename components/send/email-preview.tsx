@@ -3,29 +3,22 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/ui/status";
-import type { BrandKey } from "@/lib/brand/tokens.generated";
-import { customerEmailHtml } from "@/lib/email/customer-html";
+import { customerEmailHtml, type EmailLook } from "@/lib/email/customer-html";
 import { openGaps } from "@/lib/email/gaps";
-import { type DocLanguage, fillTemplate } from "@/lib/i18n/doc-format";
-
-/** How an email looks and what the app fills in, known before anything is typed. */
-export interface EmailLook {
-  brand: BrandKey;
-  tradeName: string;
-  language: DocLanguage;
-  values?: Record<string, string>;
-  cta?: { label: string; url: string };
-}
+import { fillTemplate } from "@/lib/i18n/doc-format";
 
 /** The email as the customer will get it, made with the same code that sends it. */
 export function EmailPreview({
   look,
+  values,
   to,
   cc,
   subject,
   body,
 }: {
   look: EmailLook;
+  /** What the app fills in between braces. */
+  values?: Record<string, string>;
   to?: string;
   cc?: string | null;
   subject?: string;
@@ -33,8 +26,8 @@ export function EmailPreview({
 }) {
   const t = useTranslations("send.preview");
   const text = {
-    subject: fillTemplate(subject ?? "", look.values),
-    body: fillTemplate(body ?? "", look.values),
+    subject: fillTemplate(subject ?? "", values),
+    body: fillTemplate(body ?? "", values),
   };
   const gaps = openGaps(text.subject, text.body);
   const html = customerEmailHtml({ ...look, ...text });
