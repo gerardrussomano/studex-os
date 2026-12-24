@@ -79,6 +79,16 @@ the foundation seed. It refuses to run on Vercel or against a hosted database.
 6. **Files** need a private Vercel Blob store (`BLOB_READ_WRITE_TOKEN`); without it uploads say so and the rest works. **Receipt reading** needs `ANTHROPIC_API_KEY` and **online payment** `MOLLIE_API_KEY`; without them those buttons stay hidden.
 7. Cron jobs live under `/api/cron/*`, are declared in `vercel.json`, and require `Authorization: Bearer $CRON_SECRET`.
 
+### Google Calendar and Meet
+
+Calls booked on the Send page go to one shared "Studex" calendar with a Google Meet link. Once, in the Google Cloud project of `AUTH_GOOGLE_ID`:
+
+1. Enable the **Google Calendar API**.
+2. Google Auth Platform → **Clients** → the web client: add `https://<domain>/api/google/callback` as an authorised redirect URI.
+3. **Data access**: add the scope `https://www.googleapis.com/auth/calendar.app.created`. The app only sees the calendar it makes itself.
+4. **Audience**: publish the app ("In production"). While it is in "Testing", Google ends the access after 7 days.
+5. In the app, Settings → **Google Calendar** → Connect, with a Google account both founders can sign in to: only that account can let a customer into the call. The page explains how to share the calendar with the other founder.
+
 ### Your data
 
 - **Full export:** Settings → Data and privacy downloads one ZIP with every table (JSON and CSV) and every stored version of every file.

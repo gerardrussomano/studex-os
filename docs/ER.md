@@ -1,6 +1,6 @@
 # Data model (ER overview)
 
-Generated from the foreign keys of the migrated database (69 tables, 11 migrations). Each diagram shows one area; arrows point from the referencing table to the referenced one. `users` and `company` are referenced almost everywhere (created_by, owner, assignee) and are left out of the area diagrams after the first one to keep them readable.
+Generated from the foreign keys of the migrated database (76 tables, 14 migrations). Each diagram shows one area; arrows point from the referencing table to the referenced one. `users` and `company` are referenced almost everywhere (created_by, owner, assignee) and are left out of the area diagrams after the first one to keep them readable.
 
 Conventions: `id` is a UUID (except `company`, a single row with id 1, and `audit_log`, a bigserial); money columns end in `_cents` (integer); entity tables carry `created_at`/`updated_at` (timestamptz), join tables do not; contacts, organisations, projects, applications, tasks, files, invoices, quotes, payments and other user-facing records are soft-deleted via `deleted_at`; issued invoices are locked by database triggers (`db/migrations/0001_invoice_lock.sql`).
 
@@ -194,6 +194,20 @@ erDiagram
   projects ||--o{ recurring_invoices : "project_id"
   trade_names ||--o{ recurring_invoices : "trade_name_id"
   webhook_events
+```
+
+## Emails and calls to customers
+
+Tables: `calls`, `google_calendar`, `message_templates`.
+
+```mermaid
+erDiagram
+  contacts ||--o{ calls : "contact_id"
+  organisations ||--o{ calls : "organisation_id"
+  trade_names ||--o{ calls : "trade_name_id"
+  users ||--o{ calls : "user_id"
+  users ||--o{ message_templates : "created_by"
+  users ||--o{ google_calendar : "connected_by"
 ```
 
 ## System
