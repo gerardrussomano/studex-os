@@ -2164,5 +2164,76 @@
       "projectCustomer": "Aquest projecte és d'un altre client.",
       "nothing": "No hi ha res per canviar."
     }
+  },
+  "office": {
+    "title": "Oficina virtual",
+    "working": "Estic treballant en {what}",
+    "ask": "Demana-li alguna cosa",
+    "openMuse": "Obre Muse",
+    "newTab": "(s'obre en una altra pestanya)",
+    "chat": {
+      "title": "Demana alguna cosa a Claude",
+      "intro": "Ho fa ara mateix aquí, a l'ERP. Pot consultar, afegir i canviar coses. No pot esborrar, enviar, emetre ni pagar.",
+      "examples": {
+        "1": "Què tinc pendent aquesta setmana?",
+        "2": "Crea una tasca per demà: ",
+        "3": "Apunta una hora d'avui a "
+      },
+      "label": "El teu encàrrec",
+      "send": "Demana",
+      "wait": "Pots sortir d'aquesta pàgina: Claude ho acaba igualment.",
+      "you": "Tu",
+      "saved": "Desat",
+      "privacy": "El que escrius arriba a Anthropic. Aquí s'esborra al cap de 30 dies.",
+      "privacyNeon": "El que escrius arriba a Anthropic a través de Neon. Aquí s'esborra al cap de 30 dies."
+    },
+    "missing": {
+      "title": "Claude encara no té accés a l'ERP.",
+      "body": "Afegeix-lo a Configuració, Assistents, i podràs demanar-li coses des d'aquí.",
+      "action": "Ves a Assistents"
+    },
+    "off": {
+      "title": "Falta connectar l'oficina amb Claude.",
+      "body": "Cal la connexió amb Neon o una clau d'Anthropic a Vercel. Mentrestant, li ho pots demanar des de l'aplicació de Claude."
+    },
+    "doing": {
+      "job": "un encàrrec de {name}",
+      "any": "un encàrrec",
+      "get_options": "les dades de l'ERP",
+      "search": "una cerca",
+      "get_contact": "la fitxa d'un contacte",
+      "get_project": "la fitxa d'un projecte",
+      "list_tasks": "la llista de tasques",
+      "list_calendar": "el calendari",
+      "create_contact": "un contacte nou",
+      "update_contact": "les dades d'un contacte",
+      "create_organisation": "una organització nova",
+      "create_project": "un projecte nou",
+      "add_application": "una sol·licitud nova",
+      "create_task": "una tasca nova",
+      "update_task": "canvis en una tasca",
+      "comment_on_task": "un comentari en una tasca",
+      "log_activity": "una nota de l'historial",
+      "add_reminder": "un recordatori",
+      "log_hours": "el registre d'hores",
+      "add_expense": "una despesa",
+      "add_trip": "un viatge",
+      "draft_quote": "un esborrany de pressupost",
+      "draft_invoice": "un esborrany de factura"
+    },
+    "errors": {
+      "missing": "Claude ja no té accés a l'ERP. L'hi pots tornar a Configuració, Assistents.",
+      "off": "Falta connectar l'oficina amb Claude.",
+      "busy": "Claude encara està amb el teu encàrrec anterior. Espera que acabi.",
+      "tooMany": "Has arribat al màxim de 50 encàrrecs al dia. Podràs continuar demà.",
+      "tooLong": "Era massa per a un sol encàrrec i Claude l'ha deixat a mitges. Demana-l'hi per parts.",
+      "interrupted": "La feina es va tallar abans d'acabar. Mira què va quedar desat abans de tornar-la a demanar.",
+      "declined": "Claude no ha volgut fer aquest encàrrec. Prova de demanar-ho d'una altra manera.",
+      "refusedKey": "La clau de Claude no és vàlida. Revisa-la a Vercel.",
+      "creditNeon": "Falta crèdit per fer servir Claude. Es compra a la consola de Neon, a Billing, a partir de 5 dòlars.",
+      "creditAnthropic": "Falta crèdit per fer servir Claude. Es compra a la consola d'Anthropic, a Billing.",
+      "crowded": "Hi ha massa encàrrecs alhora. Espera un minut i torna-ho a demanar.",
+      "unreachable": "No hem pogut parlar amb Claude. Mira què va quedar desat i torna-ho a demanar."
+    }
   }
 }

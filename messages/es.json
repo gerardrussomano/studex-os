@@ -2164,5 +2164,76 @@
       "projectCustomer": "Ese proyecto es de otro cliente.",
       "nothing": "No hay nada que cambiar."
     }
+  },
+  "office": {
+    "title": "Oficina virtual",
+    "working": "Estoy trabajando en {what}",
+    "ask": "Pedirle algo",
+    "openMuse": "Abrir Muse",
+    "newTab": "(se abre en otra pestaña)",
+    "chat": {
+      "title": "Pídele algo a Claude",
+      "intro": "Lo hace ahora mismo aquí, en el ERP. Puede consultar, añadir y cambiar cosas. No puede borrar, enviar, emitir ni pagar.",
+      "examples": {
+        "1": "¿Qué tengo pendiente esta semana?",
+        "2": "Crea una tarea para mañana: ",
+        "3": "Apunta una hora de hoy en "
+      },
+      "label": "Tu encargo",
+      "send": "Pedir",
+      "wait": "Puedes salir de esta página: Claude lo termina igual.",
+      "you": "Tú",
+      "saved": "Guardado",
+      "privacy": "Lo que escribes llega a Anthropic. Aquí se borra a los 30 días.",
+      "privacyNeon": "Lo que escribes llega a Anthropic a través de Neon. Aquí se borra a los 30 días."
+    },
+    "missing": {
+      "title": "Claude aún no tiene acceso al ERP.",
+      "body": "Añádelo en Ajustes, Asistentes, y podrás pedirle cosas desde aquí.",
+      "action": "Ir a Asistentes"
+    },
+    "off": {
+      "title": "Falta conectar la oficina con Claude.",
+      "body": "Hace falta la conexión con Neon o una clave de Anthropic en Vercel. Mientras tanto, puedes pedírselo desde la aplicación de Claude."
+    },
+    "doing": {
+      "job": "un encargo de {name}",
+      "any": "un encargo",
+      "get_options": "los datos del ERP",
+      "search": "una búsqueda",
+      "get_contact": "la ficha de un contacto",
+      "get_project": "la ficha de un proyecto",
+      "list_tasks": "la lista de tareas",
+      "list_calendar": "el calendario",
+      "create_contact": "un contacto nuevo",
+      "update_contact": "los datos de un contacto",
+      "create_organisation": "una organización nueva",
+      "create_project": "un proyecto nuevo",
+      "add_application": "una solicitud nueva",
+      "create_task": "una tarea nueva",
+      "update_task": "cambios en una tarea",
+      "comment_on_task": "un comentario en una tarea",
+      "log_activity": "una nota del historial",
+      "add_reminder": "un recordatorio",
+      "log_hours": "el registro de horas",
+      "add_expense": "un gasto",
+      "add_trip": "un viaje",
+      "draft_quote": "un borrador de presupuesto",
+      "draft_invoice": "un borrador de factura"
+    },
+    "errors": {
+      "missing": "Claude ya no tiene acceso al ERP. Puedes devolvérselo en Ajustes, Asistentes.",
+      "off": "Falta conectar la oficina con Claude.",
+      "busy": "Claude aún está con tu encargo anterior. Espera a que termine.",
+      "tooMany": "Has llegado al máximo de 50 encargos al día. Podrás seguir mañana.",
+      "tooLong": "Era demasiado para un solo encargo y Claude lo ha dejado a medias. Pídeselo por partes.",
+      "interrupted": "El trabajo se cortó antes de terminar. Mira qué quedó guardado antes de pedirlo otra vez.",
+      "declined": "Claude no ha querido hacer este encargo. Prueba a pedirlo de otra forma.",
+      "refusedKey": "La clave de Claude no es válida. Revísala en Vercel.",
+      "creditNeon": "Falta crédito para usar Claude. Se compra en la consola de Neon, en Billing, desde 5 dólares.",
+      "creditAnthropic": "Falta crédito para usar Claude. Se compra en la consola de Anthropic, en Billing.",
+      "crowded": "Hay demasiados encargos a la vez. Espera un minuto y vuelve a pedirlo.",
+      "unreachable": "No hemos podido hablar con Claude. Mira qué quedó guardado y vuelve a pedirlo."
+    }
   }
 }

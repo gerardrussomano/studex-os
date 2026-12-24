@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import * as s from "@/db/schema";
 import { addAssistant, noteWork, removeAssistant, setCanWrite } from "@/lib/assistants/service";
 import { callTool, TOOLS } from "@/lib/assistants/tools";
 import { db } from "@/lib/db";
+import { translatorFor } from "@/lib/i18n/translator";
 import { OFFICE } from "@/lib/office/constants";
 import { eraseOldChats } from "@/lib/office/retention";
 import { askClaude, officeProcessors, officeView, runJob } from "@/lib/office/service";
@@ -164,11 +166,11 @@ describe("limits", () => {
 describe("when it goes wrong", () => {
   it.each([
     ["the key is refused", fails(401), "office.errors.refusedKey"],
-    ["Neon has no credit yet", fails(403), "office.errors.refusedKey"],
+    ["Neon has no credit yet", fails(403), "office.errors.creditNeon"],
     [
       "credit ran out",
       fails(429, { unavailable_reason: "credits_required" }),
-      "office.errors.credit",
+      "office.errors.creditNeon",
     ],
     ["too much at once", fails(429), "office.errors.crowded"],
     ["Claude is down", fails(500), "office.errors.unreachable"],
@@ -239,6 +241,17 @@ describe("the door for tool calls", () => {
     });
     expect((await callTool(create, args, { ...me, canWrite: false })).ok).toBe(false);
   });
+});
+
+it("has words for everything it can say, in every language", () => {
+  const dir = new URL("../../lib/office/service.ts", import.meta.url);
+  const keys = [...readFileSync(dir, "utf8").matchAll(/"(office\.errors\.\w+)"/g)].map((m) => m[1]);
+  expect(keys.length).toBeGreaterThan(8);
+  for (const locale of ["es", "ca", "en"] as const) {
+    const t = translatorFor(locale);
+    for (const key of keys) expect(t.has(key), `${locale} ${key}`).toBe(true);
+    for (const { name } of TOOLS) expect(t.has(`office.doing.${name}`), name).toBe(true);
+  }
 });
 
 it("knows who handles what is typed here, for the public list", async () => {

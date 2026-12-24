@@ -37,5 +37,7 @@ export interface OfficeView {
   working: Record<OfficeWho, Working | null>;
   /** missing = Claude isn't a member yet; off = the app has no way to reach it. */
   claude: "ready" | "missing" | "off";
+  /** Neon passes on what is typed. */
+  viaNeon: boolean;
   jobs: OfficeJob[];
 }

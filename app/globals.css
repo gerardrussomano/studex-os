@@ -97,6 +97,59 @@
   }
 }
 
+/* The virtual office (components/office): whoever works, types. Units are the drawing's pixels. */
+.office-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: office-blink 5s steps(1) infinite;
+}
+[data-working="true"] .office-hand {
+  animation: office-type 360ms steps(1) infinite;
+}
+[data-working="true"] .office-hand-right {
+  animation-delay: -180ms;
+}
+@keyframes office-type {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes office-blink {
+  96% {
+    transform: scaleY(0.15);
+  }
+}
+/* A speech bubble with stepped corners, like the drawing. */
+.office-bubble {
+  --step: 3px;
+  background: var(--white);
+  box-shadow:
+    var(--step) 0 0 var(--navy-ink),
+    calc(-1 * var(--step)) 0 0 var(--navy-ink),
+    0 var(--step) 0 var(--navy-ink),
+    0 calc(-1 * var(--step)) 0 var(--navy-ink);
+}
+.office-bubble::before,
+.office-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: calc(2 * var(--step));
+  height: calc(2 * var(--step));
+}
+.office-bubble::before {
+  top: 100%;
+  background: var(--white);
+  box-shadow:
+    var(--step) 0 0 var(--navy-ink),
+    calc(-1 * var(--step)) 0 0 var(--navy-ink);
+}
+.office-bubble::after {
+  top: calc(100% + 2 * var(--step));
+  height: var(--step);
+  background: var(--navy-ink);
+}
+
 /* Rich text (tasks, notes): both in the editor and when shown. */
 .rich-text > * + * {
   margin-top: 0.6em;

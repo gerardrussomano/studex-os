@@ -82,6 +82,7 @@ export async function officeView(founderId: string): Promise<OfficeView> {
       .orderBy(desc(assistants.workingAt)),
     officeClaude(),
   ]);
+  const connection = claudeConnection();
   const working = (who: OfficeWho): Working | null => {
     const job = running.find((r) => r.kind === who);
     if (job) return { tool: job.tool, name: job.name };
@@ -90,7 +91,8 @@ export async function officeView(founderId: string): Promise<OfficeView> {
   };
   return {
     working: { claude: working("claude"), muse: working("muse") },
-    claude: !claude ? "missing" : claudeConnection() ? "ready" : "off",
+    claude: !claude ? "missing" : connection ? "ready" : "off",
+    viaNeon: connection?.viaNeon ?? false,
     jobs: jobs.reverse(),
   };
 }
@@ -161,16 +163,19 @@ async function conversation(job: typeof officeJobs.$inferSelect) {
 function reason(e: unknown, timedOut: boolean): string {
   if (e instanceof UserError) return e.message;
   if (timedOut) return "office.errors.tooLong";
-  console.error("office job failed", e instanceof Anthropic.APIError ? e.status : nameOf(e));
-  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError)
-    return "office.errors.refusedKey";
-  if (e instanceof Anthropic.RateLimitError) {
-    const body = e.error as { unavailable_reason?: string } | undefined;
-    return body?.unavailable_reason === "credits_required"
-      ? "office.errors.credit"
-      : "office.errors.crowded";
+  if (!(e instanceof Anthropic.APIError)) {
+    console.error("office job failed", nameOf(e));
+    return "office.errors.unreachable";
   }
-  return "office.errors.unreachable";
+  console.error("office job failed", e.status);
+  if (claudeConnection()?.viaNeon) {
+    // Neon: 403 before the first credit is bought, 429 when it has run out.
+    const why = (e.error as { unavailable_reason?: string } | undefined)?.unavailable_reason;
+    if (e.status === 403 || why === "credits_required") return "office.errors.creditNeon";
+  }
+  if (e.status === 402) return "office.errors.creditAnthropic";
+  if (e.status === 401 || e.status === 403) return "office.errors.refusedKey";
+  return e.status === 429 ? "office.errors.crowded" : "office.errors.unreachable";
 }
 const nameOf = (e: unknown) => (e instanceof Error ? e.name : "error");
 
