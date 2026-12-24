@@ -78,6 +78,14 @@ not added as a guest, so their address isn't shared with Google. The founders wh
 **Issue and send.** If the invoice is issued but the email fails, the app says exactly that, and
 "Send" is there to try again.
 
+**Letting the customer in.** Someone who isn't a guest of the event has to ask to join. With a personal
+Google account, only the account that created the meeting can let them in (Google's help page on
+scheduling a meeting). So the calendar must be connected with a Google account both founders can sign
+in to. The settings page says so, and each call's page names the account and opens Meet with it.
+
+**Under 16.** The website's privacy policy asks under-16s to have a parent contact us. For them the app
+proposes the parent's address and says why.
+
 **In the app** calls get their own layer in the calendar, a line on the customer's timeline, and a
 list on the Send page. The layer is off by default in a new personal calendar feed, because the
 founders already see these calls in the shared Google calendar.
