@@ -420,7 +420,7 @@ export function Room({ who }: { who: OfficeWho }) {
   const fill = { fill: `var(--${hands})` };
   return (
     <svg
-      viewBox={`0 1 ${ROOM.width} 122`}
+      viewBox={`0 3 ${ROOM.width} 120`}
       // A narrower box sees less of the sides, never less of who sits there.
       preserveAspectRatio="xMidYMid slice"
       shapeRendering="crispEdges"

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { Notice } from "@/components/ui/status";
 import { OFFICE, type OfficeJob, type OfficeView } from "@/lib/office/constants";
+import { cn } from "@/lib/utils";
 import { useDoing } from "./office";
 
 const EXAMPLES = ["1", "2", "3"] as const;
@@ -41,7 +42,7 @@ export function Chat({
     list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [last?.id, last?.status, sending]);
   useEffect(() => {
-    panel.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    panel.current?.scrollIntoView({ block: "nearest" });
     field.current?.focus({ preventScroll: true });
   }, []);
 
@@ -72,7 +73,12 @@ export function Chat({
       ref={panel}
       aria-labelledby={`${id}-title`}
       onKeyDown={(e) => e.key === "Escape" && onClose()}
-      className="flex max-h-[80dvh] min-h-0 flex-col rounded-lg border border-line bg-white xl:max-h-none"
+      className={cn(
+        "flex min-h-0 scroll-mt-20 scroll-mb-36 flex-col rounded-lg border border-line bg-white",
+        // On a phone it fits between the bar on top and the menu and + button below.
+        view.claude === "ready" &&
+          "h-[min(34rem,calc(100dvh-14rem))] min-h-96 xl:h-auto xl:min-h-0",
+      )}
     >
       <header className="flex items-start justify-between gap-4 px-5 pt-4 pb-3">
         <h2 id={`${id}-title`} className="type-subtitle text-navy-ink">
@@ -109,7 +115,7 @@ export function Chat({
                         }}
                         className="rounded-md border border-line-strong px-3 py-1.5 text-left text-[0.95rem] text-navy-ink hover:bg-paper"
                       >
-                        {t(`office.chat.examples.${n}`).trim()}
+                        {t(`office.chat.examples.${n}`).replace(/ $/, " …")}
                       </button>
                     </li>
                   ))}

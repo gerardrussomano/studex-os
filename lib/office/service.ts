@@ -10,8 +10,10 @@ import { RULES } from "@/lib/assistants/instructions";
 import type { Assistant } from "@/lib/assistants/service";
 import { callTool, TOOLS } from "@/lib/assistants/tools";
 import type { CurrentUser } from "@/lib/auth/session";
+import { isoWeekday } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { UserError } from "@/lib/errors";
+import { todayInAmsterdam } from "@/lib/format";
 import { rateLimit } from "@/lib/rate-limit";
 import { oldest } from "./retention";
 import { OFFICE, type OfficeView, type OfficeWho, type Working } from "./constants";
@@ -74,7 +76,8 @@ export async function officeView(founderId: string): Promise<OfficeView> {
       .innerJoin(assistants, eq(assistants.id, officeJobs.assistantId))
       .innerJoin(users, eq(users.id, officeJobs.userId))
       .where(and(eq(officeJobs.status, "working"), isNull(assistants.removedAt)))
-      .orderBy(desc(officeJobs.createdAt)),
+      // Both founders at once: each sees their own.
+      .orderBy(desc(sql`${officeJobs.userId} = ${founderId}`), desc(officeJobs.createdAt)),
     db
       .select({ kind: assistants.kind, tool: assistants.workingTool })
       .from(assistants)
@@ -121,11 +124,13 @@ export async function askClaude(request: string, founderId: string): Promise<str
   return row.id;
 }
 
+const WEEKDAYS = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split(" ");
 const instructions = (
   founder: Founder,
+  today: string,
 ) => `You are Claude, at your desk in the virtual office inside Studex OS. One of the two founders has just given you something to do.
 ${RULES}
-You are talking to ${founder.name ?? founder.initials} (founder id ${founder.id}). "Me" and "my" mean this founder.
+You are talking to ${founder.name ?? founder.initials} (founder id ${founder.id}). "Me" and "my" mean this founder. Today is ${WEEKDAYS[isoWeekday(today) - 1]} ${today}.
 Do what is asked with your tools, then answer in ${LANGUAGE[founder.locale]}, in plain text without Markdown, in a few short sentences. Links to what you saved appear under your answer by themselves, so don't write addresses or ids.
 If something you need is missing, ask for it in one question instead of guessing. Say that something is saved only when a tool said so, and say it plainly when you couldn't do it.`;
 
@@ -221,7 +226,7 @@ export async function runJob(id: string, founder: Founder): Promise<void> {
           thread: false,
           cache_control: { type: "ephemeral" },
           output_config: { effort: "medium" },
-          system: instructions(founder),
+          system: instructions(founder, todayInAmsterdam()),
           tools,
           messages: await conversation(job),
           ...connection.extra,

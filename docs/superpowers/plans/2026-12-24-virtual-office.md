@@ -62,7 +62,7 @@
 
 ### Task 5: The page
 
-**Files:** `app/(app)/office/{page.tsx,actions.ts}`, `app/api/office/route.ts`, `components/office/{office,chat}.tsx`, `lib/nav.ts`, messages, `scripts/e2e.ts`, `tests/e2e/office.spec.ts`
+**Files:** `app/(app)/{page.tsx,office-actions.ts}` (the founder moved the office to the home page), `app/api/office/route.ts`, `components/office/{office,chat}.tsx`, `components/office/use-office.ts`, messages, `scripts/e2e.ts`, `tests/e2e/office.spec.ts`
 
 - [ ] Browser tests, desktop and phone: ask Claude, see the bubble, get the answer and the link; Muse's link goes to muse.ai in a new tab; work through `/api/mcp` shows Muse's bubble.
 - [ ] Implement; commit.

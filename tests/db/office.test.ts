@@ -5,6 +5,7 @@ import * as s from "@/db/schema";
 import { addAssistant, noteWork, removeAssistant, setCanWrite } from "@/lib/assistants/service";
 import { callTool, TOOLS } from "@/lib/assistants/tools";
 import { db } from "@/lib/db";
+import { todayInAmsterdam } from "@/lib/format";
 import { translatorFor } from "@/lib/i18n/translator";
 import { OFFICE } from "@/lib/office/constants";
 import { eraseOldChats } from "@/lib/office/retention";
@@ -101,6 +102,7 @@ describe("a job", () => {
     expect(r.body).not.toHaveProperty("thread");
     expect(r.body.system).toContain(ana.id);
     expect(r.body.system).toContain("Spanish");
+    expect(r.body.system).toMatch(new RegExp(`Today is \\w+day ${todayInAmsterdam()}`));
   });
 
   it("sends earlier exchanges along, and only this founder's", async () => {
@@ -217,6 +219,13 @@ describe("the bubbles", () => {
     expect(seen).toMatchObject({ working: { claude: { tool: "create_task" }, muse: null } });
     expect(seen!.jobs).toEqual([]);
     expect((await officeView(marc.id)).working.claude).toBeNull();
+  });
+
+  it("show each founder their own request when both ask at once", async () => {
+    await askClaude("Lo de Ana", ana.id);
+    await askClaude("Lo de Marc", marc.id);
+    expect((await officeView(ana.id)).working.claude?.name).toBe("Ana");
+    expect((await officeView(marc.id)).working.claude?.name).toBe("Marc");
   });
 
   it("show work from their own apps for a minute", async () => {

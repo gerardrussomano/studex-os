@@ -118,6 +118,14 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 89. **Nobody is erased without 14 days' notice** to the founders (in the app and by email, without names) and a place on the list in Settings > Data. New contact restarts the 12 months. An open quote, a draft or a recurring invoice puts it on hold, and the list says so.
 90. **Families count together:** contact with a parent who pays keeps the student's enquiry alive and the other way round, and the parent goes once no child is left. A parent of a customer stays, and so does every student whose payer is a customer, because the project may be in the parent's name only. A brother or sister who only enquired is then erased by hand.
 
+## Virtual office (after phase 6)
+
+91. **The ERP runs Claude itself for requests from the office**, with the same tools, limits and log as every assistant (79-86): it looks up, adds and edits, and never deletes, sends, issues or pays. One request at a time and 50 a day per founder, at most 25 steps and 4 minutes each. It is pay per use.
+92. **Direct with `ANTHROPIC_API_KEY`, otherwise through Neon's AI service** with the two variables Vercel already has. Neon needs prepaid credit and doesn't offer the newest Opus yet, so that route uses the one before.
+93. **Muse opens in its own app.** Meta's API would need a second key and account, and Muse already works in the ERP from there; its bubble shows that work.
+94. **Bubbles name the kind of work, never a customer,** and both founders see them. What a founder typed is only for that founder.
+95. **Office chats are erased after 30 days,** and at once when someone they name or link to is anonymised. They are a means, not a record: what Claude saved is in the ERP itself (GDPR art. 5(1)(c) and (e)).
+
 ## Open items
 
 - **Logos**: Studex uses the PNG logo and the icon from studexconsulting.eu. The Studex SVGs and all Faro logos are still missing (placeholders). Drop them into `brand/<name>/logos` and run `pnpm tokens`.

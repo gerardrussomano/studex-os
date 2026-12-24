@@ -67,3 +67,26 @@ export async function startFakeClaude(
     stop: () => new Promise((done) => server.close(done)),
   };
 }
+
+const later = (ms: number) => new Promise((done) => setTimeout(done, ms));
+/**
+ * A stand-in with a script, for the browser tests: asked for "tarea: X" it adds
+ * the task X, slowly enough to see it work; anything else it answers.
+ */
+export async function scriptedClaude({ body }: ClaudeRequest): Promise<ClaudeAnswer> {
+  const last = body.messages.at(-1)!.content;
+  const [, founder] = /founder id ([0-9a-f-]{36})/.exec(body.system)!;
+  if (Array.isArray(last) && last.some((b) => b.type === "tool_result")) {
+    await later(3_500);
+    return says("Hecho. La tarea está en tu lista.");
+  }
+  const title = /tarea: (.+)$/m.exec(JSON.stringify(last).replace(/"|\]|\}/g, ""))?.[1];
+  await later(1_500);
+  return title
+    ? uses("create_task", {
+        title,
+        assigneeId: founder,
+        dueDate: new Date().toISOString().slice(0, 10),
+      })
+    : says("Aquí estoy.");
+}

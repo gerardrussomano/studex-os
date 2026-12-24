@@ -68,7 +68,7 @@ export function Office({
             >
               <div
                 className={cn(
-                  "relative aspect-[5/6] sm:aspect-[160/122]",
+                  "relative aspect-[5/6] sm:aspect-[4/3]",
                   open && "xl:aspect-auto xl:min-h-0 xl:flex-1",
                 )}
               >
@@ -91,7 +91,7 @@ export function Office({
                     ref={opener}
                     type="button"
                     aria-expanded={open}
-                    onClick={() => setOpen(true)}
+                    onClick={() => setOpen((now) => !now)}
                     className={action}
                   >
                     {t("ask")}

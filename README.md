@@ -93,6 +93,7 @@ Claude, Muse or another assistant can work in the app as a member with its own a
 - **With a sign-in screen:** add that address as a custom connector in the assistant's app, sign in here and press "Allow".
 - **With a key:** Settings → Assistants → create a key, and send it as `Authorization: Bearer <key>`.
 - The tools are in `lib/assistants/tools.ts`, the sign-in in `lib/assistants/service.ts`. `APP_URL` must be the public address, because the assistant's app checks it.
+- **The office on the home page** (`lib/office`, `components/office`) shows who is working on what. Click Claude to ask for something: the app calls Claude itself, with `ANTHROPIC_API_KEY`, or else through Neon's AI service with `NEON_AI_GATEWAY_TOKEN` and `NEON_AI_GATEWAY_BASE_URL` (needs prepaid credit in Neon). Add an assistant of type Claude in Settings first. Muse opens in its own app.
 
 ### Backups and restore (Neon)
 

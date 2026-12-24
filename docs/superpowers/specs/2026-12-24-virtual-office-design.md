@@ -1,17 +1,17 @@
 # Virtual office: design
 
-Approved in conversation on 24 December 2026, with one change by the founder: clicking Muse opens Muse in a new tab.
+Approved in conversation on 24 December 2026, with two changes by the founder: clicking Muse opens Muse in a new tab, and the office is on the home page instead of a page of its own.
 
 ## Intent
 
-A page in the ERP that shows the Studex office in The Hague, with Claude (the Claude Code character) and Muse at their desks. The founders see at a glance who is working on what, and hand out work without leaving the ERP.
+The home page of the ERP shows the Studex office in The Hague, with Claude (the Claude Code character) and Muse at their desks. The founders see at a glance who is working on what, and hand out work without leaving the ERP.
 
 ## What it does
 
-- **Scene.** New page "Oficina" (`/office`), second in the menu. Pixel art: two offices side by side, one view of The Hague (Hofvijver, Binnenhof, the towers, the Peace Palace) running through both windows. On phones the offices stack.
+- **Scene.** On the home page, under the greeting; no menu entry. Pixel art: two offices side by side, one view of The Hague (Hofvijver, Binnenhof, the towers, the Peace Palace) running through both windows. On phones they stay side by side, cropped around the characters. When the chat opens, the offices make room for it (on phones it opens below them).
 - **Characters.** Claude is the Claude Code character. Muse gets one of our own in the same style. They type while they work, and sit and blink while they don't. Nothing moves under `prefers-reduced-motion`.
 - **Bubble.** "Estoy trabajando en …" in the reader's language, for jobs from the office and for work done from their own apps. Both founders see it. It names the kind of work, never a person. No bubble when idle.
-- **Click Claude:** a chat opens beside the scene. Claude does the job with the assistants' existing tools and answers; links to what it saved appear under the answer.
+- **Click Claude:** a chat opens beside the scene. Claude does the job with the assistants' existing tools and answers; links to what it saved appear under the answer, and the rest of the home page is refreshed.
 - **Click Muse:** opens https://muse.ai/ in a new tab.
 
 ## Rules
@@ -40,4 +40,4 @@ Within 1, the app calls the Messages API and runs the tools in its own process. 
 
 ## Left to the builder
 
-The drawing, the exact wording, and how often the page asks for news (every 2 s while someone works, every 10 s otherwise, never in a hidden tab).
+The drawing, the exact wording, and how often the page asks for news (every 2 s while someone works, every 20 s otherwise, never in a hidden tab).

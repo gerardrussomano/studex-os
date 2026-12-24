@@ -98,7 +98,7 @@ export const assistantActions = pgTable(
 
 /**
  * What a founder asks an assistant in the office, and its answer. Free text that
- * may name students, so rows are erased after 30 days (lib/office/service.ts).
+ * may name students, so rows are erased after 30 days (lib/office/retention.ts).
  */
 export const officeJobs = pgTable(
   "office_jobs",
