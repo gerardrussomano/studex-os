@@ -11,18 +11,61 @@ async function add(page: Page, kind: "claude" | "muse", name: string) {
   await dialog.getByRole("button", { name: "Añadir asistente" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
 }
+/** The assistant's own app, let in with a key. */
+async function appOf(page: Page, name: string, baseURL: string) {
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: name })
+    .getByRole("button", { name: "Crear clave" })
+    .click();
+  const dialog = page.getByRole("dialog");
+  const key = await dialog.getByLabel(`Clave de ${name}`).first().inputValue();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  const client = new Client({ name: "prueba", version: "1" });
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL("/api/mcp", baseURL), {
+      requestInit: { headers: { Authorization: `Bearer ${key}` } },
+    }),
+  );
+  return async (tool: string, args: Record<string, unknown> = {}) => {
+    const res = await client.callTool({ name: tool, arguments: args });
+    const [first] = res.content as { text: string }[];
+    expect(res.isError, first.text).toBeFalsy();
+    return JSON.parse(first.text);
+  };
+}
 const office = (page: Page) => page.getByRole("region", { name: "Oficina virtual" });
 
-test("ask Claude for something and watch it work", async ({ page }) => {
+test("ask Claude for something and watch it work in your own account", async ({
+  page,
+  baseURL,
+}) => {
   await signIn(page);
-  await add(page, "claude", `Claude ${uid()}`);
+  const name = `Claude ${uid()}`;
+  await add(page, "claude", name);
+  // What Claude does in the founder's account, once the ERP has started it there.
+  const claude = await appOf(page, name, baseURL!);
+
   await page.goto("/");
-  await expect(office(page).getByText(/Estoy trabajando/)).toHaveCount(0);
   await office(page).getByRole("button", { name: "Pedirle algo" }).click();
   const chat = page.getByRole("region", { name: "Pídele algo a Claude" });
-  await expect(
-    chat.getByText(/no puede borrar/i).or(chat.getByRole("article").first()),
-  ).toBeVisible();
+  await chat.getByRole("link", { name: "Conectar mi cuenta" }).click();
+  await page.getByRole("button", { name: "Conectar mi cuenta" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Dirección (Fire URL)").fill("https://example.com/trig_1/fire");
+  await dialog.getByLabel("Token").fill("sk-ant-oat01-stand-in-stand-in");
+  await dialog.getByRole("button", { name: "Conectar mi cuenta" }).click();
+  await expect(dialog.getByText(/Copia la dirección entera/)).toBeVisible();
+  await dialog
+    .getByLabel("Dirección (Fire URL)")
+    .fill("https://api.anthropic.com/v1/claude_code/routines/trig_0123456789/fire");
+  await dialog.getByRole("button", { name: "Conectar mi cuenta" }).click();
+  await expect(page.getByText(/^Conectada desde el/)).toBeVisible();
+
+  await page.goto("/");
+  await office(page).getByRole("button", { name: "Pedirle algo" }).click();
+  await expect(chat.getByText(/no puede borrar/i)).toBeVisible();
   const title = `Llamar a la universidad ${uid()}`;
   const field = chat.getByLabel("Tu encargo");
   await expect(field).toBeFocused();
@@ -42,12 +85,24 @@ test("ask Claude for something and watch it work", async ({ page }) => {
   const bubble = office(page).getByRole("status").first();
   await expect(bubble).toHaveText(/Estoy trabajando en un encargo de Ana/);
   await expect(ask).toBeDisabled();
+  await expect(chat.getByRole("link", { name: /Verlo en Claude/ })).toHaveAttribute(
+    "href",
+    /^https:\/\/claude\.ai\//,
+  );
+  const request = await claude("get_office_request");
+  expect(request).toMatchObject({ waiting: true, request: `Crea una tarea: ${title}` });
+  await claude("create_task", {
+    title,
+    assigneeId: request.from.founderId,
+    dueDate: request.today.split(" ")[1],
+  });
   await expect(bubble).toHaveText("Estoy trabajando en una tarea nueva");
-  await expect(chat.getByText("Hecho. La tarea está en tu lista.").last()).toBeVisible();
+  await claude("answer_office_request", { id: request.id, answer: "Hecho. Está en tu lista." });
+  await expect(chat.getByText("Hecho. Está en tu lista.")).toBeVisible();
   await expect(office(page).getByText(/Estoy trabajando/)).toHaveCount(0);
   // The rest of the home page knows too.
   await expect(page.locator("main").getByRole("link", { name: title })).toBeVisible();
-  await chat.getByRole("link", { name: "Tarea nueva" }).last().click();
+  await chat.getByRole("link", { name: "Tarea nueva" }).click();
   await expect(page.getByText(title).first()).toBeVisible();
 });
 
@@ -59,12 +114,7 @@ test("Muse opens in its own tab, and its bubble shows what it does here", async 
   await signIn(page);
   const name = `Muse ${uid()}`;
   await add(page, "muse", name);
-  await page
-    .getByRole("listitem")
-    .filter({ hasText: name })
-    .getByRole("button", { name: "Crear clave" })
-    .click();
-  const key = await page.getByRole("dialog").getByLabel(`Clave de ${name}`).first().inputValue();
+  const muse = await appOf(page, name, baseURL!);
   await context.route("https://muse.ai/**", (r) => r.fulfill({ body: "Muse" }));
   await page.goto("/");
   const [tab] = await Promise.all([
@@ -76,15 +126,7 @@ test("Muse opens in its own tab, and its bubble shows what it does here", async 
   await expect(tab).toHaveURL("https://muse.ai/");
   expect(await tab.evaluate(() => window.opener)).toBeNull();
   await tab.close();
-
-  const client = new Client({ name: "prueba", version: "1" });
-  await client.connect(
-    new StreamableHTTPClientTransport(new URL("/api/mcp", baseURL), {
-      requestInit: { headers: { Authorization: `Bearer ${key}` } },
-    }),
-  );
-  await client.callTool({ name: "list_tasks", arguments: {} });
-  await client.close();
+  await muse("list_tasks");
   await page.reload();
   await expect(office(page).getByText("Estoy trabajando en la lista de tareas")).toBeVisible();
 });

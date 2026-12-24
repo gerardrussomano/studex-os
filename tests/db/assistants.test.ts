@@ -47,7 +47,7 @@ const newAssistant = async (name: string, canWrite = true): Promise<Assistant> =
     addAssistant(tx, { kind: "claude", name, canWrite }, ana),
   );
   const [a] = await db.select().from(s.assistants).where(eq(s.assistants.id, id));
-  return { id, userId: a.userId, name, canWrite };
+  return { id, userId: a.userId, name, kind: "claude", canWrite, founderId: ana };
 };
 
 beforeAll(async () => {

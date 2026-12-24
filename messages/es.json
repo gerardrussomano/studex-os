@@ -2029,10 +2029,6 @@
         "purpose": "Base de datos",
         "data": "Fichas, proyectos, solicitudes, horas y facturas"
       },
-      "neonClaude": {
-        "purpose": "Base de datos, y conexión con Claude",
-        "data": "Fichas, proyectos, solicitudes, horas y facturas, y lo que Claude consulta y escribe por nosotros"
-      },
       "resend": {
         "purpose": "Envío de correos",
         "data": "Nombre, dirección de correo y contenido del mensaje"
@@ -2173,7 +2169,7 @@
     "newTab": "(se abre en otra pestaña)",
     "chat": {
       "title": "Pídele algo a Claude",
-      "intro": "Lo hace ahora mismo aquí, en el ERP. Puede consultar, añadir y cambiar cosas. No puede borrar, enviar, emitir ni pagar.",
+      "intro": "Lo hace con tu cuenta de Claude y te contesta aquí. Puede consultar, añadir y cambiar cosas del ERP. No puede borrar, enviar, emitir ni pagar.",
       "examples": {
         "1": "¿Qué tengo pendiente esta semana?",
         "2": "Crea una tarea para mañana: ",
@@ -2181,20 +2177,21 @@
       },
       "label": "Tu encargo",
       "send": "Pedir",
-      "wait": "Puedes salir de esta página: Claude lo termina igual.",
+      "wait": "Tarda un poco en empezar. Puedes salir de esta página: Claude lo termina igual.",
       "you": "Tú",
       "saved": "Guardado",
-      "privacy": "Lo que escribes llega a Anthropic. Aquí se borra a los 30 días.",
-      "privacyNeon": "Lo que escribes llega a Anthropic a través de Neon. Aquí se borra a los 30 días."
+      "privacy": "Lo que escribes llega a Anthropic. Aquí se borra a los 30 días; en tu cuenta de Claude lo borras tú.",
+      "watch": "Verlo en Claude"
     },
     "missing": {
       "title": "Claude aún no tiene acceso al ERP.",
-      "body": "Añádelo en Ajustes, Asistentes, y podrás pedirle cosas desde aquí.",
+      "body": "Conéctalo en Ajustes, Asistentes, y podrás pedirle cosas desde aquí.",
       "action": "Ir a Asistentes"
     },
     "off": {
-      "title": "Falta conectar la oficina con Claude.",
-      "body": "Hace falta la conexión con Neon o una clave de Anthropic en Vercel. Mientras tanto, puedes pedírselo desde la aplicación de Claude."
+      "title": "Falta conectar tu cuenta de Claude.",
+      "body": "Así Claude trabaja aquí con el plan que ya pagas. Se prepara una sola vez.",
+      "action": "Conectar mi cuenta"
     },
     "doing": {
       "job": "un encargo de {name}",
@@ -2223,17 +2220,16 @@
     },
     "errors": {
       "missing": "Claude ya no tiene acceso al ERP. Puedes devolvérselo en Ajustes, Asistentes.",
-      "off": "Falta conectar la oficina con Claude.",
+      "off": "Falta conectar tu cuenta de Claude. Se hace en Ajustes, Asistentes.",
       "busy": "Claude aún está con tu encargo anterior. Espera a que termine.",
       "tooMany": "Has llegado al máximo de 50 encargos al día. Podrás seguir mañana.",
-      "tooLong": "Era demasiado para un solo encargo y Claude lo ha dejado a medias. Pídeselo por partes.",
-      "interrupted": "El trabajo se cortó antes de terminar. Mira qué quedó guardado antes de pedirlo otra vez.",
-      "declined": "Claude no ha querido hacer este encargo. Prueba a pedirlo de otra forma.",
-      "refusedKey": "La clave de Claude no es válida. Revísala en Vercel.",
-      "creditNeon": "Falta crédito para usar Claude. Se compra en la consola de Neon, en Billing, desde 5 dólares.",
-      "creditAnthropic": "Falta crédito para usar Claude. Se compra en la consola de Anthropic, en Billing.",
-      "crowded": "Hay demasiados encargos a la vez. Espera un minuto y vuelve a pedirlo.",
-      "unreachable": "No hemos podido hablar con Claude. Mira qué quedó guardado y vuelve a pedirlo."
+      "interrupted": "Claude no ha contestado a tiempo. Mira qué quedó guardado antes de pedirlo otra vez.",
+      "unreachable": "No hemos podido hablar con Claude. Vuelve a pedirlo en un momento.",
+      "notStarted": "Claude no ha empezado. Puede que tu plan haya llegado a su límite de uso. Míralo en Claude y vuelve a pedirlo.",
+      "paused": "La tarea está en pausa en tu cuenta de Claude. Actívala allí y vuelve a pedirlo.",
+      "refused": "Claude no reconoce la conexión. Vuelve a conectar tu cuenta en Ajustes, Asistentes.",
+      "limit": "Has llegado al límite de Claude por ahora. Espera un rato y vuelve a pedirlo.",
+      "closed": "Este encargo ya está cerrado."
     },
     "breaks": {
       "claude": {
@@ -2284,6 +2280,36 @@
           "2": "¡Esta es mi canción!"
         }
       }
+    },
+    "openClaude": "Abrir Claude",
+    "connect": {
+      "title": "Claude en la oficina",
+      "body": "Lo que pides en la oficina lo hace Claude en tu propia cuenta, con el plan que ya pagas. Cada fundador conecta la suya.",
+      "since": "Conectada desde el {date}",
+      "steps": {
+        "1": "Abre las tareas programadas de Claude y crea una nueva.",
+        "2": "Pega estas instrucciones en la tarea.",
+        "3": "En «Trigger», elige «API». En «Connectors», deja solo Studex.",
+        "4": "Pulsa «Create». Claude te enseña el token una sola vez: cópialo, y copia también la dirección («Fire URL»).",
+        "5": "Vuelve aquí, pulsa «Conectar mi cuenta» y pega las dos cosas."
+      },
+      "open": "Abrir las tareas de Claude",
+      "instructions": "Instrucciones para la tarea",
+      "connect": "Conectar mi cuenta",
+      "replace": "Cambiar la conexión",
+      "address": "Dirección (Fire URL)",
+      "token": "Token",
+      "tokenHelp": "Se guarda cifrado. Solo sirve para poner en marcha esta tarea.",
+      "badAddress": "Copia la dirección entera: empieza por https://api.anthropic.com y termina en /fire.",
+      "badToken": "Copia el token entero: empieza por sk-ant-oat01-.",
+      "disconnect": "Desconectar",
+      "disconnectTitle": "¿Desconectar tu cuenta de Claude?",
+      "disconnectConfirm": "Claude deja de atender tus encargos de la oficina. La tarea sigue en tu cuenta de Claude: bórrala allí si ya no la quieres.",
+      "done": "Cuenta de Claude conectada.",
+      "undone": "Cuenta de Claude desconectada.",
+      "privacyTitle": "Tu plan es personal",
+      "privacy": "En los planes Free, Pro y Max, Anthropic puede entrenar sus modelos con lo que pasa por Claude si ese ajuste está activado. Desactívalo antes de usarlo con datos de alumnos.",
+      "privacyAction": "Ver el ajuste en Claude"
     }
   }
 }

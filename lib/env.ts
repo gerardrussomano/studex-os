@@ -26,14 +26,13 @@ const schema = z.object({
   EMAIL_FROM: z.string().default("Studex OS <no-reply@studexconsulting.eu>"),
   BLOB_READ_WRITE_TOKEN: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
-  /** Neon's AI service: the way to Claude in the office while there is no key of Anthropic's own. */
-  NEON_AI_GATEWAY_TOKEN: z.string().optional(),
-  NEON_AI_GATEWAY_BASE_URL: z.string().url().optional(),
   MOLLIE_API_KEY: z.string().optional(),
   CRON_SECRET: z.string().optional(),
   APP_URL: z.string().url().default("http://localhost:3000"),
   /** Test-only sign-in (Playwright). Refused on any Vercel deployment. */
   E2E_AUTH_SECRET: z.string().min(32, "E2E_AUTH_SECRET must be at least 32 characters").optional(),
+  /** Test-only stand-in for api.anthropic.com. Refused on any Vercel deployment. */
+  E2E_CLAUDE_URL: z.string().url().optional(),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -54,9 +53,9 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     throw new Error(`Invalid environment: ${issues}`);
   }
   const onVercel = Boolean(cleaned.VERCEL);
-  if (parsed.data.E2E_AUTH_SECRET && onVercel) {
-    throw new Error("E2E_AUTH_SECRET must never be set on a Vercel deployment");
-  }
+  for (const key of ["E2E_AUTH_SECRET", "E2E_CLAUDE_URL"] as const)
+    if (parsed.data[key] && onVercel)
+      throw new Error(`${key} must never be set on a Vercel deployment`);
   return parsed.data;
 }
 

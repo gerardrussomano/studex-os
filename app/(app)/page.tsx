@@ -31,9 +31,6 @@ import { remindersForToday } from "@/lib/reminders/service";
 import { listTasks } from "@/lib/tasks/service";
 import { addDays } from "@/lib/dates";
 
-/** What Claude is asked in the office goes on after the answer: 4 minutes, and one to round off. */
-export const maxDuration = 300;
-
 export default async function DashboardPage() {
   const user = await requireUser();
   const [{ t, locale }, rich, company, brand, names] = await Promise.all([

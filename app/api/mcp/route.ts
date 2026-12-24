@@ -1,9 +1,11 @@
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { isKnownOrigin } from "@/lib/assistants/constants";
 import { RULES } from "@/lib/assistants/instructions";
-import { authenticate, issuer, noteWork } from "@/lib/assistants/service";
-import { TOOLS, callTool } from "@/lib/assistants/tools";
+import { authenticate, issuer } from "@/lib/assistants/service";
+import { callTool, TOOLS } from "@/lib/assistants/tools";
 import { clientIp } from "@/lib/http-client-ip";
+import { doTool } from "@/lib/office/service";
+import { OFFICE_TOOLS } from "@/lib/office/tools";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
@@ -34,8 +36,10 @@ async function handle(req: Request) {
         { name: "studex-os", title: "Studex OS", version: "1.0.0" },
         { instructions: INSTRUCTIONS },
       );
-      for (const t of TOOLS) {
+      const own = me.kind === "claude" ? OFFICE_TOOLS : [];
+      for (const t of [...TOOLS, ...own]) {
         if (t.write && !me.canWrite) continue;
+        const forOffice = own.includes(t);
         server.registerTool(
           t.name,
           {
@@ -43,15 +47,14 @@ async function handle(req: Request) {
             description: t.description,
             inputSchema: t.input,
             annotations: {
-              readOnlyHint: !t.write,
+              readOnlyHint: !t.write && !forOffice,
               destructiveHint: false,
-              idempotentHint: !t.write,
+              idempotentHint: !t.write && !forOffice,
               openWorldHint: false,
             },
           },
           async (args: unknown) => {
-            await noteWork(me.id, t.name);
-            const res = await callTool(t, args, me);
+            const res = await (forOffice ? callTool : doTool)(t, args, me);
             return res.ok
               ? { content: [{ type: "text" as const, text: JSON.stringify(res.data) }] }
               : { isError: true, content: [{ type: "text" as const, text: res.error }] };

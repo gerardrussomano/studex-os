@@ -120,11 +120,12 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 
 ## Virtual office (after phase 6)
 
-91. **The ERP runs Claude itself for requests from the office**, with the same tools, limits and log as every assistant (79-86): it looks up, adds and edits, and never deletes, sends, issues or pays. One request at a time and 50 a day per founder, at most 25 steps and 4 minutes each. It is pay per use.
-92. **Direct with `ANTHROPIC_API_KEY`, otherwise through Neon's AI service** with the two variables Vercel already has. Neon needs prepaid credit and doesn't offer the newest Opus yet, so that route uses the one before.
+91. **Requests from the office run in the founder's own Claude account**, on the plan they already pay for, not on pay-per-use through the API or Neon (founder's choice, 24 December 2026). Anthropic doesn't let an app sign in to Claude with a personal plan, but it does let it start a scheduled task there. The ERP only starts that task and sends nothing along; Claude collects the request and leaves its answer through the Studex connector, with the same tools, limits and log as every assistant (79-86). Cost: it takes a moment to start, it counts towards the plan's usage, and Anthropic calls that way in experimental.
+92. **Each founder connects their own account,** because a personal plan isn't for sharing. The token can only start that one task and is stored encrypted with a key derived from `AUTH_SECRET`; whoever got hold of it could start Claude, which would find nothing waiting. A request is handed over once, one at a time and 50 a day per founder. Not collected within 5 minutes or not answered within 20, it is closed; a late answer still counts.
 93. **Muse opens in its own app.** Meta's API would need a second key and account, and Muse already works in the ERP from there; its bubble shows that work.
 94. **Bubbles name the kind of work, never a customer,** and both founders see them. What a founder typed is only for that founder.
 95. **Office chats are erased after 30 days,** and at once when someone they name or link to is anonymised. They are a means, not a record: what Claude saved is in the ERP itself (GDPR art. 5(1)(c) and (e)).
+96. **Between jobs they take breaks:** jokes, songs, dances, lunch from 12:00 to 15:00, and a party together a few times an hour, more often on Friday from 17:00. It follows the clock, so both founders see the same without anything being stored. Work and an open chat come first, nothing moves under `prefers-reduced-motion`, and screen readers aren't told.
 
 ## Open items
 

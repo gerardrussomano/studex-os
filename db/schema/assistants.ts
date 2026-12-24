@@ -123,7 +123,11 @@ export const officeJobs = pgTable(
     /** Message key, when it failed. */
     error: text("error"),
     createdAt: createdAt(),
+    /** When Claude picked it up, in the founder's own account. */
+    startedAt: at("started_at"),
     finishedAt: at("finished_at"),
+    /** Where the founder can watch it work, on claude.ai. */
+    sessionUrl: text("session_url"),
   },
   (t) => [
     index("office_jobs_idx").on(t.userId, t.createdAt),
@@ -133,3 +137,16 @@ export const officeJobs = pgTable(
       .where(sql`${t.status} = 'working'`),
   ],
 );
+
+/**
+ * The scheduled task in a founder's own Claude account that does their requests
+ * from the office. Its token can only start that task, and is stored encrypted.
+ */
+export const officeTasks = pgTable("office_tasks", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  taskId: text("task_id").notNull(),
+  token: text("token").notNull(),
+  createdAt: createdAt(),
+});

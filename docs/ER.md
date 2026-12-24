@@ -214,7 +214,7 @@ erDiagram
 
 ## Assistants
 
-Tables: `assistants`, `assistant_tokens`, `assistant_actions`, `oauth_clients`, `office_jobs`.
+Tables: `assistants`, `assistant_tokens`, `assistant_actions`, `oauth_clients`, `office_jobs`, `office_tasks`.
 
 ```mermaid
 erDiagram
@@ -226,4 +226,5 @@ erDiagram
   assistants ||--o{ assistant_actions : "assistant_id"
   assistants ||--o{ office_jobs : "assistant_id"
   users ||--o{ office_jobs : "user_id"
+  users ||--o| office_tasks : "user_id"
 ```

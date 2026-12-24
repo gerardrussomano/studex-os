@@ -9,7 +9,7 @@ import { ArrowLink } from "@/components/brand/arrow-link";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { Notice } from "@/components/ui/status";
-import { OFFICE, type OfficeJob, type OfficeView } from "@/lib/office/constants";
+import { CLAUDE_URL, OFFICE, type OfficeJob, type OfficeView } from "@/lib/office/constants";
 import { cn } from "@/lib/utils";
 import { useDoing } from "./office";
 
@@ -154,9 +154,7 @@ export function Chat({
             />
             <div className="flex items-start justify-between gap-4">
               <p id={`${id}-privacy`} className="text-[0.85rem] leading-snug text-muted">
-                {busy
-                  ? t("office.chat.wait")
-                  : t(view.viaNeon ? "office.chat.privacyNeon" : "office.chat.privacy")}
+                {t(busy ? "office.chat.wait" : "office.chat.privacy")}
               </p>
               <Button type="submit" size="sm" disabled={busy || !text.trim()}>
                 {t("office.chat.send")}
@@ -168,11 +166,15 @@ export function Chat({
         <div className="border-t border-line px-5 py-4">
           <p className="font-semibold text-navy-ink">{t(`office.${view.claude}.title`)}</p>
           <p className="mt-1">{t(`office.${view.claude}.body`)}</p>
-          {view.claude === "missing" ? (
-            <p className="mt-4">
-              <ArrowLink href="/settings/assistants">{t("office.missing.action")}</ArrowLink>
-            </p>
-          ) : null}
+          <p className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+            <ArrowLink href={`/settings/assistants${view.claude === "off" ? "#oficina" : ""}`}>
+              {t(`office.${view.claude}.action`)}
+            </ArrowLink>
+            <ArrowLink href={CLAUDE_URL} target="_blank" rel="noopener noreferrer">
+              {t("office.openClaude")}
+              <span className="sr-only">{t("office.newTab")}</span>
+            </ArrowLink>
+          </p>
         </div>
       )}
     </section>
@@ -200,7 +202,9 @@ function Exchange({ job, view }: { job: OfficeJob; view: OfficeView }) {
       ) : null}
       {job.reply ? <p className="break-words whitespace-pre-wrap">{job.reply}</p> : null}
       {job.error ? (
-        <Notice tone="error">{t.has(job.error as never) ? t(job.error as never) : null}</Notice>
+        <Notice tone="error">
+          {t(t.has(job.error as never) ? (job.error as never) : "common.unexpected")}
+        </Notice>
       ) : null}
       {job.links.length ? (
         <ul aria-label={t("office.chat.saved")} className="flex flex-wrap gap-x-5 gap-y-2">
@@ -215,6 +219,17 @@ function Exchange({ job, view }: { job: OfficeJob; view: OfficeView }) {
             </li>
           ))}
         </ul>
+      ) : null}
+      {job.sessionUrl && job.status !== "done" ? (
+        <a
+          href={job.sessionUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="justify-self-start text-[0.95rem] font-semibold text-navy-ink underline decoration-line-strong underline-offset-4 hover:decoration-navy"
+        >
+          {t("office.chat.watch")}
+          <span className="sr-only"> {t("office.newTab")}</span>
+        </a>
       ) : null}
     </article>
   );
