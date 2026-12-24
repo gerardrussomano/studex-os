@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { renderEmailShell } from "@/lib/email/layout";
 import { seal, unseal } from "@/lib/crypto";
 import { customerEmailHtml } from "@/lib/email/customer-html";
 import { openGaps } from "@/lib/email/gaps";
@@ -60,4 +61,25 @@ it("writes the day of a call with its weekday, in each language", () => {
   expect(formatDocDay(at, "ca")).toBe("diumenge, 28 de març del 2027");
   expect(formatDocDay(at, "en")).toBe("Sunday, 28 March 2027");
   expect(formatDocDay(at, "nl")).toBe("zondag 28 maart 2027");
+});
+
+describe("the design of every email", () => {
+  it.each(["studex", "faro"] as const)("%s: no style is cut short by a font's quotes", (brand) => {
+    const html = renderEmailShell({
+      brand,
+      lang: "es",
+      eyebrow: "Studex",
+      heading: "Hola",
+      paragraphs: ["Uno"],
+      cta: { label: "Abrir", url: "https://x.test/?a=1&b=2" },
+      sections: [
+        { title: "Tareas", rows: [{ text: "Una", detail: "hoy", url: "https://x.test" }] },
+      ],
+      footnote: "Pie",
+    });
+    const tags = html.match(/<[a-z][^>]*>/g)!;
+    expect(tags.filter((t) => !/^<[a-z][a-z0-9]*(\s+[a-z-]+="[^"]*")*\s*>$/.test(t))).toEqual([]);
+    for (const tag of ["h1", "h2", "p", "a"])
+      expect(html).toMatch(new RegExp(`<${tag} [^>]*style="[^"]*font:[^"]*serif;`));
+  });
 });

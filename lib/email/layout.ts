@@ -40,9 +40,10 @@ export function renderEmailShell(input: EmailShellInput): string {
   const btnFg = isFaro ? c["on-action"] : c["white"];
   const radius = isFaro ? "0" : "6px";
   const panelRadius = isFaro ? "0" : "10px";
-  const serif = fam["serif"];
-  const sans = isFaro ? fam["grotesk"] : fam["sans"];
-  const headingFont = isFaro ? sans : serif;
+  // These go inside style="…": a font name's double quotes would end it there.
+  const font = (name: string) => fam[name].replace(/"/g, "'");
+  const sans = font(isFaro ? "grotesk" : "sans");
+  const headingFont = isFaro ? sans : font("serif");
   const headingWeight = isFaro ? "600" : "400";
 
   const paras = input.paragraphs
