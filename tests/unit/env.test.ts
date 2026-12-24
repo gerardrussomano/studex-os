@@ -32,6 +32,12 @@ describe("environment", () => {
     expect(parseEnv(base).E2E_AUTH_SECRET).toBeUndefined();
   });
 
+  it("refuses a stand-in for Google on Vercel", () => {
+    const base = { ...exampleEnv(), AUTH_SECRET: secret, E2E_GOOGLE_URL: "http://localhost:4000" };
+    expect(parseEnv(base).E2E_GOOGLE_URL).toBe("http://localhost:4000");
+    expect(() => parseEnv({ ...base, VERCEL: "1" })).toThrow(/E2E_GOOGLE_URL/);
+  });
+
   it("switches the magic link off on Vercel without a Resend key", () => {
     const e = parseEnv({ ...exampleEnv(), AUTH_SECRET: secret });
     expect(authMethods(e, true)).toEqual({ magicLink: false, google: false });

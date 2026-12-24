@@ -166,7 +166,8 @@
       "categories": "Categorías de gastos",
       "emails": "Correos a clientes",
       "data": "Datos y privacidad",
-      "assistants": "Asistentes"
+      "assistants": "Asistentes",
+      "calendar": "Google Calendar"
     },
     "company": {
       "title": "Datos de la empresa",
@@ -2239,6 +2240,47 @@
     "errors": {
       "gaps": "Completa esto antes de enviarlo: {gaps}.",
       "emailOff": "El correo no está configurado, así que no se ha enviado."
+    }
+  },
+  "googleCalendar": {
+    "title": "Calendario compartido",
+    "intro": "Las llamadas que programas en la app aparecen en un calendario «Studex» de Google, con su enlace de Google Meet. La app solo puede ver y cambiar ese calendario, que crea ella misma.",
+    "whichAccount": "Conéctalo con una cuenta de Google en la que podáis entrar los dos: solo esa cuenta puede abrir la puerta de Meet al cliente.",
+    "notReady": "Falta el acceso con Google. Añade AUTH_GOOGLE_ID y AUTH_GOOGLE_SECRET en Vercel (los pasos están en el README).",
+    "connect": "Conectar con Google",
+    "reconnect": "Volver a conectar",
+    "connected": "Calendario conectado. Ya puedes programar llamadas.",
+    "disconnect": "Desconectar",
+    "disconnected": "Calendario desconectado.",
+    "disconnectConfirm": "La app deja de tener acceso. El calendario y sus llamadas siguen en Google, pero no podrás programar, mover ni quitar llamadas de allí hasta que lo conectes otra vez.",
+    "state": "Estado",
+    "isOn": "Conectado",
+    "isBroken": "Sin acceso",
+    "account": "Cuenta",
+    "since": "Desde",
+    "broken": "Google ya no deja entrar a la app. Vuelve a conectar la misma cuenta.",
+    "noMeet": "Esta cuenta no puede crear enlaces de Google Meet, así que las llamadas no se podrán programar. Prueba con otra.",
+    "shareTitle": "Verlo los dos",
+    "shareIntro": "El calendario es de {email}. Para que salga también en vuestras cuentas, compártelo una vez:",
+    "shareSteps": {
+      "one": "Entra en calendar.google.com con esa cuenta.",
+      "two": "Junto a «Studex», abre el menú y elige «Configurar y compartir».",
+      "three": "En «Compartir con determinadas personas», añade vuestras direcciones con permiso para ver todos los detalles."
+    },
+    "admitTitle": "Al empezar la llamada",
+    "admit": "Entra en Meet con {email}. El cliente pide unirse y solo esa cuenta puede dejarle pasar.",
+    "errors": {
+      "state": "La conexión tardó demasiado o empezó en otra ventana. Inténtalo de nuevo.",
+      "denied": "No le has dado permiso a la app, así que no se ha conectado.",
+      "scope": "Falta el permiso del calendario. Vuelve a conectar y marca su casilla en la pantalla de Google.",
+      "google": "Google no ha respondido bien. Inténtalo de nuevo. Si sigue igual, comprueba que la API de Google Calendar esté activada."
+    }
+  },
+  "calls": {
+    "errors": {
+      "notConnected": "El calendario de Google no está conectado. Conéctalo en Ajustes.",
+      "reconnect": "Google ya no deja entrar a la app. Vuelve a conectar el calendario en Ajustes.",
+      "google": "Google Calendar no ha respondido y no se ha cambiado nada. Inténtalo dentro de un momento."
     }
   }
 }

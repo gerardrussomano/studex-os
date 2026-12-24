@@ -166,7 +166,8 @@
       "categories": "Expense categories",
       "emails": "Customer emails",
       "data": "Data and privacy",
-      "assistants": "Assistants"
+      "assistants": "Assistants",
+      "calendar": "Google Calendar"
     },
     "company": {
       "title": "Company details",
@@ -2239,6 +2240,47 @@
     "errors": {
       "gaps": "Complete this before sending: {gaps}.",
       "emailOff": "Email isn't set up, so it wasn't sent."
+    }
+  },
+  "googleCalendar": {
+    "title": "Shared calendar",
+    "intro": "Calls you schedule in the app appear in a Google calendar called \"Studex\", each with its Google Meet link. The app can only see and change that calendar, which it makes itself.",
+    "whichAccount": "Connect it with a Google account you can both sign in to: only that account can let the customer into Meet.",
+    "notReady": "Google sign-in is missing. Add AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET in Vercel (the steps are in the README).",
+    "connect": "Connect to Google",
+    "reconnect": "Connect again",
+    "connected": "Calendar connected. You can schedule calls now.",
+    "disconnect": "Disconnect",
+    "disconnected": "Calendar disconnected.",
+    "disconnectConfirm": "The app no longer has access. The calendar and its calls stay in Google, but you can't schedule, move or remove calls there until you connect it again.",
+    "state": "Status",
+    "isOn": "Connected",
+    "isBroken": "No access",
+    "account": "Account",
+    "since": "Since",
+    "broken": "Google no longer lets the app in. Connect the same account again.",
+    "noMeet": "This account can't make Google Meet links, so calls can't be scheduled. Try another one.",
+    "shareTitle": "See it both",
+    "shareIntro": "The calendar belongs to {email}. To see it in your own accounts too, share it once:",
+    "shareSteps": {
+      "one": "Go to calendar.google.com with that account.",
+      "two": "Next to \"Studex\", open the menu and choose \"Settings and sharing\".",
+      "three": "Under \"Share with specific people\", add your addresses with permission to see all event details."
+    },
+    "admitTitle": "When a call starts",
+    "admit": "Join Meet as {email}. The customer asks to join, and only that account can let them in.",
+    "errors": {
+      "state": "Connecting took too long or started in another window. Try again.",
+      "denied": "You didn't give the app permission, so it isn't connected.",
+      "scope": "The calendar permission is missing. Connect again and tick its box on Google's screen.",
+      "google": "Google didn't answer properly. Try again. If it keeps happening, check that the Google Calendar API is switched on."
+    }
+  },
+  "calls": {
+    "errors": {
+      "notConnected": "Google Calendar isn't connected. Connect it in Settings.",
+      "reconnect": "Google no longer lets the app in. Connect the calendar again in Settings.",
+      "google": "Google Calendar didn't answer and nothing was changed. Try again in a moment."
     }
   }
 }

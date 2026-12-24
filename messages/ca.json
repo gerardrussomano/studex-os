@@ -166,7 +166,8 @@
       "categories": "Categories de despeses",
       "emails": "Correus a clients",
       "data": "Dades i privacitat",
-      "assistants": "Assistents"
+      "assistants": "Assistents",
+      "calendar": "Google Calendar"
     },
     "company": {
       "title": "Dades de l'empresa",
@@ -2239,6 +2240,47 @@
     "errors": {
       "gaps": "Completa això abans d'enviar-ho: {gaps}.",
       "emailOff": "El correu no està configurat, així que no s'ha enviat."
+    }
+  },
+  "googleCalendar": {
+    "title": "Calendari compartit",
+    "intro": "Les trucades que programes a l'app apareixen en un calendari «Studex» de Google, amb el seu enllaç de Google Meet. L'app només pot veure i canviar aquest calendari, que crea ella mateixa.",
+    "whichAccount": "Connecta'l amb un compte de Google on pugueu entrar tots dos: només aquest compte pot obrir la porta de Meet al client.",
+    "notReady": "Falta l'accés amb Google. Afegeix AUTH_GOOGLE_ID i AUTH_GOOGLE_SECRET a Vercel (els passos són al README).",
+    "connect": "Connecta amb Google",
+    "reconnect": "Torna a connectar",
+    "connected": "Calendari connectat. Ja pots programar trucades.",
+    "disconnect": "Desconnecta",
+    "disconnected": "Calendari desconnectat.",
+    "disconnectConfirm": "L'app deixa de tenir-hi accés. El calendari i les seves trucades continuen a Google, però no podràs programar, moure ni treure'n trucades fins que el connectis una altra vegada.",
+    "state": "Estat",
+    "isOn": "Connectat",
+    "isBroken": "Sense accés",
+    "account": "Compte",
+    "since": "Des de",
+    "broken": "Google ja no deixa entrar l'app. Torna a connectar el mateix compte.",
+    "noMeet": "Aquest compte no pot crear enllaços de Google Meet, així que les trucades no es podran programar. Prova-ho amb un altre.",
+    "shareTitle": "Veure'l tots dos",
+    "shareIntro": "El calendari és de {email}. Perquè surti també als vostres comptes, comparteix-lo una vegada:",
+    "shareSteps": {
+      "one": "Entra a calendar.google.com amb aquest compte.",
+      "two": "Al costat de «Studex», obre el menú i tria «Configura i comparteix».",
+      "three": "A «Comparteix amb persones concretes», afegeix les vostres adreces amb permís per veure tots els detalls."
+    },
+    "admitTitle": "En començar la trucada",
+    "admit": "Entra a Meet amb {email}. El client demana unir-s'hi i només aquest compte el pot deixar passar.",
+    "errors": {
+      "state": "La connexió ha trigat massa o ha començat en una altra finestra. Torna-ho a provar.",
+      "denied": "No has donat permís a l'app, així que no s'ha connectat.",
+      "scope": "Falta el permís del calendari. Torna a connectar i marca'n la casella a la pantalla de Google.",
+      "google": "Google no ha respost bé. Torna-ho a provar. Si continua igual, comprova que l'API de Google Calendar estigui activada."
+    }
+  },
+  "calls": {
+    "errors": {
+      "notConnected": "El calendari de Google no està connectat. Connecta'l a Configuració.",
+      "reconnect": "Google ja no deixa entrar l'app. Torna a connectar el calendari a Configuració.",
+      "google": "Google Calendar no ha respost i no s'ha canviat res. Torna-ho a provar d'aquí a un moment."
     }
   }
 }
