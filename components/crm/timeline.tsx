@@ -79,7 +79,7 @@ export async function Timeline({
                     prefetch={false}
                     className="text-navy-ink underline underline-offset-4"
                   >
-                    {i.title}
+                    {i.call ? t(`timeline.call.${i.call.status}`, i.call) : i.title}
                   </Link>
                 ) : (
                   i.title

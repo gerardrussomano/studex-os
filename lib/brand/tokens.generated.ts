@@ -32,6 +32,7 @@ export const brandThemes = {
       "status-warning-50": "#fbf1dc",
       "status-overdue-50": "#f8e8ee",
       "layer-tasks": "#172e50",
+      "layer-calls": "#34415a",
       "layer-reminders": "#1d6a80",
       "layer-student": "#5eb4ca",
       "layer-finance": "#1e6b4a",

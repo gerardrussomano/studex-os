@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 
 const STYLE: Record<Layer, string> = {
   tasks: "rounded-[2px] bg-layer-tasks",
+  calls: "rotate-45 rounded-[1px] border-2 border-layer-calls",
   reminders: "rounded-full bg-layer-reminders",
   student: "rotate-45 rounded-[1px] bg-layer-student",
   finance: "rounded-full border-2 border-layer-finance",

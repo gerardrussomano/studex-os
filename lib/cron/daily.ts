@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { users } from "@/db/schema";
 import { isAllowedEmail } from "@/lib/auth/allow-list";
+import { tidyCalls } from "@/lib/calls/service";
 import { amsterdamParts, isoWeekday } from "@/lib/dates";
 import { sendDailyDigest, sendWeeklyDigest } from "@/lib/email/digest";
 import { env } from "@/lib/env";
@@ -36,6 +37,7 @@ export async function runDaily(now = new Date()) {
   await step("expire-quotes", today, () => expireQuotes(today));
   await step("enquiry-retention", today, () => applyRetention(today));
   await step("invoice-pdfs", `${today}T${hour}`, () => storeMissingPdfs());
+  await step("tidy-calls", `${today}T${hour}`, () => tidyCalls(now));
   await step("overdue-invoices", today, () => sendOverdueReminders(today));
   if (hour < schedule.dailyHour) return { today, status: "done" as const, results };
   const team = (await db.select().from(users)).filter((u) =>

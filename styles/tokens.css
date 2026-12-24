@@ -30,6 +30,7 @@
   --status-warning-50: #fbf1dc;
   --status-overdue-50: #f8e8ee;
   --layer-tasks: var(--navy);
+  --layer-calls: var(--text);
   --layer-reminders: var(--sky-ink);
   --layer-student: var(--sky);
   --layer-finance: var(--status-ok);
@@ -112,6 +113,7 @@
   --color-status-warning-50: var(--status-warning-50);
   --color-status-overdue-50: var(--status-overdue-50);
   --color-layer-tasks: var(--layer-tasks);
+  --color-layer-calls: var(--layer-calls);
   --color-layer-reminders: var(--layer-reminders);
   --color-layer-student: var(--layer-student);
   --color-layer-finance: var(--layer-finance);

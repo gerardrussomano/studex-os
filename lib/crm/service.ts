@@ -18,6 +18,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { db, type Tx } from "@/lib/db";
 import {
   activities,
+  calls,
   contacts,
   contactTags,
   emailLog,
@@ -332,6 +333,32 @@ export async function deleteContact(id: string, userId: string) {
 }
 
 /**
+ * The one lead a customer stands for, if it is at one of these stages: they are
+ * it themselves, or pay for it. With several behind one payer we can't tell.
+ */
+export async function soleLead(
+  c: { contactId: string | null; organisationId: string | null },
+  stages: LeadStage[],
+): Promise<string | null> {
+  const leads = await db
+    .select({ id: contacts.id })
+    .from(contacts)
+    .where(
+      and(
+        c.contactId
+          ? or(eq(contacts.id, c.contactId), eq(contacts.payerContactId, c.contactId))
+          : or(
+              eq(contacts.organisationId, c.organisationId!),
+              eq(contacts.payerOrganisationId, c.organisationId!),
+            ),
+        inArray(contacts.leadStage, stages),
+        isNull(contacts.deletedAt),
+      ),
+    );
+  return leads.length === 1 ? leads[0].id : null;
+}
+
+/**
  * Moves a lead on the board. "Won" makes the person a customer and opens
  * their project (once); "lost" needs a reason.
  */
@@ -619,6 +646,8 @@ export interface TimelineItem {
   /** Set on rows a person typed (they can be removed). */
   activityId?: string;
   stages?: { from: string | null; to: string };
+  /** A call booked in the app; `at` is when it takes place. */
+  call?: { minutes: number; status: "booked" | "cancelled" };
   status?: string;
 }
 
@@ -674,7 +703,7 @@ export async function timeline(
     (x): x is string => Boolean(x),
   );
 
-  const [acts, taskRows, fileRows, invoiceRows, quoteRows, stageRows] = await Promise.all([
+  const [acts, taskRows, fileRows, invoiceRows, quoteRows, stageRows, booked] = await Promise.all([
     db
       .select()
       .from(activities)
@@ -764,8 +793,25 @@ export async function timeline(
           .orderBy(desc(leadStageHistory.changedAt))
           .limit(limit)
       : [],
+    contactId || organisationId
+      ? db
+          .select()
+          .from(calls)
+          .where(
+            and(
+              contactId
+                ? eq(calls.contactId, contactId)
+                : eq(calls.organisationId, organisationId!),
+              inArray(calls.status, ["booked", "cancelled"]),
+            ),
+          )
+          .orderBy(desc(calls.startsAt))
+          .limit(limit)
+      : [],
   ]);
-  const mailRefs = [...invoiceRows.map((i) => i.id), ...quoteRows.map((q) => q.id), ...fileOwners];
+  const mailRefs = [invoiceRows, quoteRows, booked]
+    .flatMap((rows: { id: string }[]) => rows.map((r) => r.id))
+    .concat(fileOwners);
   const mails = mailRefs.length
     ? await db
         .select()
@@ -836,6 +882,18 @@ export async function timeline(
       body: s.reason,
       userId: s.changedBy,
       stages: { from: s.fromStage, to: s.toStage },
+    })),
+    ...booked.map((c) => ({
+      key: `c-${c.id}`,
+      type: "call" as const,
+      at: c.startsAt,
+      title: "",
+      href: `/send/calls/${c.id}`,
+      userId: c.userId,
+      call: {
+        minutes: Math.round((c.endsAt.getTime() - c.startsAt.getTime()) / 60_000),
+        status: c.status as "booked" | "cancelled",
+      },
     })),
     ...mails
       .filter((m) => !written.has(m.id))

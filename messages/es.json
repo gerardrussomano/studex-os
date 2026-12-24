@@ -697,6 +697,10 @@
       "payment": "Pago",
       "stage_change": "Cambio de etapa",
       "system": "Sistema"
+    },
+    "call": {
+      "booked": "{minutes} min",
+      "cancelled": "{minutes} min, cancelada"
     }
   },
   "projects": {
@@ -997,7 +1001,8 @@
       "reminders": "Avisos",
       "student": "Plazos de estudiantes",
       "finance": "Finanzas",
-      "tax": "Impuestos"
+      "tax": "Impuestos",
+      "calls": "Llamadas"
     },
     "who": "De quién",
     "mine": "Mis cosas",
@@ -2274,13 +2279,53 @@
       "denied": "No le has dado permiso a la app, así que no se ha conectado.",
       "scope": "Falta el permiso del calendario. Vuelve a conectar y marca su casilla en la pantalla de Google.",
       "google": "Google no ha respondido bien. Inténtalo de nuevo. Si sigue igual, comprueba que la API de Google Calendar esté activada."
-    }
+    },
+    "waiting": "{count, plural, one {Hay # llamada que falta cambiar} other {Hay # llamadas que falta cambiar}} en Google. La app lo hará cuando vuelvas a conectar la misma cuenta."
   },
   "calls": {
     "errors": {
       "notConnected": "El calendario de Google no está conectado. Conéctalo en Ajustes.",
       "reconnect": "Google ya no deja entrar a la app. Vuelve a conectar el calendario en Ajustes.",
-      "google": "Google Calendar no ha respondido y no se ha cambiado nada. Inténtalo dentro de un momento."
-    }
+      "google": "Google Calendar no ha respondido y no se ha cambiado nada. Inténtalo dentro de un momento.",
+      "past": "Elige un momento que todavía no haya pasado.",
+      "overlap": "Ya hay otra llamada a las {time}. Elige otra hora u otra persona.",
+      "noMeet": "Google no ha creado el enlace de Meet, así que no se ha enviado nada. Inténtalo de nuevo.",
+      "busy": "Alguien está cambiando esta llamada ahora mismo. Vuelve a cargar la página.",
+      "over": "Esta llamada ya ha empezado y no se puede cambiar.",
+      "cancelled": "Esta llamada ya está cancelada."
+    },
+    "title": "Programar una llamada",
+    "call": "Llamada",
+    "with": "Llamada con {name}",
+    "when": "Cuándo",
+    "email": "Correo al cliente",
+    "timeHelp": "Hora de Ámsterdam, la misma que en la península.",
+    "length": "Duración",
+    "minutes": "{n} min",
+    "person": "Quién la hace",
+    "bodyHelp": "Lo que va entre llaves se rellena con lo que eliges arriba.",
+    "submit": "Reservar y enviar",
+    "booking": "Reservando…",
+    "booked": "Llamada reservada. El cliente ya tiene el enlace.",
+    "openSettings": "Abrir ajustes",
+    "upcoming": "Próximas llamadas",
+    "join": "Entrar en Meet",
+    "admit": "Entra con {email}: solo esa cuenta puede dejar pasar al cliente.",
+    "sentTo": "Correo enviado a",
+    "status": {
+      "label": "Estado",
+      "booked": "Reservada",
+      "past": "Pasada",
+      "cancelled": "Cancelada"
+    },
+    "waiting": "Google Calendar todavía muestra lo de antes. La app lo intenta de nuevo cada hora.",
+    "move": "Cambiar la hora",
+    "moveHelp": "Se cambia en Google Calendar y el cliente recibe este correo.",
+    "moveSubmit": "Cambiar y enviar",
+    "moved": "Hora cambiada. El cliente ya lo sabe.",
+    "cancel": "Cancelar la llamada",
+    "cancelHelp": "El cliente recibe este correo y la llamada sale de Google Calendar.",
+    "cancelSubmit": "Cancelar y avisar",
+    "cancelled": "Llamada cancelada. El cliente ya lo sabe."
   }
 }

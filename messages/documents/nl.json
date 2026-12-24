@@ -131,7 +131,8 @@
     "deadline_reminder": {
       "subject": "Herinnering: de deadline is {deadline}",
       "body": "Hallo {name},\n\nWe herinneren je eraan dat {deadline} de laatste dag is om {step}.\n\nIs het al gedaan? Laat het weten door deze e-mail te beantwoorden. Heb je hulp nodig? Laat weten wanneer het uitkomt, dan kijken we er samen naar.\n\nMet vriendelijke groet,\n{tradeName}"
-    }
+    },
+    "callTitle": "Gesprek met {tradeName}"
   },
   "lines": {
     "projectHours": "{name}: gewerkte uren",

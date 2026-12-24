@@ -131,7 +131,8 @@
     "deadline_reminder": {
       "subject": "Recordatorio: el plazo termina el {deadline}",
       "body": "Hola, {name}:\n\nTe recordamos que el {deadline} termina el plazo para {step}.\n\nSi ya está hecho, dínoslo respondiendo a este correo. Si necesitas ayuda, dinos cuándo te va bien y lo vemos juntos.\n\nUn saludo,\n{tradeName}"
-    }
+    },
+    "callTitle": "Llamada con {tradeName}"
   },
   "lines": {
     "projectHours": "{name}: horas de trabajo",

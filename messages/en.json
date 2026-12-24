@@ -697,6 +697,10 @@
       "payment": "Payment",
       "stage_change": "Stage change",
       "system": "System"
+    },
+    "call": {
+      "booked": "{minutes} min",
+      "cancelled": "{minutes} min, cancelled"
     }
   },
   "projects": {
@@ -997,7 +1001,8 @@
       "reminders": "Reminders",
       "student": "Student deadlines",
       "finance": "Finance",
-      "tax": "Tax"
+      "tax": "Tax",
+      "calls": "Calls"
     },
     "who": "Whose",
     "mine": "Mine",
@@ -2274,13 +2279,53 @@
       "denied": "You didn't give the app permission, so it isn't connected.",
       "scope": "The calendar permission is missing. Connect again and tick its box on Google's screen.",
       "google": "Google didn't answer properly. Try again. If it keeps happening, check that the Google Calendar API is switched on."
-    }
+    },
+    "waiting": "{count, plural, one {# call still has to change} other {# calls still have to change}} in Google. The app does it once you connect the same account again."
   },
   "calls": {
     "errors": {
       "notConnected": "Google Calendar isn't connected. Connect it in Settings.",
       "reconnect": "Google no longer lets the app in. Connect the calendar again in Settings.",
-      "google": "Google Calendar didn't answer and nothing was changed. Try again in a moment."
-    }
+      "google": "Google Calendar didn't answer and nothing was changed. Try again in a moment.",
+      "past": "Choose a moment that is still to come.",
+      "overlap": "There is already another call at {time}. Choose another time or person.",
+      "noMeet": "Google didn't make the Meet link, so nothing was sent. Try again.",
+      "busy": "Somebody is changing this call right now. Reload the page.",
+      "over": "This call has already started and can't be changed.",
+      "cancelled": "This call is already cancelled."
+    },
+    "title": "Schedule a call",
+    "call": "Call",
+    "with": "Call with {name}",
+    "when": "When",
+    "email": "Email to the customer",
+    "timeHelp": "Amsterdam time.",
+    "length": "Length",
+    "minutes": "{n} min",
+    "person": "Who takes it",
+    "bodyHelp": "Whatever is between braces is filled in with what you choose above.",
+    "submit": "Book and send",
+    "booking": "Booking…",
+    "booked": "Call booked. The customer has the link.",
+    "openSettings": "Open settings",
+    "upcoming": "Upcoming calls",
+    "join": "Join Meet",
+    "admit": "Join as {email}: only that account can let the customer in.",
+    "sentTo": "Email sent to",
+    "status": {
+      "label": "Status",
+      "booked": "Booked",
+      "past": "Past",
+      "cancelled": "Cancelled"
+    },
+    "waiting": "Google Calendar still shows how it was before. The app tries again every hour.",
+    "move": "Change the time",
+    "moveHelp": "It changes in Google Calendar and the customer gets this email.",
+    "moveSubmit": "Change and send",
+    "moved": "Time changed. The customer has been told.",
+    "cancel": "Cancel the call",
+    "cancelHelp": "The customer gets this email and the call leaves Google Calendar.",
+    "cancelSubmit": "Cancel and tell them",
+    "cancelled": "Call cancelled. The customer has been told."
   }
 }

@@ -28,6 +28,24 @@ describe("iCal", () => {
     expect(out).toContain("SUMMARY:IVA\\; pago\\, T1");
     expect(out).toContain("DTSTART:20270501T070000Z");
   });
+  it("a call lasts as long as it lasts", () => {
+    const out = buildIcal(
+      [
+        {
+          ...base,
+          layer: "calls",
+          id: "c",
+          date: "2027-05-01",
+          time: "09:00",
+          minutes: 45,
+          title: "Llamada",
+          startsAt: new Date("2027-05-01T07:00:00Z"),
+        },
+      ],
+      { name: "Studex OS", appUrl: "http://x", now: new Date("2027-01-01T00:00:00Z") },
+    );
+    expect(out).toContain("DTEND:20270501T074500Z");
+  });
   it("folds at 75 octets without breaking characters", () => {
     const folded = foldLine("SUMMARY:" + "ñ".repeat(80));
     for (const l of folded.split("\r\n"))

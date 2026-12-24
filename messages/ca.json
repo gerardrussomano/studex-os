@@ -697,6 +697,10 @@
       "payment": "Pagament",
       "stage_change": "Canvi d'etapa",
       "system": "Sistema"
+    },
+    "call": {
+      "booked": "{minutes} min",
+      "cancelled": "{minutes} min, cancel·lada"
     }
   },
   "projects": {
@@ -997,7 +1001,8 @@
       "reminders": "Avisos",
       "student": "Terminis d'estudiants",
       "finance": "Finances",
-      "tax": "Impostos"
+      "tax": "Impostos",
+      "calls": "Trucades"
     },
     "who": "De qui",
     "mine": "Les meves coses",
@@ -2274,13 +2279,53 @@
       "denied": "No has donat permís a l'app, així que no s'ha connectat.",
       "scope": "Falta el permís del calendari. Torna a connectar i marca'n la casella a la pantalla de Google.",
       "google": "Google no ha respost bé. Torna-ho a provar. Si continua igual, comprova que l'API de Google Calendar estigui activada."
-    }
+    },
+    "waiting": "{count, plural, one {Hi ha # trucada que falta canviar} other {Hi ha # trucades que falta canviar}} a Google. L'app ho farà quan tornis a connectar el mateix compte."
   },
   "calls": {
     "errors": {
       "notConnected": "El calendari de Google no està connectat. Connecta'l a Configuració.",
       "reconnect": "Google ja no deixa entrar l'app. Torna a connectar el calendari a Configuració.",
-      "google": "Google Calendar no ha respost i no s'ha canviat res. Torna-ho a provar d'aquí a un moment."
-    }
+      "google": "Google Calendar no ha respost i no s'ha canviat res. Torna-ho a provar d'aquí a un moment.",
+      "past": "Tria un moment que encara no hagi passat.",
+      "overlap": "Ja hi ha una altra trucada a les {time}. Tria una altra hora o una altra persona.",
+      "noMeet": "Google no ha creat l'enllaç de Meet, així que no s'ha enviat res. Torna-ho a provar.",
+      "busy": "Algú està canviant aquesta trucada ara mateix. Torna a carregar la pàgina.",
+      "over": "Aquesta trucada ja ha començat i no es pot canviar.",
+      "cancelled": "Aquesta trucada ja està cancel·lada."
+    },
+    "title": "Programar una trucada",
+    "call": "Trucada",
+    "with": "Trucada amb {name}",
+    "when": "Quan",
+    "email": "Correu al client",
+    "timeHelp": "Hora d'Amsterdam, la mateixa que a Catalunya.",
+    "length": "Durada",
+    "minutes": "{n} min",
+    "person": "Qui la fa",
+    "bodyHelp": "El que va entre claus s'omple amb el que tries a dalt.",
+    "submit": "Reserva i envia",
+    "booking": "S'està reservant…",
+    "booked": "Trucada reservada. El client ja té l'enllaç.",
+    "openSettings": "Obre la configuració",
+    "upcoming": "Pròximes trucades",
+    "join": "Entra a Meet",
+    "admit": "Entra amb {email}: només aquest compte pot deixar passar el client.",
+    "sentTo": "Correu enviat a",
+    "status": {
+      "label": "Estat",
+      "booked": "Reservada",
+      "past": "Passada",
+      "cancelled": "Cancel·lada"
+    },
+    "waiting": "Google Calendar encara mostra el d'abans. L'app ho torna a provar cada hora.",
+    "move": "Canvia l'hora",
+    "moveHelp": "Es canvia a Google Calendar i el client rep aquest correu.",
+    "moveSubmit": "Canvia i envia",
+    "moved": "Hora canviada. El client ja ho sap.",
+    "cancel": "Cancel·la la trucada",
+    "cancelHelp": "El client rep aquest correu i la trucada surt de Google Calendar.",
+    "cancelSubmit": "Cancel·la i avisa",
+    "cancelled": "Trucada cancel·lada. El client ja ho sap."
   }
 }

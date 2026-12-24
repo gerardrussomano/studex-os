@@ -131,7 +131,8 @@
     "deadline_reminder": {
       "subject": "Reminder: the deadline is {deadline}",
       "body": "Hello {name},\n\nA reminder that {deadline} is the deadline to {step}.\n\nIf it is already done, reply to this email to let us know. If you need help, tell us when suits you and we will look at it together.\n\nKind regards,\n{tradeName}"
-    }
+    },
+    "callTitle": "Call with {tradeName}"
   },
   "lines": {
     "projectHours": "{name}: hours worked",

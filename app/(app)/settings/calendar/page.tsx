@@ -4,6 +4,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Details } from "@/components/ui/details";
 import { Notice, StatusBadge } from "@/components/ui/status";
 import { requireUser } from "@/lib/auth/session";
+import { waitingForGoogle } from "@/lib/calls/service";
 import { authMethods, env } from "@/lib/env";
 import { formatDateLong } from "@/lib/format";
 import { connection } from "@/lib/google/connection";
@@ -22,7 +23,7 @@ export default async function GoogleCalendarPage({
 }) {
   await requireUser();
   const p = await readParams(searchParams);
-  const [{ t, locale }, c] = await Promise.all([i18n(), connection()]);
+  const [{ t, locale }, c, waiting] = await Promise.all([i18n(), connection(), waitingForGoogle()]);
   const ready = authMethods(env()).google;
   const error = ERRORS.find((e) => e === p.error);
   return (
@@ -61,6 +62,11 @@ export default async function GoogleCalendarPage({
               ]}
             />
           </>
+        ) : null}
+        {waiting && (!c || c.broken) ? (
+          <Notice tone="warning" className="mb-5">
+            {t("googleCalendar.waiting", { count: waiting })}
+          </Notice>
         ) : null}
         {ready ? null : <Notice tone="warning">{t("googleCalendar.notReady")}</Notice>}
         {ready && (!c || c.broken) ? (

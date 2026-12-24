@@ -131,7 +131,8 @@
     "deadline_reminder": {
       "subject": "Recordatori: el termini acaba el {deadline}",
       "body": "Hola, {name},\n\nEt recordem que el {deadline} acaba el termini per {step}.\n\nSi ja està fet, digue'ns-ho responent a aquest correu. Si necessites ajuda, digue'ns quan et va bé i ho mirem junts.\n\nSalutacions,\n{tradeName}"
-    }
+    },
+    "callTitle": "Trucada amb {tradeName}"
   },
   "lines": {
     "projectHours": "{name}: hores de feina",
