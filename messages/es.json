@@ -433,6 +433,31 @@
       "body": "Usa este enlace para entrar en Studex OS. Caduca en 15 minutos y solo funciona una vez.",
       "cta": "Entrar en Studex OS",
       "footnote": "Si no lo has pedido tú, ignora este correo. Nadie más puede entrar con tu dirección."
+    },
+    "quizStudent": {
+      "subject": "Tu resultado del test y tu llamada gratuita",
+      "heading": "¿Hablamos de tu resultado?",
+      "intro": "¡Hola! Gracias por hacer el test de Studex. Abajo tienes las áreas que mejor encajan con tus respuestas. Toca una para ver sus bachelors.",
+      "call": "La primera llamada, de 30 minutos, es gratuita y sin compromiso. Resolvemos tus dudas y vemos qué opciones encajan contigo. Escríbenos por WhatsApp y dinos qué día te va bien.",
+      "reply": "Si lo prefieres, responde a este correo.",
+      "areas": "Tus áreas",
+      "dutch": "También encajan contigo",
+      "dutchOnly": "En las universidades del test solo se da en neerlandés.",
+      "book": "Reservar mi llamada gratuita",
+      "footnote": "Este correo se envía una sola vez, al terminar el test en studexconsulting.eu. Si no lo has hecho tú, no tienes que hacer nada.",
+      "noReply": "No respondas a este correo: nadie lee este buzón.",
+      "privacy": "Política de privacidad"
+    },
+    "quizTeam": {
+      "subject": "Test de estudios: {areas}",
+      "heading": "Nuevo resultado del test",
+      "intro": "{email} ha hecho el test de la web. Idioma: {language}.",
+      "invited": "Ya tiene en su correo el resultado y la invitación a la llamada gratuita.",
+      "notInvited": "No hemos podido enviarle el resultado ni la invitación a la llamada gratuita: escríbele tú.",
+      "reply": "Si respondes a este correo, le llega directamente.",
+      "areas": "Sus áreas",
+      "dutch": "Encajan más, pero no se dan en el idioma que quiere",
+      "answers": "Sus respuestas"
     }
   },
   "files": {

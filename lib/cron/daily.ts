@@ -10,6 +10,7 @@ import { storeMissingPdfs } from "@/lib/invoices/issue";
 import { runRecurring } from "@/lib/invoices/recurring";
 import { sendOverdueReminders } from "@/lib/invoices/send";
 import { eraseOldChats } from "@/lib/office/retention";
+import { forgetQuizEmails } from "@/lib/privacy/quiz-emails";
 import { applyRetention } from "@/lib/privacy/retention";
 import { expireQuotes } from "@/lib/quotes/service";
 import { sendDueReminders, syncReminders } from "@/lib/reminders/service";
@@ -38,6 +39,7 @@ export async function runDaily(now = new Date()) {
   await step("expire-quotes", today, () => expireQuotes(today));
   await step("enquiry-retention", today, () => applyRetention(today));
   await step("office-chats", today, () => eraseOldChats());
+  await step("quiz-emails", today, () => forgetQuizEmails(today));
   await step("invoice-pdfs", `${today}T${hour}`, () => storeMissingPdfs());
   await step("tidy-calls", `${today}T${hour}`, () => tidyCalls(now));
   await step("overdue-invoices", today, () => sendOverdueReminders(today));

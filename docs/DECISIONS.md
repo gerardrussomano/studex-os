@@ -139,6 +139,15 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 104.  **Calls and privacy:** Google is on the sub-processors page while the calendar is connected. The access is stored encrypted with a key made from `AUTH_SECRET` (changing that secret means connecting again) and is left out of the full export. A person with a call to come can't be deleted or anonymised. Anonymising takes their calls out of Google as well, with the hourly run; while Google is disconnected they wait there, and Settings says so. After connecting a different account, what is in the old one's calendar is removed by hand.
 105.  **A call counts as contact** for the 12 months, from the day it takes place, or from the day it was cancelled.
 
+## The website's quiz (after phase 6)
+
+106.  **`/api/quiz` is open to the website only.** The study quiz on studexconsulting.eu posts each result from the student's browser: the address, the language and the names of the areas and answers. Names that aren't in the quiz are refused, so nobody can use it to send a text of their own.
+107.  **The words come from the website** (`data/quiz.json`), read for every result. Changing the quiz there needs no change here, as long as it keeps its format.
+108.  **One automatic email per result** goes to the student, in the language of the page: their areas and an invitation to the free call through the website's WhatsApp link. It offers to reply only when the Studex trade name has a reply address. Both founders get the result with the answers; replying writes to the student.
+109.  **Nothing gets lost:** when the app can't take a result (too many, no email service, website data unreadable) it says so and the website sends it through its contact form.
+110.  **Limits:** 20 results an hour from one place, 3 a day for one address, and none once 75 emails have left that day. Resend's free plan sends 100 a day, and sign-in links and reminders need the rest.
+111.  **No contact is created.** The addresses are only in the record of sent emails, and those rows are deleted after 12 months, like enquiries (87).
+
 ## Open items
 
 - **Logos**: Studex uses the PNG logo and the icon from studexconsulting.eu. The Studex SVGs and all Faro logos are still missing (placeholders). Drop them into `brand/<name>/logos` and run `pnpm tokens`.

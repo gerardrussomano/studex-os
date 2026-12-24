@@ -433,6 +433,31 @@
       "body": "Use this link to sign in to Studex OS. It expires in 15 minutes and works only once.",
       "cta": "Sign in to Studex OS",
       "footnote": "If you didn't ask for it, ignore this email. Nobody else can sign in with your address."
+    },
+    "quizStudent": {
+      "subject": "Your quiz result and your free call",
+      "heading": "Shall we talk about your result?",
+      "intro": "Hi! Thanks for taking the Studex quiz. Below are the areas that best match your answers. Tap one to see its bachelor's degrees.",
+      "call": "The first call, of 30 minutes, is free and without obligation. We'll answer your questions and look at which options suit you. Message us on WhatsApp and tell us which day works for you.",
+      "reply": "If you prefer, reply to this email.",
+      "areas": "Your areas",
+      "dutch": "These suit you too",
+      "dutchOnly": "At the quiz's universities it's only taught in Dutch.",
+      "book": "Book my free call",
+      "footnote": "This email is sent once, when the quiz on studexconsulting.eu is finished. If that wasn't you, you don't need to do anything.",
+      "noReply": "Please don't reply to this email: nobody reads this inbox.",
+      "privacy": "Privacy policy"
+    },
+    "quizTeam": {
+      "subject": "Study quiz: {areas}",
+      "heading": "New quiz result",
+      "intro": "{email} took the quiz on the website. Language: {language}.",
+      "invited": "They already have the result and the invitation to the free call in their inbox.",
+      "notInvited": "We couldn't send them the result or the invitation to the free call: write to them yourself.",
+      "reply": "If you reply to this email, it goes straight to them.",
+      "areas": "Their areas",
+      "dutch": "A better match, but not taught in the language they want",
+      "answers": "Their answers"
     }
   },
   "files": {

@@ -29,6 +29,8 @@ const schema = z.object({
   MOLLIE_API_KEY: z.string().optional(),
   CRON_SECRET: z.string().optional(),
   APP_URL: z.string().url().default("http://localhost:3000"),
+  /** The public website: its quiz sends results here. */
+  SITE_URL: z.string().url().default("https://studexconsulting.eu"),
   /** Test-only sign-in (Playwright). Refused on any Vercel deployment. */
   E2E_AUTH_SECRET: z.string().min(32, "E2E_AUTH_SECRET must be at least 32 characters").optional(),
   /** Test-only stand-in for api.anthropic.com. Refused on any Vercel deployment. */

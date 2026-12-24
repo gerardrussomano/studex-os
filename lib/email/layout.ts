@@ -19,6 +19,8 @@ export interface EmailShellInput {
   heading: string;
   paragraphs: string[];
   cta?: { label: string; url: string };
+  /** Puts the button right under the text, above the lists. */
+  ctaFirst?: boolean;
   footnote?: string;
   /** Lists under the text (digests): a small heading and one hairline row per item. */
   sections?: { title: string; rows: { text: string; detail?: string; url?: string }[] }[];
@@ -78,6 +80,6 @@ export function renderEmailShell(input: EmailShellInput): string {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:560px;background:${panel};border:1px solid ${line};border-radius:${panelRadius};" cellpadding="0" cellspacing="0"><tr><td style="padding:36px 32px;">
 ${eyebrow}<h1 style="margin:0 0 20px;font:${headingWeight} 28px/1.2 ${headingFont};letter-spacing:-0.01em;color:${ink};">${escapeHtml(input.heading)}</h1>
-${paras}${sections}${cta}${foot}
+${paras}${input.ctaFirst ? cta + sections : sections + cta}${foot}
 </td></tr></table></td></tr></table></body></html>`;
 }
