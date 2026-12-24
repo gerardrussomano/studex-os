@@ -10,7 +10,7 @@
 import "dotenv/config";
 import { spawn } from "node:child_process";
 import postgres from "postgres";
-import { scriptedClaude, startFakeClaude } from "../tests/helpers/fake-claude";
+import { fakeClaudeTasks } from "../tests/helpers/claude-tasks";
 
 const base = new URL(process.env.DATABASE_URL ?? "");
 if (!["localhost", "127.0.0.1"].includes(base.hostname))
@@ -41,8 +41,7 @@ async function main() {
   const drop = async () => {
     for (const n of names) await admin.unsafe(`DROP DATABASE IF EXISTS ${n} WITH (FORCE)`);
   };
-  // Nobody calls the real Claude from a test.
-  const claude = await startFakeClaude(scriptedClaude);
+  const claude = await fakeClaudeTasks();
   try {
     await drop();
     await admin.unsafe(`CREATE DATABASE ${names[0]}`);
@@ -79,8 +78,7 @@ async function main() {
             // Emails are printed by the server, never sent.
             RESEND_API_KEY: "",
             ANTHROPIC_API_KEY: "",
-            NEON_AI_GATEWAY_TOKEN: "stand-in",
-            NEON_AI_GATEWAY_BASE_URL: claude.url,
+            E2E_CLAUDE_URL: claude.url,
           },
           `${project} ${shard}`,
         ),

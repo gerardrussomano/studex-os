@@ -1,62 +1,65 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { ToolError } from "@anthropic-ai/sdk/lib/tools/ToolError";
-import { and, asc, desc, eq, gt, isNull, lt, ne, sql } from "drizzle-orm";
-import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
+import { and, asc, desc, eq, gt, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { assistants, officeJobs, users } from "@/db/schema";
-import { claudeConnection } from "@/lib/assistants/claude";
-import { RULES } from "@/lib/assistants/instructions";
-import type { Assistant } from "@/lib/assistants/service";
-import { callTool, TOOLS } from "@/lib/assistants/tools";
-import type { CurrentUser } from "@/lib/auth/session";
+import { type Assistant, noteWork } from "@/lib/assistants/service";
+import { callTool, type Tool, type ToolResult } from "@/lib/assistants/tools";
 import { isoWeekday } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import { todayInAmsterdam } from "@/lib/format";
 import { rateLimit } from "@/lib/rate-limit";
-import { oldest } from "./retention";
+import { startTask, taskSince } from "./claude-task";
 import { OFFICE, type OfficeView, type OfficeWho, type Working } from "./constants";
+import { oldest } from "./retention";
 
 const MINUTE = 60_000;
 /** After a call from its own app, an assistant counts as working for this long. */
 const STILL_AT_IT = MINUTE;
 const LANGUAGE = { es: "Spanish", ca: "Catalan", en: "English" } as const;
-type Founder = Pick<CurrentUser, "id" | "name" | "initials" | "locale">;
+const WEEKDAYS = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split(" ");
 
 const since = (ms: number) => new Date(Date.now() - ms);
 const kept = () => gt(officeJobs.createdAt, oldest());
 
 /** The Claude that sits in the office: the first one added that still has access. */
-async function officeClaude(): Promise<Assistant | null> {
+async function officeClaude(): Promise<string | null> {
   const [row] = await db
-    .select({
-      id: assistants.id,
-      userId: assistants.userId,
-      name: assistants.name,
-      canWrite: assistants.canWrite,
-    })
+    .select({ id: assistants.id })
     .from(assistants)
     .where(and(eq(assistants.kind, "claude"), isNull(assistants.removedAt)))
     .orderBy(asc(assistants.createdAt))
     .limit(1);
-  return row ?? null;
+  return row?.id ?? null;
 }
 
-/** A job the server cut off never reports back: it ends here, keeping what it saved. */
-const endLostJobs = () =>
-  db
+const NOT_STARTED = "office.errors.notStarted";
+const INTERRUPTED = "office.errors.interrupted";
+/** A request nobody picked up, or that was left half done, ends here. What it saved stays. */
+async function endLostJobs() {
+  const end = (error: string) => ({
+    status: "failed" as const,
+    error,
+    tool: null,
+    finishedAt: new Date(),
+  });
+  const working = eq(officeJobs.status, "working");
+  await db
     .update(officeJobs)
-    .set({ status: "failed", error: "office.errors.interrupted", finishedAt: new Date() })
+    .set(end(NOT_STARTED))
     .where(
-      and(eq(officeJobs.status, "working"), lt(officeJobs.createdAt, since(OFFICE.maxMs + MINUTE))),
+      and(working, isNull(officeJobs.startedAt), lt(officeJobs.createdAt, since(OFFICE.startMs))),
     );
+  await db
+    .update(officeJobs)
+    .set(end(INTERRUPTED))
+    .where(and(working, lt(officeJobs.startedAt, since(OFFICE.workMs))));
+}
 
 // --- What the page shows --------------------------------------------------------
 /** Who is working on what (both founders see it) and this founder's own chat. */
 export async function officeView(founderId: string): Promise<OfficeView> {
   await endLostJobs();
-  const [jobs, running, calls, claude] = await Promise.all([
+  const [jobs, running, calls, claude, connected] = await Promise.all([
     db
       .select({
         id: officeJobs.id,
@@ -65,6 +68,7 @@ export async function officeView(founderId: string): Promise<OfficeView> {
         status: officeJobs.status,
         links: officeJobs.links,
         error: officeJobs.error,
+        sessionUrl: officeJobs.sessionUrl,
       })
       .from(officeJobs)
       .where(and(eq(officeJobs.userId, founderId), kept()))
@@ -84,8 +88,8 @@ export async function officeView(founderId: string): Promise<OfficeView> {
       .where(and(gt(assistants.workingAt, since(STILL_AT_IT)), isNull(assistants.removedAt)))
       .orderBy(desc(assistants.workingAt)),
     officeClaude(),
+    taskSince(founderId),
   ]);
-  const connection = claudeConnection();
   const working = (who: OfficeWho): Working | null => {
     const job = running.find((r) => r.kind === who);
     if (job) return { tool: job.tool, name: job.name };
@@ -94,19 +98,18 @@ export async function officeView(founderId: string): Promise<OfficeView> {
   };
   return {
     working: { claude: working("claude"), muse: working("muse") },
-    claude: !claude ? "missing" : connection ? "ready" : "off",
-    viaNeon: connection?.viaNeon ?? false,
+    claude: !claude ? "missing" : connected ? "ready" : "off",
     jobs: jobs.reverse(),
   };
 }
 
-// --- A job ----------------------------------------------------------------------
-/** Puts a request on Claude's desk. `runJob` does it. */
+// --- Asking ---------------------------------------------------------------------
+/** Puts a request on Claude's desk, and starts Claude in the founder's own account. */
 export async function askClaude(request: string, founderId: string): Promise<string> {
   await endLostJobs();
   const claude = await officeClaude();
   if (!claude) throw new UserError("office.errors.missing");
-  if (!claudeConnection()) throw new UserError("office.errors.off");
+  if (!(await taskSince(founderId))) throw new UserError("office.errors.off");
   const [busy] = await db
     .select({ id: officeJobs.id })
     .from(officeJobs)
@@ -116,145 +119,103 @@ export async function askClaude(request: string, founderId: string): Promise<str
     throw new UserError("office.errors.tooMany");
   const [row] = await db
     .insert(officeJobs)
-    .values({ assistantId: claude.id, userId: founderId, request })
+    .values({ assistantId: claude, userId: founderId, request })
     .onConflictDoNothing()
     .returning({ id: officeJobs.id });
   // Two tabs at the same moment: the database lets one through.
   if (!row) throw new UserError("office.errors.busy");
+  try {
+    const sessionUrl = await startTask(founderId);
+    await db.update(officeJobs).set({ sessionUrl }).where(eq(officeJobs.id, row.id));
+  } catch (e) {
+    // It never left: the text goes back to the founder instead of staying as a failed request.
+    await db.delete(officeJobs).where(eq(officeJobs.id, row.id));
+    throw e;
+  }
   return row.id;
 }
 
-const WEEKDAYS = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split(" ");
-const instructions = (
-  founder: Founder,
-  today: string,
-) => `You are Claude, at your desk in the virtual office inside Studex OS. One of the two founders has just given you something to do.
-${RULES}
-You are talking to ${founder.name ?? founder.initials} (founder id ${founder.id}). "Me" and "my" mean this founder. Today is ${WEEKDAYS[isoWeekday(today) - 1]} ${today}.
-Do what is asked with your tools, then answer in ${LANGUAGE[founder.locale]}, in plain text without Markdown, in a few short sentences. Links to what you saved appear under your answer by themselves, so don't write addresses or ids.
-If something you need is missing, ask for it in one question instead of guessing. Say that something is saved only when a tool said so, and say it plainly when you couldn't do it.`;
+// --- What Claude does with it (lib/office/tools.ts) -------------------------------
+const mine = (me: Assistant) =>
+  and(eq(officeJobs.userId, me.founderId), eq(officeJobs.status, "working"));
 
-/** Earlier exchanges, so "add her phone too" makes sense. */
-async function conversation(job: typeof officeJobs.$inferSelect) {
-  const earlier = (
+/** Hands over the request that waits for this founder's Claude, once. */
+export async function takeRequest(me: Assistant): Promise<Record<string, unknown>> {
+  await endLostJobs();
+  const [job] = await db
+    .update(officeJobs)
+    .set({ assistantId: me.id, startedAt: sql`coalesce(${officeJobs.startedAt}, now())` })
+    .where(
+      and(
+        mine(me),
+        // An answer that got lost on its way may be asked for again for a minute.
+        or(isNull(officeJobs.startedAt), gt(officeJobs.startedAt, since(MINUTE))),
+      ),
+    )
+    .returning();
+  if (!job) return { waiting: false, note: "Nothing is waiting for you. Stop here." };
+  const [founder] = await db.select().from(users).where(eq(users.id, me.founderId));
+  const earlier = await db
+    .select()
+    .from(officeJobs)
+    .where(and(eq(officeJobs.userId, me.founderId), ne(officeJobs.id, job.id), kept()))
+    .orderBy(desc(officeJobs.createdAt))
+    .limit(OFFICE.remembered);
+  const today = todayInAmsterdam();
+  return {
+    waiting: true,
+    id: job.id,
+    request: job.request,
+    from: { founderId: founder.id, name: founder.name },
+    today: `${WEEKDAYS[isoWeekday(today) - 1]} ${today}`,
+    answerIn: LANGUAGE[founder.locale],
+    note: `"Me" and "my" in the request mean this founder. When you are done, call answer_office_request with this id.`,
+    // So that "add her phone too" makes sense.
+    earlier: earlier.reverse().map((j) => ({
+      request: j.request,
+      answer: j.reply ?? "You stopped before finishing this.",
+      saved: j.links,
+    })),
+  };
+}
+
+/** Puts Claude's answer in the founder's chat. One that comes late still counts. */
+export async function answerRequest(id: string, reply: string, me: Assistant): Promise<void> {
+  const [done] = await db
+    .update(officeJobs)
+    .set({ status: "done", reply, error: null, tool: null, finishedAt: new Date() })
+    .where(
+      and(
+        eq(officeJobs.id, id),
+        eq(officeJobs.userId, me.founderId),
+        eq(officeJobs.assistantId, me.id),
+        isNotNull(officeJobs.startedAt),
+        or(eq(officeJobs.status, "working"), eq(officeJobs.error, INTERRUPTED)),
+      ),
+    )
+    .returning({ id: officeJobs.id });
+  if (!done) throw new UserError("office.errors.closed");
+}
+
+/**
+ * Every tool call of an assistant. While Claude is on a request, the office
+ * shows what it is doing and collects links to what it saves. A call from the
+ * same founder's Claude in another chat at that moment counts along with it.
+ */
+export async function doTool(t: Tool, args: unknown, me: Assistant): Promise<ToolResult> {
+  const [job] = await db
+    .update(officeJobs)
+    .set({ tool: t.name })
+    .where(and(mine(me), eq(officeJobs.assistantId, me.id), isNotNull(officeJobs.startedAt)))
+    .returning({ id: officeJobs.id });
+  if (!job) await noteWork(me.id, t.name);
+  const res = await callTool(t, args, me);
+  if (job && t.write && res.ok && res.href) {
+    const link = JSON.stringify([{ tool: t.name, href: res.href }]);
     await db
-      .select()
-      .from(officeJobs)
-      .where(
-        and(
-          eq(officeJobs.userId, job.userId),
-          eq(officeJobs.assistantId, job.assistantId),
-          ne(officeJobs.id, job.id),
-          ne(officeJobs.status, "working"),
-          kept(),
-        ),
-      )
-      .orderBy(desc(officeJobs.createdAt))
-      .limit(OFFICE.remembered)
-  ).reverse();
-  const saved = earlier.flatMap((j) => j.links.map((l) => `${l.tool}: ${l.href}`));
-  const messages: Anthropic.Beta.BetaMessageParam[] = earlier.flatMap((j) => [
-    { role: "user" as const, content: j.request },
-    { role: "assistant" as const, content: j.reply || "I stopped before finishing this." },
-  ]);
-  const note = saved.length
-    ? `<saved_earlier>\nWhat you already saved in this chat:\n${saved.join("\n")}\n</saved_earlier>\n\n`
-    : "";
-  messages.push({ role: "user", content: note + job.request });
-  return messages;
-}
-
-/** The message a founder gets when Claude can't be reached. Nothing of the chat goes to the logs. */
-function reason(e: unknown, timedOut: boolean): string {
-  if (e instanceof UserError) return e.message;
-  if (timedOut) return "office.errors.tooLong";
-  if (!(e instanceof Anthropic.APIError)) {
-    console.error("office job failed", nameOf(e));
-    return "office.errors.unreachable";
-  }
-  console.error("office job failed", e.status);
-  if (claudeConnection()?.viaNeon) {
-    // Neon: 403 before the first credit is bought, 429 when it has run out.
-    const why = (e.error as { unavailable_reason?: string } | undefined)?.unavailable_reason;
-    if (e.status === 403 || why === "credits_required") return "office.errors.creditNeon";
-  }
-  if (e.status === 402) return "office.errors.creditAnthropic";
-  if (e.status === 401 || e.status === 403) return "office.errors.refusedKey";
-  return e.status === 429 ? "office.errors.crowded" : "office.errors.unreachable";
-}
-const nameOf = (e: unknown) => (e instanceof Error ? e.name : "error");
-
-/** Does the job. Always ends it, one way or another; never throws. */
-export async function runJob(id: string, founder: Founder): Promise<void> {
-  const signal = AbortSignal.timeout(OFFICE.maxMs);
-  const update = (v: PgUpdateSetSource<typeof officeJobs>) =>
-    db
       .update(officeJobs)
-      .set(v)
-      .where(and(eq(officeJobs.id, id), eq(officeJobs.status, "working")));
-  try {
-    const [job] = await db.select().from(officeJobs).where(eq(officeJobs.id, id));
-    const [me, connection] = [await officeClaude(), claudeConnection()];
-    if (!job || !me || me.id !== job.assistantId) throw new UserError("office.errors.missing");
-    if (!connection) throw new UserError("office.errors.off");
-
-    const tools = TOOLS.filter((t) => !t.write || me.canWrite).map((t) =>
-      betaZodTool({
-        name: t.name,
-        description: t.description,
-        inputSchema: t.input,
-        run: async (args) => {
-          if (signal.aborted) throw new ToolError("Out of time.");
-          await update({ tool: t.name });
-          const res = await callTool(t, args, me);
-          if (!res.ok) throw new ToolError(res.error);
-          if (t.write && res.href) {
-            const link = JSON.stringify([{ tool: t.name, href: res.href }]);
-            await update({ links: sql`${officeJobs.links} || ${link}::jsonb` });
-          }
-          return JSON.stringify(res.data);
-        },
-      }),
-    );
-    const last = await connection.client.beta.messages
-      .toolRunner(
-        {
-          model: connection.model,
-          max_tokens: 16_000,
-          max_iterations: OFFICE.maxSteps,
-          // Neon's service passes on single requests only.
-          thread: false,
-          cache_control: { type: "ephemeral" },
-          output_config: { effort: "medium" },
-          system: instructions(founder, todayInAmsterdam()),
-          tools,
-          messages: await conversation(job),
-          ...connection.extra,
-        },
-        { signal },
-      )
-      .runUntilDone();
-    if (last.stop_reason === "refusal") throw new UserError("office.errors.declined");
-    if (last.stop_reason !== "end_turn") throw new UserError("office.errors.tooLong");
-    const reply = last.content
-      .flatMap((b) => (b.type === "text" ? [b.text] : []))
-      .join("\n")
-      .trim();
-    await update({ status: "done", reply, tool: null, finishedAt: new Date() });
-  } catch (e) {
-    await update({
-      status: "failed",
-      error: reason(e, signal.aborted),
-      tool: null,
-      finishedAt: new Date(),
-    }).catch((x) => console.error("office job not closed", nameOf(x)));
+      .set({ links: sql`${officeJobs.links} || ${link}::jsonb` })
+      .where(eq(officeJobs.id, job.id));
   }
-}
-
-// --- Privacy --------------------------------------------------------------------
-/** For the public list of who handles our data. */
-export async function officeProcessors() {
-  const connection = claudeConnection();
-  const claude = connection ? await officeClaude() : null;
-  return { claude: Boolean(claude), viaNeon: Boolean(claude && connection?.viaNeon) };
+  return res;
 }

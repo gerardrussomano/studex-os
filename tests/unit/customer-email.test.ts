@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderEmailShell } from "@/lib/email/layout";
-import { seal, unseal } from "@/lib/crypto";
+import { seal, unseal } from "@/lib/secrets";
 import { customerEmailHtml } from "@/lib/email/customer-html";
 import { openGaps } from "@/lib/email/gaps";
 import { formatDocDay } from "@/lib/i18n/doc-format";
@@ -41,17 +41,19 @@ describe("gaps still open", () => {
 
 describe("stored secrets", () => {
   it("can be read back, and are different every time", () => {
-    const a = seal("1//refresh");
+    const a = seal("1//refresh", "a");
     expect(a).not.toContain("refresh");
-    expect(a).not.toBe(seal("1//refresh"));
-    expect(unseal(a)).toBe("1//refresh");
+    expect(a).not.toBe(seal("1//refresh", "a"));
+    expect(unseal(a, "a")).toBe("1//refresh");
+    // Tied to what it was stored for.
+    expect(unseal(a, "b")).toBeNull();
   });
   it("give nothing when they were changed", () => {
-    const a = seal("1//refresh");
+    const a = seal("1//refresh", "a");
     const i = a.length - 3;
-    expect(unseal(a.slice(0, i) + (a[i] === "A" ? "B" : "A") + a.slice(i + 1))).toBeNull();
-    expect(unseal("nonsense")).toBeNull();
-    expect(unseal("")).toBeNull();
+    expect(unseal(a.slice(0, i) + (a[i] === "A" ? "B" : "A") + a.slice(i + 1), "a")).toBeNull();
+    expect(unseal("nonsense", "a")).toBeNull();
+    expect(unseal("", "a")).toBeNull();
   });
 });
 

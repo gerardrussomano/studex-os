@@ -30,7 +30,10 @@ export interface Assistant {
   id: string;
   userId: string;
   name: string;
+  kind: AssistantKind;
   canWrite: boolean;
+  /** Who let this app in: "me" when it asks what is on its desk. */
+  founderId: string;
 }
 
 // --- Members ------------------------------------------------------------------
@@ -205,7 +208,7 @@ export async function authenticate(header: string | null): Promise<Assistant | n
     );
   if (!row || row.token.expiresAt <= new Date()) return null;
   if (!isAllowedEmail(row.founder, env().ALLOWED_EMAILS)) return null;
-  const { id, userId, name, canWrite } = row.assistant;
+  const { id, userId, name, kind, canWrite } = row.assistant;
   await db
     .update(assistants)
     .set({ lastUsedAt: new Date() })
@@ -215,7 +218,7 @@ export async function authenticate(header: string | null): Promise<Assistant | n
         or(isNull(assistants.lastUsedAt), lt(assistants.lastUsedAt, new Date(Date.now() - MINUTE))),
       ),
     );
-  return { id, userId, name, canWrite };
+  return { id, userId, name, kind, canWrite, founderId: row.token.approvedBy };
 }
 
 // --- OAuth 2.1 (authorization code + PKCE, public clients) --------------------

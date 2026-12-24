@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ClaudeAccount } from "@/components/assistants/claude-account";
 import { KeyButton } from "@/components/assistants/key-button";
 import { ActionButton } from "@/components/forms/action-button";
 import { CopyField } from "@/components/forms/copy-field";
@@ -10,17 +11,19 @@ import { listAssistants, mcpUrl, recentActions } from "@/lib/assistants/service"
 import { requireUser } from "@/lib/auth/session";
 import { formatDateLong, formatDateShort, formatTime } from "@/lib/format";
 import { i18n, pageTitle } from "@/lib/i18n/server";
+import { taskSince } from "@/lib/office/claude-task";
 import { enumOptions } from "@/lib/ui/options";
 import { addAssistantAction, removeAssistantAction, setCanWriteAction } from "./actions";
 
 export const generateMetadata = pageTitle("settings.nav.assistants");
 
 export default async function AssistantsPage() {
-  await requireUser();
-  const [{ t, locale }, list, actions] = await Promise.all([
+  const user = await requireUser();
+  const [{ t, locale }, list, actions, since] = await Promise.all([
     i18n(),
     listAssistants(),
     recentActions(),
+    taskSince(user.id),
   ]);
   return (
     <div className="grid max-w-[52rem] gap-6">
@@ -124,6 +127,7 @@ export default async function AssistantsPage() {
         </ol>
         <p className="mt-4 text-sm">{t("assistants.keyHint")}</p>
       </Card>
+      <ClaudeAccount since={since} />
       <Card>
         <CardHeader>
           <CardTitle>{t("assistants.canTitle")}</CardTitle>

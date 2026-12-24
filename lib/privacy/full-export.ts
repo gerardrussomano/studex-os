@@ -15,6 +15,7 @@ const SKIPPED = new Set([
   "verification_tokens",
   "rate_limits",
   "assistant_tokens",
+  "office_tasks",
   "oauth_clients",
   "google_calendar",
 ]);

@@ -1,5 +1,6 @@
 import { type OfficeWho } from "@/lib/office/constants";
 import { Pixels } from "@/lib/office/pixels";
+import { Confetti, Disco, Notes, Prop, PROPS } from "./props";
 
 /** One office, in pixels. */
 export const ROOM = { width: 160, height: 128 } as const;
@@ -224,7 +225,14 @@ function laptop(p: Pixels, lid: string, mark: (p: Pixels) => void) {
   mark(p);
 }
 
-const SCENES: Record<OfficeWho, { back: Pixels; body: Pixels; front: Pixels; hands: string }> = {
+interface Scene {
+  back: Pixels;
+  body: Pixels;
+  front: Pixels;
+  laptop: Pixels;
+  hands: string;
+}
+const SCENES: Record<OfficeWho, Scene> = {
   claude: (() => {
     const back = canvas();
     room(back, "sky-50", binnenhof);
@@ -284,7 +292,8 @@ const SCENES: Record<OfficeWho, { back: Pixels; body: Pixels; front: Pixels; han
     body.row("art-clay", 65, 100, 4, 8, 2, 7).row("art-clay", 84, 100, 4, 8, 2, 7);
     const front = canvas();
     desk(front);
-    laptop(front, "navy", (p) =>
+    const lid = canvas();
+    laptop(lid, "navy", (p) =>
       p.sprite(
         76,
         81,
@@ -303,7 +312,7 @@ const SCENES: Record<OfficeWho, { back: Pixels; body: Pixels; front: Pixels; han
       .rect("white", 108, 90, 15, 2)
       .rect("sky-ink", 109, 88, 13, 2)
       .rect("art-tulip", 108, 86, 13, 2);
-    return { back, body, front, hands: "art-clay" };
+    return { back, body, front, laptop: lid, hands: "art-clay" };
   })(),
   muse: (() => {
     const back = canvas();
@@ -371,7 +380,8 @@ const SCENES: Record<OfficeWho, { back: Pixels; body: Pixels; front: Pixels; han
     );
     const front = canvas();
     desk(front);
-    laptop(front, "white", (p) =>
+    const lid = canvas();
+    laptop(lid, "white", (p) =>
       p
         .rect("navy", 77, 82, 6, 1)
         .rect("navy", 77, 82, 1, 5)
@@ -405,7 +415,7 @@ const SCENES: Record<OfficeWho, { back: Pixels; body: Pixels; front: Pixels; han
       ],
       { t: "status-error", l: "art-leaf-dark", w: "white", b: "sky-ink" },
     );
-    return { back, body, front, hands: "sky" };
+    return { back, body, front, laptop: lid, hands: "sky" };
   })(),
 };
 
@@ -414,10 +424,17 @@ const Layer = ({ pixels }: { pixels: Pixels }) =>
     .paths()
     .map(({ color, d }) => <path key={color} d={d} style={{ fill: `var(--${color})` }} />);
 
-/** One office. It moves by itself while an ancestor says data-working="true" (app/globals.css). */
+/**
+ * One office. An ancestor says what happens in it: data-working="true" types,
+ * data-act has a break (lib/office/breaks.ts). Everything is drawn once and
+ * moves by CSS (app/globals.css).
+ */
 export function Room({ who }: { who: OfficeWho }) {
-  const { back, body, front, hands } = SCENES[who];
+  const { back, body, front, laptop, hands } = SCENES[who];
+  const { held, hat } = PROPS[who];
   const fill = { fill: `var(--${hands})` };
+  // At a party they mirror each other.
+  const beat = who === "muse" ? { animationDelay: "-600ms" } : undefined;
   return (
     <svg
       viewBox={`0 3 ${ROOM.width} 120`}
@@ -428,13 +445,51 @@ export function Room({ who }: { who: OfficeWho }) {
       className="absolute inset-0 size-full"
     >
       <Layer pixels={back} />
-      <Layer pixels={body} />
-      <g className="office-eyes" style={{ fill: "var(--navy-900)" }}>
-        <path d="M70 67h3v7h-3zM87 67h3v7h-3z" />
+      <Prop during="party">
+        <Disco />
+      </Prop>
+      <g className="office-self" style={beat}>
+        <Layer pixels={body} />
+        <g className="office-eyes" style={{ fill: "var(--navy-900)" }}>
+          <path d="M70 67h3v7h-3zM87 67h3v7h-3z" />
+        </g>
+        <Prop during="sing">
+          <path className="office-mouth" d="M77 74h6v5h-6z" style={{ fill: "var(--navy-900)" }} />
+        </Prop>
+        <Prop during="party">
+          <Layer pixels={hat} />
+        </Prop>
       </g>
       <Layer pixels={front} />
-      <path className="office-hand" style={fill} d="M56 85h9v6h-9z" />
-      <path className="office-hand office-hand-right" style={fill} d="M95 85h9v6h-9z" />
+      <g className="office-laptop">
+        <Layer pixels={laptop} />
+      </g>
+      <Prop during="dance sing party">
+        <path d="M65 90h30v2h-30z" style={{ fill: "var(--navy-900)" }} />
+      </Prop>
+      <Prop during="lunch">
+        <path d="M66 90h28v1h-28zM69 91h22v1h-22z" style={{ fill: "var(--white)" }} />
+      </Prop>
+      <g className="office-self office-holds" style={beat}>
+        <Prop during="lunch">
+          {held.lunch.map((bite, i) => (
+            <g key={i} className={`office-bite office-bite-${i + 1}`}>
+              <Layer pixels={bite} />
+            </g>
+          ))}
+        </Prop>
+        <Prop during="sing">
+          <Layer pixels={held.sing} />
+        </Prop>
+        <path className="office-hand" style={fill} d="M56 85h9v6h-9z" />
+        <path className="office-hand office-hand-right" style={fill} d="M95 85h9v6h-9z" />
+      </g>
+      <Prop during="dance sing party">
+        <Notes />
+      </Prop>
+      <Prop during="party">
+        <Confetti />
+      </Prop>
     </svg>
   );
 }

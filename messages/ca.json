@@ -2101,10 +2101,6 @@
       "google": {
         "purpose": "Calendari i videotrucades",
         "data": "El teu nom, la data i l'hora de la trucada, i el que hi comparteixes"
-      },
-      "neonClaude": {
-        "purpose": "Base de dades, i connexió amb Claude",
-        "data": "Fitxes, projectes, sol·licituds, hores i factures, i el que Claude consulta i escriu per nosaltres"
       }
     }
   },
@@ -2354,7 +2350,7 @@
     "newTab": "(s'obre en una altra pestanya)",
     "chat": {
       "title": "Demana alguna cosa a Claude",
-      "intro": "Ho fa ara mateix aquí, a l'ERP. Pot consultar, afegir i canviar coses. No pot esborrar, enviar, emetre ni pagar.",
+      "intro": "Ho fa amb el teu compte de Claude i et contesta aquí. Pot consultar, afegir i canviar coses de l'ERP. No pot esborrar, enviar, emetre ni pagar.",
       "examples": {
         "1": "Què tinc pendent aquesta setmana?",
         "2": "Crea una tasca per demà: ",
@@ -2362,20 +2358,21 @@
       },
       "label": "El teu encàrrec",
       "send": "Demana",
-      "wait": "Pots sortir d'aquesta pàgina: Claude ho acaba igualment.",
+      "wait": "Triga una mica a començar. Pots sortir d'aquesta pàgina: Claude ho acaba igualment.",
       "you": "Tu",
       "saved": "Desat",
-      "privacy": "El que escrius arriba a Anthropic. Aquí s'esborra al cap de 30 dies.",
-      "privacyNeon": "El que escrius arriba a Anthropic a través de Neon. Aquí s'esborra al cap de 30 dies."
+      "privacy": "El que escrius arriba a Anthropic. Aquí s'esborra al cap de 30 dies; al teu compte de Claude ho esborres tu.",
+      "watch": "Mira-ho a Claude"
     },
     "missing": {
       "title": "Claude encara no té accés a l'ERP.",
-      "body": "Afegeix-lo a Configuració, Assistents, i podràs demanar-li coses des d'aquí.",
+      "body": "Connecta'l a Configuració, Assistents, i podràs demanar-li coses des d'aquí.",
       "action": "Ves a Assistents"
     },
     "off": {
-      "title": "Falta connectar l'oficina amb Claude.",
-      "body": "Cal la connexió amb Neon o una clau d'Anthropic a Vercel. Mentrestant, li ho pots demanar des de l'aplicació de Claude."
+      "title": "Falta connectar el teu compte de Claude.",
+      "body": "Així Claude treballa aquí amb el pla que ja pagues. Es prepara una sola vegada.",
+      "action": "Connecta el meu compte"
     },
     "doing": {
       "job": "un encàrrec de {name}",
@@ -2404,17 +2401,96 @@
     },
     "errors": {
       "missing": "Claude ja no té accés a l'ERP. L'hi pots tornar a Configuració, Assistents.",
-      "off": "Falta connectar l'oficina amb Claude.",
+      "off": "Falta connectar el teu compte de Claude. Es fa a Configuració, Assistents.",
       "busy": "Claude encara està amb el teu encàrrec anterior. Espera que acabi.",
       "tooMany": "Has arribat al màxim de 50 encàrrecs al dia. Podràs continuar demà.",
-      "tooLong": "Era massa per a un sol encàrrec i Claude l'ha deixat a mitges. Demana-l'hi per parts.",
-      "interrupted": "La feina es va tallar abans d'acabar. Mira què va quedar desat abans de tornar-la a demanar.",
-      "declined": "Claude no ha volgut fer aquest encàrrec. Prova de demanar-ho d'una altra manera.",
-      "refusedKey": "La clau de Claude no és vàlida. Revisa-la a Vercel.",
-      "creditNeon": "Falta crèdit per fer servir Claude. Es compra a la consola de Neon, a Billing, a partir de 5 dòlars.",
-      "creditAnthropic": "Falta crèdit per fer servir Claude. Es compra a la consola d'Anthropic, a Billing.",
-      "crowded": "Hi ha massa encàrrecs alhora. Espera un minut i torna-ho a demanar.",
-      "unreachable": "No hem pogut parlar amb Claude. Mira què va quedar desat i torna-ho a demanar."
+      "interrupted": "Claude no ha contestat a temps. Mira què va quedar desat abans de tornar-ho a demanar.",
+      "unreachable": "No hem pogut parlar amb Claude. Torna-ho a demanar d'aquí a un moment.",
+      "notStarted": "Claude no ha començat. Potser el teu pla ha arribat al límit d'ús. Mira-ho a Claude i torna-ho a demanar.",
+      "paused": "La tasca està en pausa al teu compte de Claude. Activa-la allà i torna-ho a demanar.",
+      "refused": "Claude no reconeix la connexió. Torna a connectar el teu compte a Configuració, Assistents.",
+      "limit": "Has arribat al límit de Claude per ara. Espera una estona i torna-ho a demanar.",
+      "closed": "Aquest encàrrec ja està tancat."
+    },
+    "breaks": {
+      "claude": {
+        "joke": {
+          "1": "He batejat el cactus: es diu Token.",
+          "2": "Això d'allà fora és el sol? Avisa algú.",
+          "3": "Sé un acudit de l'IVA, però te'l cobro al 21 %.",
+          "4": "Tens tota la raó. No sé en què, però la tens.",
+          "5": "La meva bici preferida és la que encara no m'han robat.",
+          "6": "Estic pensant. D'acord, estic mirant per la finestra.",
+          "7": "Cada matí saludo el Torentje. Encara no em contesten.",
+          "8": "El cactus i jo tenim una relació espinosa."
+        },
+        "sing": {
+          "1": "Oh, Haia meva, per què plou?",
+          "2": "La, la, la… tecla, tecla, tecla…"
+        },
+        "lunch": {
+          "1": "Pa amb formatge. Un altre cop.",
+          "2": "Un minut, que avui hi ha formatge."
+        },
+        "party": {
+          "1": "Festa a l'oficina!",
+          "2": "Qui ha convidat la cigonya?"
+        }
+      },
+      "muse": {
+        "joke": {
+          "1": "La cigonya em torna a mirar.",
+          "2": "Busco una rima per a «Scheveningen». Ja fa tres setmanes.",
+          "3": "Som nou muses i cap no contesta al grup.",
+          "4": "Aquesta corona de llorer és la de cada dia.",
+          "5": "80 % de pluja. A la Haia, d'això en diuen estiu.",
+          "6": "I si les factures rimessin?",
+          "7": "Una gavina m'ha robat les patates. Un altre cop.",
+          "8": "He afinat la lira. Al cactus no li ha agradat."
+        },
+        "sing": {
+          "1": "Do, re, mi, fa… sol no, que plou.",
+          "2": "Tulipa, tulipa, tu-li-paaaa…"
+        },
+        "lunch": {
+          "1": "Arengada amb ceba. No t'acostis.",
+          "2": "Algú vol ceba? Ningú?"
+        },
+        "party": {
+          "1": "Que pugi la música!",
+          "2": "Aquesta és la meva cançó!"
+        }
+      }
+    },
+    "openClaude": "Obre Claude",
+    "connect": {
+      "title": "Claude a l'oficina",
+      "body": "El que demanes a l'oficina ho fa Claude al teu propi compte, amb el pla que ja pagues. Cada fundador connecta el seu.",
+      "since": "Connectat des del {date}",
+      "steps": {
+        "1": "Obre les tasques programades de Claude i crea'n una de nova.",
+        "2": "Enganxa aquestes instruccions a la tasca.",
+        "3": "A «Trigger», tria «API». A «Connectors», deixa només Studex. Si et demana un repositori, tria studex-os.",
+        "4": "Prem «Create». Claude t'ensenya el token una sola vegada: copia'l, i copia també l'adreça («Fire URL»).",
+        "5": "Torna aquí, prem «Connecta el meu compte» i enganxa les dues coses."
+      },
+      "open": "Obre les tasques de Claude",
+      "instructions": "Instruccions per a la tasca",
+      "connect": "Connecta el meu compte",
+      "replace": "Canvia la connexió",
+      "address": "Adreça (Fire URL)",
+      "token": "Token",
+      "tokenHelp": "Es desa xifrat. Només serveix per posar en marxa aquesta tasca.",
+      "badAddress": "Copia l'adreça sencera: comença per https://api.anthropic.com i acaba en /fire.",
+      "badToken": "Copia el token sencer: comença per sk-ant-oat01-.",
+      "disconnect": "Desconnecta",
+      "disconnectTitle": "Vols desconnectar el teu compte de Claude?",
+      "disconnectConfirm": "Claude deixa d'atendre els teus encàrrecs de l'oficina. La tasca continua al teu compte de Claude: esborra-la allà si ja no la vols.",
+      "done": "Compte de Claude connectat.",
+      "undone": "Compte de Claude desconnectat.",
+      "privacyTitle": "El teu pla és personal",
+      "privacy": "Als plans Free, Pro i Max, Anthropic pot entrenar els seus models amb el que passa per Claude si aquesta opció està activada. Desactiva-la abans de fer-lo servir amb dades d'alumnes.",
+      "privacyAction": "Mira l'opció a Claude"
     }
   }
 }

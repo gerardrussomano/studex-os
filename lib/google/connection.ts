@@ -3,15 +3,16 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { googleCalendar } from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
-import { seal, unseal } from "@/lib/crypto";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { UserError } from "@/lib/errors";
+import { seal, unseal } from "@/lib/secrets";
 import { type CalendarApi, calendarApi, GoogleError, googleFetch, googleUrls } from "./client";
 
 /** Only the calendars this app makes itself: it can't see anything else in the account. */
 const SCOPE = "https://www.googleapis.com/auth/calendar.app.created";
 const NAME = "Studex";
+const SECRET = "google_calendar";
 const TIME_ZONE = "Europe/Amsterdam";
 
 const client = () => ({
@@ -95,7 +96,7 @@ export async function finishConnect(code: string, userId: string) {
       connectedBy: userId,
       connectedAt: new Date(),
       brokenAt: null,
-      refreshToken: seal(t.refresh_token),
+      refreshToken: seal(t.refresh_token, SECRET),
     };
     await db.transaction(async (tx) => {
       await tx
@@ -144,7 +145,7 @@ export async function disconnect(userId: string) {
 }
 /** Google forgets it too. If it doesn't answer, we no longer have it anyway. */
 async function revoke(sealed: string) {
-  const token = unseal(sealed);
+  const token = unseal(sealed, SECRET);
   if (token)
     await post(googleUrls().revoke, { token }).catch((e: unknown) =>
       console.error(`[google] revoke: ${e instanceof Error ? e.message : "?"}`),
@@ -168,7 +169,7 @@ export async function withGoogle<T>(
       .where(eq(googleCalendar.refreshToken, r.refreshToken!));
     return new UserError("calls.errors.reconnect");
   };
-  const refreshToken = unseal(r.refreshToken);
+  const refreshToken = unseal(r.refreshToken, SECRET);
   if (!refreshToken) throw await refused();
   try {
     const t = z.object({ access_token: z.string() }).parse(

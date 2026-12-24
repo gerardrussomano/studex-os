@@ -77,7 +77,7 @@ export interface Tool {
   write: boolean;
   run: (args: never, me: Assistant) => Promise<Outcome>;
 }
-const tool = <S extends z.ZodObject>(t: {
+export const tool = <S extends z.ZodObject>(t: {
   name: string;
   title: string;
   description: string;

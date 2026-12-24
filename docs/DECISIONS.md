@@ -93,7 +93,7 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 71. **Anonymising** keeps issued invoices, numbered quotes, payments, their PDFs, the contracts of invoiced projects, and hours without the name. It is refused while there are active projects, open invoices, drafts or recurring invoices. It also blanks the old values in the audit log, through a database switch only that action uses.
 72. **Deleting a contact** hides it; the data stays until it is anonymised. Settings lists the people this applies to.
 73. **The full export** leaves out sign-in data, link tokens and storage paths.
-74. **Sub-processors:** the page lists the five providers of the plan. Google is listed only while the shared calendar is connected (see 103). If a founder subscribes to the calendar feed from Google or Apple, the names in it reach that company too.
+74. **Sub-processors:** the page lists the five providers of the plan. Google is listed only while the shared calendar is connected (see 104). If a founder subscribes to the calendar feed from Google or Apple, the names in it reach that company too.
 75. **Installable app:** the service worker stores only the "no connection" page, so no customer data stays on a phone. There is no offline editing.
 76. **An anonymised contact is closed.** No new files, notes or stage changes: they would hold personal data that can't be erased again from the app.
 77. **Contracts only print characters the brand's fonts have.** Others are named when saving, instead of coming out as a different sign.
@@ -120,23 +120,24 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 
 ## Virtual office (after phase 6)
 
-91. **The ERP runs Claude itself for requests from the office**, with the same tools, limits and log as every assistant (79-86): it looks up, adds and edits, and never deletes, sends, issues or pays. One request at a time and 50 a day per founder, at most 25 steps and 4 minutes each. It is pay per use.
-92. **Direct with `ANTHROPIC_API_KEY`, otherwise through Neon's AI service** with the two variables Vercel already has. Neon needs prepaid credit and doesn't offer the newest Opus yet, so that route uses the one before.
+91. **Requests from the office run in the founder's own Claude account**, on the plan they already pay for, not on pay-per-use through the API or Neon (founder's choice, 24 December 2026). Anthropic doesn't let an app sign in to Claude with a personal plan, but it does let it start a scheduled task there. The ERP only starts that task and sends nothing along; Claude collects the request and leaves its answer through the Studex connector, with the same tools, limits and log as every assistant (79-86). Cost: it takes a moment to start, it counts towards the plan's usage, and Anthropic calls that way in experimental.
+92. **Each founder connects their own account,** because a personal plan isn't for sharing. The token can only start that one task and is stored encrypted with a key derived from `AUTH_SECRET`; whoever got hold of it could start Claude, which would find nothing waiting. A request is handed over once, one at a time and 50 a day per founder. Not collected within 5 minutes or not answered within 20, it is closed; a late answer still counts.
 93. **Muse opens in its own app.** Meta's API would need a second key and account, and Muse already works in the ERP from there; its bubble shows that work.
 94. **Bubbles name the kind of work, never a customer,** and both founders see them. What a founder typed is only for that founder.
 95. **Office chats are erased after 30 days,** and at once when someone they name or link to is anonymised. They are a means, not a record: what Claude saved is in the ERP itself (GDPR art. 5(1)(c) and (e)).
+96. **Between jobs they take breaks:** jokes, songs, dances, lunch from 12:00 to 15:00, and a party together a few times an hour, more often on Friday from 17:00. It follows the clock, so both founders see the same without anything being stored. Work and an open chat come first, nothing moves under `prefers-reduced-motion`, and screen readers aren't told.
 
 ## Send page: emails, calls, invoices and quotes
 
-96. **Everything a customer gets is shown first and goes to one customer at a time.** There is no bulk mail: the privacy policy allows marketing only with consent. A text with an open gap (`{documents}`) isn't sent, and a founder can send at most 60 emails an hour.
-97. **Templates:** four starter ones in Spanish, Catalan, English and Dutch, plus their own. An own template keeps one general text, which every trade name and language falls back on until it has its own.
-98. **One shared Google calendar, "Studex",** made by the app in the account that is connected in Settings. The app can only see and change that calendar (`calendar.app.created`), nothing else in the account. Changes made by hand in Google don't come back to the app.
-99. **Google first, then the email.** Without a Meet link nothing is sent, and if the email fails the event is taken out again, so the customer and the calendar never disagree. For a cancellation the customer hears first. What an interruption leaves half done is put right by the hourly run.
-100.  **The customer isn't a guest of the event,** so Google never gets their address. They ask to join, and with a personal Google account only the one that made the meeting can let them in, so it must be an account both founders can sign in to.
-101.  **Issue and send** first issues and then sends. If the email fails, the invoice stays issued and the page says so. The number and due date are filled in when it is sent.
-102.  **Under 16,** the app proposes the parent's address, because the privacy policy asks them to have a parent contact us. Without one it asks for it.
-103.  **Calls and privacy:** Google is on the sub-processors page while the calendar is connected. The access is stored encrypted with a key made from `AUTH_SECRET` (changing that secret means connecting again) and is left out of the full export. A person with a call to come can't be deleted or anonymised. Anonymising takes their calls out of Google as well, with the hourly run; while Google is disconnected they wait there, and Settings says so. After connecting a different account, what is in the old one's calendar is removed by hand.
-104.  **A call counts as contact** for the 12 months, from the day it takes place, or from the day it was cancelled.
+97. **Everything a customer gets is shown first and goes to one customer at a time.** There is no bulk mail: the privacy policy allows marketing only with consent. A text with an open gap (`{documents}`) isn't sent, and a founder can send at most 60 emails an hour.
+98. **Templates:** four starter ones in Spanish, Catalan, English and Dutch, plus their own. An own template keeps one general text, which every trade name and language falls back on until it has its own.
+99. **One shared Google calendar, "Studex",** made by the app in the account that is connected in Settings. The app can only see and change that calendar (`calendar.app.created`), nothing else in the account. Changes made by hand in Google don't come back to the app.
+100.  **Google first, then the email.** Without a Meet link nothing is sent, and if the email fails the event is taken out again, so the customer and the calendar never disagree. For a cancellation the customer hears first. What an interruption leaves half done is put right by the hourly run.
+101.  **The customer isn't a guest of the event,** so Google never gets their address. They ask to join, and with a personal Google account only the one that made the meeting can let them in, so it must be an account both founders can sign in to.
+102.  **Issue and send** first issues and then sends. If the email fails, the invoice stays issued and the page says so. The number and due date are filled in when it is sent.
+103.  **Under 16,** the app proposes the parent's address, because the privacy policy asks them to have a parent contact us. Without one it asks for it.
+104.  **Calls and privacy:** Google is on the sub-processors page while the calendar is connected. The access is stored encrypted with a key made from `AUTH_SECRET` (changing that secret means connecting again) and is left out of the full export. A person with a call to come can't be deleted or anonymised. Anonymising takes their calls out of Google as well, with the hourly run; while Google is disconnected they wait there, and Settings says so. After connecting a different account, what is in the old one's calendar is removed by hand.
+105.  **A call counts as contact** for the 12 months, from the day it takes place, or from the day it was cancelled.
 
 ## Open items
 
