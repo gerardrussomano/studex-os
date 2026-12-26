@@ -173,6 +173,7 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 129. **Withdrawing** works from the link in the emails and from the public page `/desistir`, in two steps, without an account or reasons, with an immediate receipt by email with date and time (art. 6:230oa BW). The public page never says whether it knows the contract; a founder matches it. The app reminds of the refund, due within 14 days. The amount is a founder's decision and the transfer is made by hand.
 130. **Contracts are kept 7 years** after the year they end (founder's choice, 26 December 2026), also when the person is anonymised, because they are the basis of the invoices and the proof if there is a dispute. A contract that never became complete is erased with the person. The export of a person includes the contracts they signed as a guardian, without anybody's links or the other person's drawn signature as a separate file.
 131. **Assistants only draft.** `draft_quote` accepts the payments, the guardian and what is included, and answers what is still missing. Sending and signing need a founder in the app.
+132. **A preview never touches the production database** (`lib/deploy-env.ts`). On 26 December 2026 the first push of this branch ran migrations 0017 and 0018 and the catalogue seed on the real database, because Vercel shared it with previews and the project had just been linked to GitHub. They only add things and the previous version works with them. Now a preview needs its own address or the build stops.
 
 ## Open items
 

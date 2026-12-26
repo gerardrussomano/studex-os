@@ -3,8 +3,10 @@ import "dotenv/config";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
+import { deployEnv } from "../lib/deploy-env";
 
-const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+const e = deployEnv(process.env);
+const url = e.DATABASE_URL_UNPOOLED || e.DATABASE_URL;
 if (!url) {
   console.error("migrate: DATABASE_URL is not set");
   process.exit(1);

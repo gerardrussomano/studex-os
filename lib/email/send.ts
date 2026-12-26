@@ -46,7 +46,8 @@ export async function sendEmail(
     })
     .returning({ id: emailLog.id });
 
-  if (!RESEND_API_KEY && process.env.VERCEL) {
+  // A preview behaves as on a founder's computer: nothing goes out, and it goes on.
+  if (!RESEND_API_KEY && process.env.VERCEL && process.env.VERCEL_ENV !== "preview") {
     // Never print emails (they may hold sign-in links) to deployment logs.
     await db
       .update(emailLog)

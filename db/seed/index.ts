@@ -21,11 +21,13 @@ import { settingsDefaults } from "../../lib/settings/schema";
 import { DEFAULT_TAX_RULES } from "../../lib/tax-calendar/default-rules";
 import { STUDEX_PLANS } from "./plans-studex";
 import { TERMS_STUDEX_ES, WITHDRAWAL_FORM_STUDEX_ES } from "./terms-studex-es";
+import { deployEnv } from "../../lib/deploy-env";
 import { parseAllowList } from "../../lib/auth/allow-list";
 
-const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+const e = deployEnv(process.env);
+const url = e.DATABASE_URL_UNPOOLED || e.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
-const foundationOnly = Boolean(process.env.VERCEL_ENV);
+const foundationOnly = process.env.VERCEL_ENV === "production";
 const sql = postgres(url, { max: 1, onnotice: () => {} });
 const db = drizzle(sql, { schema, casing: "snake_case" });
 

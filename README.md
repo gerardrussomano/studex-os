@@ -73,6 +73,7 @@ the foundation seed. It refuses to run on Vercel or against a hosted database.
 
 1. Import the repository in Vercel (framework: Next.js; install command `pnpm install`).
 2. Add **Neon** from the Vercel Marketplace; it sets `DATABASE_URL` for each environment. Use the pooled connection string.
+   **Previews need a database of their own**, connected to Preview only with the prefix `PREVIEW` (`PREVIEW_DATABASE_URL`), because a build runs the migrations. Without it a preview doesn't build. It gets made-up data and never sends an email.
 3. Set the environment variables from `.env.example` (Production and Preview). Use a different `AUTH_SECRET` per environment. **Do not set `E2E_AUTH_SECRET` on Vercel** (the app refuses to start).
 4. Deploy. Vercel runs `pnpm vercel-build`, which applies the migrations, seeds the foundation rows (idempotent: trade names, numbering, settings, tax rules, categories; on a deployment no fictional users or company data) and builds. The two accounts are created at first sign-in. Edit the seeded company data in Settings afterwards.
 5. Sign-in: the login page shows only the methods that are configured. **Google** needs `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, with `https://<domain>/api/auth/callback/google` as an authorised redirect URI. **Magic link** needs `RESEND_API_KEY` (verify the sending domain and set `EMAIL_FROM`).
