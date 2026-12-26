@@ -3,8 +3,9 @@ import { env } from "@/lib/env";
 import { clientIp } from "@/lib/http-client-ip";
 import { jsonError } from "@/lib/http";
 import { sha256 } from "@/lib/links";
-import { emailsLeft, isFromQuiz, quizResult, readQuiz, sendQuizResult } from "@/lib/quiz/service";
+import { isFromQuiz, quizResult, readQuiz, sendQuizResult } from "@/lib/quiz/service";
 import { rateLimit } from "@/lib/rate-limit";
+import { emailsLeft } from "@/lib/website/mail";
 
 export const maxDuration = 30;
 

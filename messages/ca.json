@@ -71,7 +71,8 @@
     "settings": "Configuració",
     "account": "El teu compte",
     "quickAdd": "Afegeix ràpid",
-    "send": "Envia"
+    "send": "Envia",
+    "website": "Web"
   },
   "brandFilter": {
     "label": "Marca comercial",
@@ -458,6 +459,18 @@
       "areas": "Les seves àrees",
       "dutch": "Encaixen més, però no es fan en la llengua que vol",
       "answers": "Les seves respostes"
+    },
+    "guides": {
+      "subject": "Les teves guies per estudiar als Països Baixos",
+      "heading": "Aquí tens les teves guies",
+      "intro": "Hola! Aquestes són les tres guies en PDF que has demanat al web de Studex. Obre-les o descarrega-les quan vulguis.",
+      "list": "Les teves guies",
+      "school": "De Batxillerat als Països Baixos",
+      "costs": "Quant costa, de debò?",
+      "letter": "La teva carta de motivació, pas a pas",
+      "footnote": "Aquest correu s'envia una sola vegada, perquè algú ha escrit aquesta adreça en demanar les guies a studexconsulting.eu. Si no has estat tu, no has de fer res.",
+      "noReply": "No responguis a aquest correu: ningú llegeix aquesta bústia.",
+      "privacy": "Política de privacitat"
     }
   },
   "files": {
@@ -2101,7 +2114,7 @@
       },
       "neon": {
         "purpose": "Base de dades",
-        "data": "Fitxes, projectes, sol·licituds, hores i factures"
+        "data": "Fitxes, projectes, sol·licituds, hores i factures, i qui demana les guies del web"
       },
       "resend": {
         "purpose": "Enviament de correus",
@@ -2519,5 +2532,44 @@
       "privacy": "Als plans Free, Pro i Max, Anthropic pot entrenar els seus models amb el que passa per Claude si aquesta opció està activada. Desactiva-la abans de fer-lo servir amb dades d'alumnes.",
       "privacyAction": "Mira l'opció a Claude"
     }
+  },
+  "website": {
+    "intro": "El que passa a studexconsulting.eu, en totals per dia. No es desa qui visita el web.",
+    "events": {
+      "view": "Pàgines vistes",
+      "whatsapp": "Clics a WhatsApp",
+      "form": "Formularis enviats",
+      "guides": "Guies demanades"
+    },
+    "week": "Setmana",
+    "weekOf": "Setmana del {date}",
+    "thisWeek": "Aquesta setmana, fins avui",
+    "empty": "Encara no hi ha visites comptades",
+    "emptyBody": "Els totals apareixen quan el web publicat comenci a enviar-los.",
+    "pages": "Pàgines",
+    "sources": "Web d'origen",
+    "campaigns": "Etiquetes utm",
+    "langs": "Idioma",
+    "devices": "Dispositiu",
+    "direct": "Directe o desconegut",
+    "device": {
+      "mobile": "Mòbil",
+      "tablet": "Tauleta",
+      "desktop": "Ordinador"
+    },
+    "nothing": "Res aquesta setmana.",
+    "requests": "Qui ha demanat les guies",
+    "requestsIntro": "Escriu per oferir serveis només a qui va marcar la casella. Esborra-la aquí si es dona de baixa. Les altres s'esborren soles al cap de 12 mesos.",
+    "noRequests": "Encara ningú ha demanat les guies.",
+    "person": "Persona",
+    "study": "Vol estudiar",
+    "consent": "Se li pot escriure?",
+    "yes": "Sí, ho va acceptar",
+    "no": "No",
+    "date": "Data",
+    "remove": "Esborra",
+    "removeTitle": "Vols esborrar aquesta petició?",
+    "removeBody": "S'esborren el nom, el correu i el que va acceptar. No es pot desfer.",
+    "removed": "Petició esborrada."
   }
 }

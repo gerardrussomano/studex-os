@@ -148,6 +148,15 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 110.  **Limits:** 20 results an hour from one place, 3 a day for one address, and none once 75 emails have left that day. Resend's free plan sends 100 a day, and sign-in links and reminders need the rest.
 111.  **No contact is created.** The addresses are only in the record of sent emails, and those rows are deleted after 12 months, like enquiries (87).
 
+## The website's guides and visits (after phase 6)
+
+112.  **`/api/guides` takes the free guides form.** Same door as the quiz: only from studexconsulting.eu, 20 an hour from one place, 3 a day for one address, none once 75 emails have left that day. When it can't, the website uses its contact form service, and the request isn't kept here as well.
+113.  **The email holds the guides and nothing else:** no call, no offer, and nothing the visitor typed. The links are to the PDFs on the website.
+114.  **Consent is kept as given:** whether the box was ticked, the text next to it as it was shown, and the date. Only those people may be written to about services. The Website page lists the requests, and a founder can delete one there.
+115.  **Requests are deleted after 12 months**, with the record of their emails. Who ticked the box stays until they unsubscribe, as the privacy policy says; a founder then deletes the request. Everything goes at once when the contact with that address is anonymised.
+116.  **Visits are only daily totals** (`site_counts`): page, language, referring host, utm tags, kind of device. No row per visit, no time, no address, no identifier, nothing stored in the browser. So nobody can be followed from page to page: a WhatsApp click on a second page can't be tied to the campaign that brought the person in.
+117.  **No limit per visitor on visits,** because that needs their address. There is one limit for all, 3,000 an hour. The totals can be inflated by someone who wants to; they are a guide, not accounts. Robots that say so aren't counted.
+
 ## Open items
 
 - **Logos**: Studex uses the PNG logo and the icon from studexconsulting.eu. The Studex SVGs and all Faro logos are still missing (placeholders). Drop them into `brand/<name>/logos` and run `pnpm tokens`.

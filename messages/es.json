@@ -71,7 +71,8 @@
     "settings": "Ajustes",
     "account": "Tu cuenta",
     "quickAdd": "Añadir rápido",
-    "send": "Enviar"
+    "send": "Enviar",
+    "website": "Web"
   },
   "brandFilter": {
     "label": "Marca comercial",
@@ -458,6 +459,18 @@
       "areas": "Sus áreas",
       "dutch": "Encajan más, pero no se dan en el idioma que quiere",
       "answers": "Sus respuestas"
+    },
+    "guides": {
+      "subject": "Tus guías para estudiar en los Países Bajos",
+      "heading": "Aquí tienes tus guías",
+      "intro": "¡Hola! Estas son las tres guías en PDF que has pedido en la web de Studex. Ábrelas o descárgalas cuando quieras.",
+      "list": "Tus guías",
+      "school": "De Bachillerato a los Países Bajos",
+      "costs": "¿Cuánto cuesta, de verdad?",
+      "letter": "Tu carta de motivación, paso a paso",
+      "footnote": "Este correo se envía una sola vez, porque alguien ha escrito esta dirección al pedir las guías en studexconsulting.eu. Si no has sido tú, no tienes que hacer nada.",
+      "noReply": "No respondas a este correo: nadie lee este buzón.",
+      "privacy": "Política de privacidad"
     }
   },
   "files": {
@@ -2101,7 +2114,7 @@
       },
       "neon": {
         "purpose": "Base de datos",
-        "data": "Fichas, proyectos, solicitudes, horas y facturas"
+        "data": "Fichas, proyectos, solicitudes, horas y facturas, y quién pide las guías de la web"
       },
       "resend": {
         "purpose": "Envío de correos",
@@ -2519,5 +2532,44 @@
       "privacy": "En los planes Free, Pro y Max, Anthropic puede entrenar sus modelos con lo que pasa por Claude si ese ajuste está activado. Desactívalo antes de usarlo con datos de alumnos.",
       "privacyAction": "Ver el ajuste en Claude"
     }
+  },
+  "website": {
+    "intro": "Lo que pasa en studexconsulting.eu, en totales por día. No se guarda quién visita la web.",
+    "events": {
+      "view": "Páginas vistas",
+      "whatsapp": "Clics en WhatsApp",
+      "form": "Formularios enviados",
+      "guides": "Guías pedidas"
+    },
+    "week": "Semana",
+    "weekOf": "Semana del {date}",
+    "thisWeek": "Esta semana, hasta hoy",
+    "empty": "Aún no hay visitas contadas",
+    "emptyBody": "Los totales aparecen cuando la web publicada empiece a enviarlos.",
+    "pages": "Páginas",
+    "sources": "Web de origen",
+    "campaigns": "Etiquetas utm",
+    "langs": "Idioma",
+    "devices": "Dispositivo",
+    "direct": "Directo o desconocido",
+    "device": {
+      "mobile": "Móvil",
+      "tablet": "Tableta",
+      "desktop": "Ordenador"
+    },
+    "nothing": "Nada esta semana.",
+    "requests": "Quién ha pedido las guías",
+    "requestsIntro": "Escribe para ofrecer servicios solo a quien marcó la casilla. Bórrala aquí si se da de baja. Las demás se borran solas a los 12 meses.",
+    "noRequests": "Nadie ha pedido las guías todavía.",
+    "person": "Persona",
+    "study": "Quiere estudiar",
+    "consent": "¿Se le puede escribir?",
+    "yes": "Sí, lo aceptó",
+    "no": "No",
+    "date": "Fecha",
+    "remove": "Borrar",
+    "removeTitle": "¿Borrar esta petición?",
+    "removeBody": "Se borran su nombre, su correo y lo que aceptó. No se puede deshacer.",
+    "removed": "Petición borrada."
   }
 }

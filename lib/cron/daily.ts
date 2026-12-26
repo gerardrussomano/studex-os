@@ -6,6 +6,7 @@ import { tidyCalls } from "@/lib/calls/service";
 import { amsterdamParts, isoWeekday } from "@/lib/dates";
 import { sendDailyDigest, sendWeeklyDigest } from "@/lib/email/digest";
 import { env } from "@/lib/env";
+import { forgetGuideRequests } from "@/lib/guides/service";
 import { storeMissingPdfs } from "@/lib/invoices/issue";
 import { runRecurring } from "@/lib/invoices/recurring";
 import { sendOverdueReminders } from "@/lib/invoices/send";
@@ -40,6 +41,7 @@ export async function runDaily(now = new Date()) {
   await step("enquiry-retention", today, () => applyRetention(today));
   await step("office-chats", today, () => eraseOldChats());
   await step("quiz-emails", today, () => forgetQuizEmails(today));
+  await step("guide-requests", today, () => forgetGuideRequests(today));
   await step("invoice-pdfs", `${today}T${hour}`, () => storeMissingPdfs());
   await step("tidy-calls", `${today}T${hour}`, () => tidyCalls(now));
   await step("overdue-invoices", today, () => sendOverdueReminders(today));

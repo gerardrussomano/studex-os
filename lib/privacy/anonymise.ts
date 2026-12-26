@@ -15,6 +15,7 @@ import {
   fileVersions,
   folders,
   generatedDocuments,
+  guideRequests,
   invoiceLines,
   invoices,
   languageCertificates,
@@ -258,6 +259,12 @@ export async function anonymiseContact(
           .update(calls)
           .set({ [key]: null })
           .where(sql`lower(${col}) = lower(${locked.email})`);
+
+    // --- The free guides they asked for on the website
+    if (locked.email)
+      await tx
+        .delete(guideRequests)
+        .where(sql`lower(${guideRequests.email}) = lower(${locked.email})`);
 
     // --- Messages about them
     const bills = await tx

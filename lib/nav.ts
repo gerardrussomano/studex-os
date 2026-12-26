@@ -4,6 +4,7 @@ import {
   FileText,
   Folder,
   FolderKanban,
+  Globe,
   House,
   type LucideIcon,
   Receipt,
@@ -26,6 +27,7 @@ export interface NavItem {
     | "book"
     | "invoices"
     | "documents"
+    | "website"
     | "settings";
   icon: LucideIcon;
 }
@@ -41,6 +43,7 @@ export const NAV: NavItem[] = [
   { href: "/book", key: "book", icon: Receipt },
   { href: "/invoices", key: "invoices", icon: FileText },
   { href: "/documents", key: "documents", icon: Folder },
+  { href: "/website", key: "website", icon: Globe },
   { href: "/settings", key: "settings", icon: Settings },
 ];
 
