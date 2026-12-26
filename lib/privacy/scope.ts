@@ -8,6 +8,9 @@ import {
   emailLog,
   files,
   officeJobs,
+  quotes,
+  quoteSigners,
+  withdrawals,
   projects,
   studentDocuments,
   tasks,
@@ -91,6 +94,36 @@ export async function personScope(tx: Tx | typeof db, contactId: string) {
         inArray(files.entityType, ["contact", "project", "contract", "student_document", "task"]),
       ),
     );
+  // Contracts in their name, and those they signed as a guardian.
+  const signed = await tx
+    .select({ id: quoteSigners.quoteId })
+    .from(quoteSigners)
+    .where(eq(quoteSigners.contactId, contactId));
+  const contracts = await tx
+    .select()
+    .from(quotes)
+    .where(
+      and(
+        eq(quotes.flow, "contract"),
+        any(eq(quotes.customerContactId, contactId), among(quotes.id, idsOf(signed))),
+      ),
+    );
+  const contractFiles = contracts.length
+    ? await tx
+        .select()
+        .from(files)
+        .where(and(eq(files.entityType, "quote"), inArray(files.entityId, idsOf(contracts))))
+    : [];
+  const withdrawalRows = await tx
+    .select()
+    .from(withdrawals)
+    .where(
+      any(
+        among(withdrawals.quoteId, idsOf(contracts)),
+        contact.email ? sql`lower(${withdrawals.email}) = lower(${contact.email})` : undefined,
+        sql`false`,
+      ),
+    );
   const callRows = await tx.select().from(calls).where(eq(calls.contactId, contactId));
   return {
     contact,
@@ -105,6 +138,9 @@ export async function personScope(tx: Tx | typeof db, contactId: string) {
     hours,
     /** Deleted ones too: they are still stored. */
     files: fileRows,
+    contracts,
+    contractFiles,
+    withdrawals: withdrawalRows,
   };
 }
 /** Messages to the person, with a copy to them, or about their records. Not by name: others share it. */

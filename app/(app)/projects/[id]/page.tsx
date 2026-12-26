@@ -5,8 +5,11 @@ import { ReminderDialog } from "@/components/calendar/reminder-form";
 import { ActionButton } from "@/components/forms/action-button";
 import { Button } from "@/components/ui/button";
 import { LinkTabs } from "@/components/ui/link-tabs";
+import { Notice } from "@/components/ui/status";
+import { formatDateLong } from "@/lib/format";
 import { requireUser } from "@/lib/auth/session";
 import { i18n, titleOf } from "@/lib/i18n/server";
+import { projectHolds } from "@/lib/agreements/withdrawal";
 import { getProject } from "@/lib/projects/service";
 import { type Params, readParams } from "@/lib/ui/options";
 import { isUuid } from "@/lib/utils";
@@ -39,7 +42,8 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   const { id } = await params;
   const data = isUuid(id) ? await getProject(id) : null;
   if (!data) notFound();
-  const { t } = await i18n();
+  const [{ t, locale }, holds] = await Promise.all([i18n(), projectHolds([id])]);
+  const hold = holds.get(id);
   // University applications belong to a student; a Faro project for a company has none.
   const tabs = TABS.filter((x) => x !== "applications" || data.contact);
   const requested = (await readParams(searchParams)).tab;
@@ -75,6 +79,15 @@ export default async function ProjectPage({ params, searchParams }: Props) {
           </>
         }
       />
+      {hold ? (
+        <Notice
+          tone="warning"
+          className="mb-6"
+          title={t("agreements.hold", { date: formatDateLong(hold, locale) })}
+        >
+          {t("agreements.holdBody")}
+        </Notice>
+      ) : null}
       <LinkTabs
         label={t("projects.sections")}
         current={tab}

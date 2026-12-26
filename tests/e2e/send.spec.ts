@@ -131,6 +131,7 @@ test("a quote starts from the customer's page and goes out", async ({ page }) =>
   await expect(page.getByLabel("Cliente", { exact: true }).locator("option:checked")).toHaveText(
     aina,
   );
+  await page.getByLabel("Marca comercial").selectOption({ label: "Faro" });
   await page.getByLabel("Precio sin IVA").first().fill("500");
   await page.getByLabel("Descripción").first().fill(`Orientación ${uid()}`);
   await page.getByRole("button", { name: "Guardar borrador" }).click();
@@ -142,5 +143,5 @@ test("a quote starts from the customer's page and goes out", async ({ page }) =>
   await expect(dialog.getByLabel("Para")).toHaveValue("aina.mas@example.com");
   await dialog.getByRole("button", { name: /Enviar/ }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^STX-Q/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^FARO-Q/);
 });

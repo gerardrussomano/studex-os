@@ -36,6 +36,7 @@ export const companySchema = z
     vatNumber: optionalText(20)
       .transform((v) => (v ? normaliseVatNumber(v) : v))
       .refine((v) => v === null || isValidNlVatNumber(v), "validation.vat"),
+    vatNumberPending: z.boolean().default(false),
     addressLine1: optionalText(),
     addressLine2: optionalText(),
     postalCode: optionalText(20),

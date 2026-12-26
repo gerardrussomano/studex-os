@@ -98,13 +98,15 @@ test("a credit note undoes an invoice", async ({ page }) => {
 test("a quote is accepted by the customer and becomes an invoice", async ({ page, browser }) => {
   await signIn(page);
   await page.goto("/invoices/quotes/new");
+  // Studex signs contracts with private persons; Faro's quotes are accepted with a click.
+  await choose(page, "Marca comercial", "Faro");
   await choose(page, "Cliente", cust);
   await page.getByLabel("Precio sin IVA").first().fill("500");
   await page.getByLabel("Descripción").first().fill(`Orientación ${uid()}`);
   await page.getByRole("button", { name: "Guardar borrador" }).click();
   await expect(page.getByRole("heading", { name: "Borrador de presupuesto" })).toBeVisible();
   await confirm(page, "Marcar como enviado");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^STX-Q-/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^FARO-Q-/);
   const quote = page.url();
   const link = await page
     .getByRole("button", { name: "Copiar enlace para aceptar" })
@@ -157,7 +159,7 @@ test("a recurring invoice is paused and resumed; a service is added", async ({ p
   await page.getByRole("button", { name: "Añadir servicio" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel(/^Nombre \(Español\)/).fill(name);
-  await dialog.getByLabel("Precio sin IVA").fill("80");
+  await dialog.getByLabel("Precio", { exact: true }).fill("80");
   await dialog.getByRole("button", { name: /Guardar|Añadir/ }).click();
   await expect(page.getByRole("row", { name: new RegExp(name) })).toContainText("80 €");
 });

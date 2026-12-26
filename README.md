@@ -89,6 +89,16 @@ Calls booked on the Send page go to one shared "Studex" calendar with a Google M
 4. **Audience**: publish the app ("In production"). While it is in "Testing", Google ends the access after 7 days.
 5. In the app, Settings → **Google Calendar** → Connect, with a Google account both founders can sign in to: only that account can let a customer into the call. The page explains how to share the calendar with the other founder.
 
+### Contracts (Studex)
+
+A quote of a trade name with `contract_signing` (only Studex) to a private person is one PDF with the general conditions, signed online. Before the first one can go out:
+
+1. Settings → **Company**: registered name, legal form, address, KvK, email, phone and btw-id. A founder can tick that the btw-id is still pending.
+2. Settings → **General conditions**: check the Spanish draft against the original and put it into force. Other languages need their own text; without one, that language can't be sent.
+3. On studexconsulting.eu, link to `https://<domain>/desistir` (`?lang=es|ca|en|nl`). The law asks for a withdrawal function that is easy to find, and customers must be told where it is.
+
+The signed PDF, the signatures and the scans are private files. The rules and their reasons are in `docs/DECISIONS.md` (118 and on).
+
 ### Your data
 
 - **Full export:** Settings → Data and privacy downloads one ZIP with every table (JSON and CSV) and every stored version of every file.

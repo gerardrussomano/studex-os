@@ -78,7 +78,9 @@
     "cta": {
       "quote": "Ver y aceptar el presupuesto",
       "invoice": "Ver y pagar la factura",
-      "call": "Entrar en la llamada"
+      "call": "Entrar en la llamada",
+      "sign": "Leer y firmar",
+      "contract": "Ver el contrato"
     },
     "quote_sent": {
       "subject": "Presupuesto {number} de {tradeName}",
@@ -132,10 +134,146 @@
       "subject": "Recordatorio: el plazo termina el {deadline}",
       "body": "Hola, {name}:\n\nTe recordamos que el {deadline} termina el plazo para {step}.\n\nSi ya está hecho, dínoslo respondiendo a este correo. Si necesitas ayuda, dinos cuándo te va bien y lo vemos juntos.\n\nUn saludo,\n{tradeName}"
     },
-    "callTitle": "Llamada con {tradeName}"
+    "callTitle": "Llamada con {tradeName}",
+    "contract_sign": {
+      "subject": "Contrato {number} de {tradeName}: para firmar",
+      "body": "Hola, {name}:\n\nTe enviamos el presupuesto {number}, por un total de {total}, junto con las condiciones generales. Los tienes en un solo documento, también adjunto en PDF.\n\nLéelo con calma y fírmalo en línea con el botón de abajo, antes de que acabe el {validUntil}. El enlace es solo para ti: no lo compartas.\n\nSi tienes dudas, responde a este correo.\n\nUn saludo,\n{tradeName}"
+    },
+    "contract_signed": {
+      "subject": "Contrato {number} firmado",
+      "body": "Hola, {name}:\n\nEl contrato {number} ya está firmado por todos. Lo tienes adjunto en PDF: guárdalo.\n\nPuedes desistir sin dar motivos hasta el {withdrawUntil}, incluido. Para hacerlo, abre el enlace de abajo y pulsa «Desistir del contrato», o escríbenos.\n\nUn saludo,\n{tradeName}"
+    },
+    "withdrawal_receipt": {
+      "subject": "Hemos recibido tu desistimiento: {number}",
+      "body": "Hola, {name}:\n\nHemos recibido tu aviso de que desistes del contrato {number}. Llegó el {received}.\n\nLo revisamos y te escribimos con los siguientes pasos. Si te corresponde una devolución, la recibirás por el mismo medio de pago, como máximo 14 días después de tu aviso.\n\nUn saludo,\n{tradeName}"
+    }
   },
   "lines": {
     "projectHours": "{name}: horas de trabajo",
     "hours": "Horas de trabajo"
+  },
+  "contract": {
+    "title": "Contrato: presupuesto y condiciones",
+    "signedSuffix": "firmado",
+    "sections": {
+      "parties": "Quién contrata",
+      "service": "Qué incluye el servicio",
+      "price": "Precio y calendario de pagos",
+      "terms": "Condiciones generales",
+      "withdrawal": "Formulario de desistimiento",
+      "signatures": "Declaraciones y firmas"
+    },
+    "roles": {
+      "student": "Cliente",
+      "guardian": "Madre, padre o tutor legal",
+      "studex": "Por Studex"
+    },
+    "name": "Nombre",
+    "birth": "Fecha de nacimiento",
+    "address": "Dirección",
+    "email": "Correo",
+    "phone": "Teléfono",
+    "legalName": "Nombre registrado",
+    "legalForm": "Forma jurídica",
+    "vatPending": "pendiente de asignación",
+    "includes": "Incluye",
+    "excludes": "No incluye",
+    "finalPrice": "Precio final",
+    "totalFinal": "Total, con impuestos incluidos",
+    "vatInside": "Incluye {amount} de IVA ({rate} %)",
+    "schedule": "Calendario de pagos",
+    "payment": "Pago",
+    "moment": "Cuándo",
+    "paymentN": "Pago {n}",
+    "when": {
+      "start": "Al empezar",
+      "application_submitted": "Al enviar tu solicitud"
+    },
+    "termsVersion": "Versión {version}, de {date}.",
+    "signature": "Firma",
+    "statements": {
+      "terms": "He recibido el presupuesto, las condiciones generales y el formulario de desistimiento, y los acepto.",
+      "early": "Pido que Studex empiece a trabajar antes de que acaben los 14 días. Entiendo que, si desisto cuando ya ha empezado, pagaré la parte proporcional del trabajo hecho. También entiendo que pierdo el derecho a desistir cuando el servicio esté completado del todo.",
+      "guardian": "Como madre, padre o tutor legal, autorizo la contratación y me hago cargo de los pagos."
+    },
+    "proof": {
+      "typed": "Firmado por {name}",
+      "online": "Firma dibujada en línea",
+      "paper": "Firma en papel; se conserva la copia escaneada",
+      "confirmed": "Confirmado desde la aplicación de Studex",
+      "document": "Todas las firmas corresponden al documento enviado para firmar. Huella SHA-256: {hash}"
+    },
+    "invoiceLine": "{service} (contrato {number})"
+  },
+  "signPage": {
+    "title": "Contrato {number}",
+    "from": "De {name}",
+    "hello": "Hola, {name}:",
+    "intro": "Lee el documento completo antes de firmar. Tiene el presupuesto, las condiciones generales y el formulario de desistimiento. Puedes firmarlo hasta el {date}.",
+    "download": "Descargar el documento (PDF)",
+    "downloadSigned": "Descargar el contrato firmado (PDF)",
+    "summary": "Resumen",
+    "total": "Total, con impuestos incluidos",
+    "document": "Documento completo",
+    "signTitle": "Firmar",
+    "boxesHelp": "La casilla opcional puedes dejarla sin marcar.",
+    "optional": "Opcional",
+    "required": "Obligatoria",
+    "name": "Nombre y apellidos",
+    "nameHelp": "Escríbelo completo, como en el documento.",
+    "draw": "Dibuja tu firma",
+    "drawHelp": "Con el dedo o con el ratón, dentro del recuadro.",
+    "clear": "Borrar",
+    "submit": "Firmar y contratar con obligación de pago",
+    "sending": "Enviando…",
+    "signed": "Ya has firmado.",
+    "waiting": "Falta la firma de: {names}. Te enviaremos el contrato firmado cuando esté completo.",
+    "waitingUs": "Ya solo falta nuestra firma. Te enviaremos el contrato firmado por correo.",
+    "complete": "Contrato firmado por todos.",
+    "completeBody": "Se contrató el {date}.",
+    "until": "Puedes desistir sin dar motivos hasta el {date}, incluido.",
+    "hold": "No hemos empezado a trabajar: lo haremos a partir del {date}.",
+    "periodOver": "El plazo para desistir terminó el {date}.",
+    "withdrawn": "Contrato cancelado por desistimiento.",
+    "withdrawnBody": "Recibimos tu aviso el {at}.",
+    "revoked": "Este enlace ya no sirve. Puede que haya una versión nueva: mira tu correo o escríbenos.",
+    "expired": "Este enlace ha caducado. Escríbenos y te enviamos otro.",
+    "closed": "Este presupuesto ya no está disponible. Escríbenos si tienes dudas.",
+    "paper": "¿Prefieres firmar en papel? Descarga el documento, fírmalo y envíanoslo escaneado a {email}.",
+    "errors": {
+      "name": "Escribe tu nombre y apellidos.",
+      "signature": "Dibuja tu firma en el recuadro.",
+      "boxes": "Marca las casillas obligatorias.",
+      "changed": "El documento ha cambiado. Vuelve a cargar la página y léelo otra vez.",
+      "closed": "Ya no se puede firmar. Vuelve a cargar la página."
+    }
+  },
+  "withdraw": {
+    "button": "Desistir del contrato",
+    "title": "Desistir del contrato",
+    "intro": "Puedes desistir sin dar motivos durante los 14 días siguientes a contratar. No necesitas ninguna cuenta. Te enviaremos un acuse de recibo por correo.",
+    "publicIntro": "Rellena estos datos para comunicarnos que desistes de un contrato con nosotros. Puedes hacerlo sin dar motivos durante los 14 días siguientes a contratar. No necesitas ninguna cuenta.",
+    "name": "Nombre y apellidos",
+    "email": "Correo para el acuse de recibo",
+    "reference": "Número del contrato",
+    "referenceHelp": "Está arriba en el documento, por ejemplo STX-P-2027-0001. Si no lo tienes, escribe el servicio y la fecha.",
+    "next": "Continuar",
+    "reviewTitle": "Revisa y confirma",
+    "reviewBody": "Al confirmar, nos comunicas esto:",
+    "confirm": "Confirmar el desistimiento",
+    "back": "Volver",
+    "sending": "Enviando…",
+    "statement": "Comunico que desisto de mi contrato {reference}. Nombre: {name}. Correo: {email}.",
+    "done": "Hemos recibido tu desistimiento.",
+    "doneBody": "Lo recibimos el {at}. Te hemos enviado un acuse de recibo a {email}.",
+    "doneNoMail": "Lo recibimos el {at}. No hemos podido enviarte el correo: guarda esta página o descárgala.",
+    "late": "El plazo de 14 días terminó el {date}. Hemos anotado tu aviso y te escribiremos.",
+    "receiptTitle": "Acuse de recibo",
+    "receivedOn": "Recibido el {at}.",
+    "errors": {
+      "name": "Escribe tu nombre y apellidos.",
+      "email": "Escribe un correo válido.",
+      "reference": "Escribe el número del contrato o el servicio."
+    }
   }
 }

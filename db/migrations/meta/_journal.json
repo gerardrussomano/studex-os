@@ -120,6 +120,20 @@
       "when": 1798288732393,
       "tag": "0016_website",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798290373442,
+      "tag": "0017_contracts",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798290454357,
+      "tag": "0018_contract_locks",
+      "breakpoints": true
     }
   ]
 }

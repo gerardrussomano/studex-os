@@ -33,14 +33,26 @@ export async function updateCompanyAction(input: unknown): Promise<ActionResult>
       };
     }
   }
+  const { vatNumberPending, ...rest } = v;
   const values = {
-    ...v,
+    ...rest,
     soleProprietorUserId: v.legalForm === "vof" ? null : v.soleProprietorUserId,
   };
+  const pending = vatNumberPending && !v.vatNumber;
   await db.transaction(async (tx) => {
     const [before] = await tx.select().from(company).where(eq(company.id, 1));
+    // Who said we don't have a btw-id yet, and when. Saving again doesn't change that.
+    const mark = !pending
+      ? { vatNumberPendingBy: null, vatNumberPendingAt: null }
+      : before?.vatNumberPendingBy
+        ? {}
+        : { vatNumberPendingBy: user.id, vatNumberPendingAt: new Date() };
     if (before) {
-      const [after] = await tx.update(company).set(values).where(eq(company.id, 1)).returning();
+      const [after] = await tx
+        .update(company)
+        .set({ ...values, ...mark })
+        .where(eq(company.id, 1))
+        .returning();
       await recordAudit(
         { userId: user.id, action: "update", entityType: "company", entityId: 1, before, after },
         tx,
@@ -48,7 +60,7 @@ export async function updateCompanyAction(input: unknown): Promise<ActionResult>
     } else {
       const [after] = await tx
         .insert(company)
-        .values({ id: 1, ...values })
+        .values({ id: 1, ...values, ...mark })
         .returning();
       await recordAudit(
         { userId: user.id, action: "create", entityType: "company", entityId: 1, after },

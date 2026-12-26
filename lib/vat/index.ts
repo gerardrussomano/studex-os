@@ -13,7 +13,7 @@ export const VAT_CODES = [
 export type VatCode = (typeof VAT_CODES)[number];
 
 /** n / d rounded half away from zero, in integers. */
-function divRound(n: number, d: number): number {
+export function divRound(n: number, d: number): number {
   const abs = Math.abs(n);
   const q = Math.floor(abs / d);
   const r = abs - q * d;

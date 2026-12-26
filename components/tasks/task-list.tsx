@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ActionCheckbox } from "@/components/forms/action-checkbox";
 import { setTaskStatusAction } from "@/app/(app)/tasks/actions";
+import { projectHolds } from "@/lib/agreements/withdrawal";
 import { formatDateShort, todayInAmsterdam } from "@/lib/format";
 import { i18n } from "@/lib/i18n/server";
 import type { TaskRow } from "@/lib/tasks/service";
@@ -16,11 +17,16 @@ export async function TaskList({
 }) {
   const { t, locale } = await i18n();
   const today = todayInAmsterdam();
+  const holds = await projectHolds(
+    tasks.flatMap((x) => (x.projectId && x.status !== "done" ? [x.projectId] : [])),
+    today,
+  );
   return (
     <ul className="border-t border-line">
       {tasks.map((x) => {
         const done = x.status === "done";
         const overdue = !done && x.dueDate !== null && x.dueDate < today;
+        const hold = done || !x.projectId ? undefined : holds.get(x.projectId);
         const meta = [
           showProject ? (x.projectName ?? x.customer) : null,
           x.priority === "urgent" || x.priority === "high"
@@ -53,6 +59,11 @@ export async function TaskList({
               >
                 {x.title}
               </Link>
+              {hold ? (
+                <p className="text-sm font-semibold text-status-warning">
+                  {t("agreements.hold", { date: formatDateShort(hold, locale) })}
+                </p>
+              ) : null}
               {meta.length ? <p className="text-sm text-text">{meta.join(" · ")}</p> : null}
             </div>
             <div className="shrink-0 text-right text-sm">

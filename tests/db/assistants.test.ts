@@ -423,6 +423,31 @@ describe("working", () => {
     const [invoice] = await db.select().from(s.invoices).where(eq(s.invoices.id, i));
     expect(quote).toMatchObject({ status: "draft", number: null, createdBy: me.userId });
     expect(invoice).toMatchObject({ status: "draft", number: null, totalInclCents: 12161 });
+    // Trade names that sign contracts: the answer says what a founder still has to complete.
+    await db.update(s.tradeNames).set({ contractSigning: true }).where(eq(s.tradeNames.id, tn));
+    const contract = await ok("draft_quote", {
+      ...doc,
+      pricesIncludeVat: true,
+      lines: [{ ...doc.lines[0], unitPrice: 690 }],
+      includes: "Una sesión",
+      payments: [
+        { label: "Primero", amount: 200, when: "start" },
+        { label: "Segundo", amount: 490, when: "date", date: "2027-03-01" },
+      ],
+    });
+    expect(contract).toMatchObject({ signedAsContract: true, status: "draft, not sent" });
+    expect(contract.missingBeforeItCanBeSent).toContain("terms");
+    const parts = await db
+      .select()
+      .from(s.quotePayments)
+      .where(eq(s.quotePayments.quoteId, contract.id));
+    expect(parts.map((x) => x.amountCents).sort()).toEqual([20000, 49000]);
+    const wrong = await call("draft_quote", {
+      ...doc,
+      payments: [{ label: "Uno", amount: 1, when: "start" }],
+    });
+    expect(wrong).toMatchObject({ ok: false });
+    await db.update(s.tradeNames).set({ contractSigning: false }).where(eq(s.tradeNames.id, tn));
   });
 
   it.each([

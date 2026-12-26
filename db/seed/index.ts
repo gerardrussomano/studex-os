@@ -15,10 +15,12 @@
 import "dotenv/config";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import * as schema from "../schema";
 import { settingsDefaults } from "../../lib/settings/schema";
 import { DEFAULT_TAX_RULES } from "../../lib/tax-calendar/default-rules";
+import { STUDEX_PLANS } from "./plans-studex";
+import { TERMS_STUDEX_ES, WITHDRAWAL_FORM_STUDEX_ES } from "./terms-studex-es";
 import { parseAllowList } from "../../lib/auth/allow-list";
 
 const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
@@ -99,6 +101,7 @@ async function main() {
         en: "Thank you for trusting Studex. By students, for students.",
         nl: "Bedankt voor je vertrouwen in Studex.",
       },
+      contractSigning: true,
       sortOrder: 0,
     },
     {
@@ -187,6 +190,35 @@ async function main() {
       isFreeCall: true,
     })
     .onConflictDoNothing();
+
+  // 8. The plans on studexconsulting.eu, unless somebody already added them by hand
+  const own = await db
+    .select()
+    .from(schema.services)
+    .where(eq(schema.services.tradeNameId, studex.id));
+  for (const [i, p] of STUDEX_PLANS.entries())
+    if (!own.some((s) => s.code === p.code || s.name.es?.trim() === p.name.es))
+      await db
+        .insert(schema.services)
+        .values({ ...p, tradeNameId: studex.id, unit: "fixed", sortOrder: 10 + i })
+        .onConflictDoNothing();
+
+  // 9. Studex's own general conditions in Spanish, as a draft: a founder puts them into force
+  const [terms] = await db
+    .select()
+    .from(schema.termsVersions)
+    .where(
+      and(eq(schema.termsVersions.tradeNameId, studex.id), eq(schema.termsVersions.language, "es")),
+    );
+  if (!terms)
+    await db.insert(schema.termsVersions).values({
+      tradeNameId: studex.id,
+      language: "es",
+      version: 1,
+      versionDate: new Date().toISOString().slice(0, 10),
+      body: TERMS_STUDEX_ES,
+      withdrawalForm: WITHDRAWAL_FORM_STUDEX_ES,
+    });
 
   console.log(
     `seed: ok${foundationOnly ? " (foundation only)" : ""} (${userIds.length} users, ${tns.length} trade names)`,

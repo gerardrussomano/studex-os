@@ -15,21 +15,34 @@ import { customerKey, customerRef } from "./service";
 
 const quantity = (q: string) => String(Number(q)).replace(".", ",");
 
+type StoredLine = Pick<typeof invoiceLines.$inferSelect, "unitPriceInclCents">;
+/** Whether the prices were typed with VAT included. */
+export const inclPrices = (lines: StoredLine[]) =>
+  lines.length > 0 && lines.every((l) => l.unitPriceInclCents !== null);
+
 /** Lines as the form edits them. Ids are kept so that hours stay linked. */
 export const lineDefaults = (
   lines: Pick<
     typeof invoiceLines.$inferSelect,
-    "id" | "serviceId" | "description" | "quantity" | "unitPriceCents" | "vatCode"
+    | "id"
+    | "serviceId"
+    | "description"
+    | "quantity"
+    | "unitPriceCents"
+    | "unitPriceInclCents"
+    | "vatCode"
   >[],
-) =>
-  lines.map((l) => ({
+) => {
+  const incl = inclPrices(lines);
+  return lines.map((l) => ({
     id: l.id,
     serviceId: l.serviceId ?? "",
     description: l.description,
     quantity: quantity(l.quantity),
-    unitPriceCents: moneyInput(l.unitPriceCents),
+    unitPriceCents: moneyInput(incl ? l.unitPriceInclCents : l.unitPriceCents),
     vatCode: l.vatCode,
   }));
+};
 
 /** A new document, already filled in when it starts from ?project= or ?customer=. */
 export async function newDocumentDefaults(p: Params, brand: BrandFilter, toPayer: boolean) {
@@ -65,6 +78,7 @@ export async function newDocumentDefaults(p: Params, brand: BrandFilter, toPayer
     projectId: row?.project.id ?? "",
     paymentTermsDays: String(tradeName?.paymentTermsDays ?? 14),
     notes: "",
+    pricesIncludeVat: false,
     ...(row
       ? {
           lines: [

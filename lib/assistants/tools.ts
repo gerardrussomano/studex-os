@@ -8,10 +8,13 @@ import {
   organisations,
   projects,
   projectTemplates,
+  quotes,
   services,
   tasks,
   tradeNames,
 } from "@/db/schema";
+import { draftAgreement } from "@/lib/agreements/model";
+import { PAYMENT_TRIGGERS } from "@/lib/agreements/schedule";
 import { getTeam } from "@/lib/auth/session";
 import { PAYMENT_METHODS } from "@/lib/book/constants";
 import { saveExpense } from "@/lib/book/expenses";
@@ -242,7 +245,7 @@ const contactFields = {
 const documentLine = z.strictObject({
   description: z.string().max(1000),
   quantity: z.number().min(-100_000).max(100_000).describe("At most three decimals"),
-  unitPrice: euros("Price per unit, excluding VAT"),
+  unitPrice: euros("Price per unit, excluding VAT (unless pricesIncludeVat is true)"),
   serviceId: id("the service (get_options)").optional(),
   vatCode: z
     .enum(VAT_CODES)
@@ -257,6 +260,17 @@ const documentFields = {
   notes: z.string().max(2000).describe("Text shown to the customer below the lines").optional(),
   lines: z.array(documentLine).min(1).max(60),
 };
+/** For quotes that are signed as a contract: what a founder still has to complete. */
+async function agreementState(id: string) {
+  const [q] = await db.select().from(quotes).where(eq(quotes.id, id));
+  if (q.flow !== "contract") return { signedAsContract: false };
+  const { blockers, minor } = await draftAgreement(db, q, todayInAmsterdam());
+  return {
+    signedAsContract: true,
+    needsGuardianSignature: minor,
+    missingBeforeItCanBeSent: blockers.map((b) => b.key),
+  };
+}
 async function documentValues(v: {
   tradeNameId: string;
   customer: string;
@@ -315,6 +329,8 @@ export const TOOLS: Tool[] = [
             name: localText(s.name, "es"),
             tradeNameId: s.tradeNameId,
             vatCode: s.vatCode,
+            price: s.priceCents / 100,
+            priceIncludesVat: s.priceIncludesVat,
           })),
           projectTemplates: templates.map((x) => ({
             id: x.id,
@@ -949,15 +965,66 @@ export const TOOLS: Tool[] = [
       ...documentFields,
       validUntil: day("Valid until; 30 days if left out").optional(),
       introText: z.string().max(2000).describe("Text above the lines").optional(),
+      pricesIncludeVat: z
+        .boolean()
+        .describe(
+          "True when the unit prices are final prices, VAT included. Private persons are quoted final prices",
+        )
+        .optional(),
+      includes: z
+        .string()
+        .max(5000)
+        .describe(
+          "Contracts only: what the service includes, one item per line. Left out: the catalogue's text",
+        )
+        .optional(),
+      excludes: z
+        .string()
+        .max(5000)
+        .describe("Contracts only: what it does not include")
+        .optional(),
+      guardianContactId: id(
+        "the parent or legal guardian who also signs when the student is a minor; left out: whoever pays for the student",
+      ).optional(),
+      payments: z
+        .array(
+          z.strictObject({
+            label: z.string().max(120),
+            amount: euros("Amount of this payment, VAT included"),
+            when: z.enum(PAYMENT_TRIGGERS),
+            date: day("Only when `when` is date").optional(),
+            milestone: z.string().max(200).describe("Only when `when` is other").optional(),
+          }),
+        )
+        .max(24)
+        .describe(
+          "Contracts only. Must add up to the total. Left out: half at the start, half when the application is sent",
+        )
+        .optional(),
     }),
     run: async (v, me) => {
       await tradeName(v.tradeNameId);
       const values = check(quoteSchema, {
         ...(await documentValues(v)),
         validUntil: v.validUntil ?? addDays(todayInAmsterdam(), 30),
+        pricesIncludeVat: v.pricesIncludeVat ?? false,
+        includesText: v.includes,
+        excludesText: v.excludes,
+        guardianContactId: v.guardianContactId,
+        payments: v.payments?.map((p) => ({
+          label: p.label,
+          amountCents: String(p.amount),
+          trigger: p.when,
+          dueDate: p.date ?? "",
+          milestone: p.milestone ?? "",
+        })),
       });
       const newId = await saveQuote(values, me.userId);
-      return saved(`/invoices/quotes/${newId}`, { id: newId, status: "draft, not sent" });
+      return saved(`/invoices/quotes/${newId}`, {
+        id: newId,
+        status: "draft, not sent",
+        ...(await agreementState(newId)),
+      });
     },
   }),
   tool({

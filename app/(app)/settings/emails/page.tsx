@@ -10,6 +10,7 @@ import { DOC_LOCALES } from "@/lib/crm/constants";
 import { listOwnTemplates } from "@/lib/email/own-templates";
 import {
   CALL_KEYS,
+  CONTRACT_KEYS,
   DOCUMENT_KEYS,
   GENERAL_KEYS,
   HAND_FILLED,
@@ -34,7 +35,7 @@ import {
 export const generateMetadata = pageTitle("settings.nav.emails");
 
 const GROUPS = {
-  documents: [...DOCUMENT_KEYS, ...OVERDUE_KEYS],
+  documents: [...DOCUMENT_KEYS, ...CONTRACT_KEYS, ...OVERDUE_KEYS],
   calls: CALL_KEYS,
   general: GENERAL_KEYS,
 } satisfies Record<string, readonly TemplateKey[]>;

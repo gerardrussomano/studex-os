@@ -168,7 +168,8 @@
       "emails": "Correos a clientes",
       "data": "Datos y privacidad",
       "assistants": "Asistentes",
-      "calendar": "Google Calendar"
+      "calendar": "Google Calendar",
+      "terms": "Condiciones generales"
     },
     "company": {
       "title": "Datos de la empresa",
@@ -198,7 +199,9 @@
       "startDate": "Fecha de inicio",
       "startDateHelp": "Inicio en la KvK. El primer periodo de IVA empieza aquí.",
       "missingForInvoices": "Faltan datos obligatorios para facturar: {fields}.",
-      "complete": "Datos completos para facturar."
+      "complete": "Datos completos para facturar.",
+      "vatPending": "Todavía no tenemos el btw-id",
+      "vatPendingHelp": "Con esto marcado se pueden enviar contratos sin él. El documento dirá que está pendiente."
     },
     "legalForms": {
       "eenmanszaak": "Eenmanszaak (autónomo)",
@@ -1113,7 +1116,12 @@
       "invoice_paid": "Factura pagada, {channel}",
       "digest_daily": "Resumen de cada mañana, {channel}",
       "digest_weekly": "Resumen de finanzas de los lunes, {channel}",
-      "invoice_recurring": "Factura recurrente, {channel}"
+      "invoice_recurring": "Factura recurrente, {channel}",
+      "contract_signed": "Firma en un contrato, {channel}",
+      "contract_completed": "Contrato completo, {channel}",
+      "contract_withdrawn": "Desistimiento, {channel}",
+      "contract_invoice": "Factura de un contrato, {channel}",
+      "contract_refund": "Devolución pendiente, {channel}"
     },
     "types": {
       "task_delegated": {
@@ -1175,6 +1183,42 @@
       "invoice_refunded": {
         "title": "Dinero devuelto de la factura {number}",
         "body": "Se han devuelto {amount}. Revisa la factura."
+      },
+      "contract_signed_waiting": {
+        "title": "{name} ha firmado el contrato {number}",
+        "body": "Todavía falta: {missing}."
+      },
+      "contract_signed_ours": {
+        "title": "{name} ha firmado el contrato {number}",
+        "body": "Solo falta la firma de Studex."
+      },
+      "contract_completed": {
+        "title": "Contrato {number} completo: {name}",
+        "body": "Lo han firmado todos. Mira desde cuándo se puede empezar."
+      },
+      "contract_withdrawn": {
+        "title": "{name} desiste del contrato {number}",
+        "body": "Decidid el importe y haced la devolución como máximo el {date}."
+      },
+      "contract_withdrawn_late": {
+        "title": "{name} desiste del contrato {number}, fuera de plazo",
+        "body": "Decidid si lo aceptáis y contestad al cliente."
+      },
+      "contract_withdrawn_unknown": {
+        "title": "{name} desiste de un contrato",
+        "body": "Llegó por la página pública. Comprobad de qué contrato es. Si toca devolver dinero, como máximo el {date}."
+      },
+      "contract_invoice": {
+        "title": "Borrador de factura preparado: {name}",
+        "body": "Ha llegado un pago del contrato {number}. Revisa el borrador y emítelo."
+      },
+      "contract_refund": {
+        "title": "Falta una devolución: {name}",
+        "body": "Contrato {number}. El último día es el {date}."
+      },
+      "contract_refund_late": {
+        "title": "Devolución fuera de plazo: {name}",
+        "body": "Contrato {number}. Había que devolver el dinero como máximo el {date}."
       }
     }
   },
@@ -1654,7 +1698,8 @@
       "quotes": "Presupuestos",
       "recurring": "Recurrentes",
       "hours": "Horas por facturar",
-      "services": "Servicios"
+      "services": "Servicios",
+      "withdrawals": "Desistimientos"
     },
     "zipName": "facturas",
     "exportPdfs": "Descargar todos los PDF de un período",
@@ -1756,7 +1801,8 @@
       "subtotal": "Base imponible",
       "vat": "IVA {rate} %",
       "total": "Total",
-      "kor": "Sin IVA: se aplica la KOR."
+      "kor": "Sin IVA: se aplica la KOR.",
+      "payments": "Suma de los pagos"
     },
     "exclVat": "Precio sin IVA",
     "fields": {
@@ -1792,7 +1838,19 @@
       "subject": "Asunto",
       "body": "Texto",
       "kind": "Tipo",
-      "unit": "Se cobra"
+      "unit": "Se cobra",
+      "pricesIncludeVat": "Los precios incluyen el IVA",
+      "priceIncl": "Precio con IVA",
+      "servicePrice": "Precio",
+      "includes": "Qué incluye el servicio",
+      "excludes": "Qué no incluye",
+      "guardian": "Madre, padre o tutor legal",
+      "payments": "Calendario de pagos",
+      "paymentLabel": "Pago",
+      "paymentAmount": "Importe con IVA",
+      "paymentWhen": "Cuándo",
+      "paymentDate": "Fecha",
+      "paymentMilestone": "Hito"
     },
     "intervals": {
       "monthly": "Cada mes",
@@ -1831,7 +1889,10 @@
       "accepted": "Aceptado",
       "converted": "Facturado",
       "rejected": "Rechazado",
-      "expired": "Caducado"
+      "expired": "Caducado",
+      "viewed": "Visto",
+      "partially_signed": "Firmado en parte",
+      "withdrawn": "Desistido"
     },
     "recurringLead": "Facturas que se repiten, como un mantenimiento mensual.",
     "newRecurring": "Crear factura recurrente",
@@ -1930,7 +1991,10 @@
     "issuedAndSent": "Emitida y enviada al cliente.",
     "issuedNotSent": "Está emitida, pero el correo no ha salido. Comprueba la dirección y envíala otra vez.",
     "numberLater": "[número]",
-    "gapsOnSending": "Lo que va entre llaves se rellena al enviar."
+    "gapsOnSending": "Lo que va entre llaves se rellena al enviar.",
+    "pricesIncludeVatHelp": "El total será exactamente la suma de estos precios, sea cual sea el IVA.",
+    "servicePriceIncl": "El precio ya incluye el IVA",
+    "inclVat": "Precio con IVA"
   },
   "quotes": {
     "errors": {
@@ -1963,7 +2027,10 @@
       "call_followup": "Resumen de la llamada",
       "missing_documents": "Faltan documentos",
       "welcome": "Bienvenida",
-      "deadline_reminder": "Recordatorio de plazo"
+      "deadline_reminder": "Recordatorio de plazo",
+      "contract_sign": "Contrato para firmar",
+      "contract_signed": "Contrato firmado",
+      "withdrawal_receipt": "Acuse de desistimiento"
     },
     "groups": {
       "documents": "Facturas",
@@ -1997,7 +2064,8 @@
     "errors": {
       "drafts": "Antes elimina sus borradores y cierra los presupuestos abiertos.",
       "unpaid": "Tiene facturas pendientes. Podrás anonimizar sus datos cuando estén cobradas o abonadas.",
-      "recurring": "Antes termina sus facturas recurrentes."
+      "recurring": "Antes termina sus facturas recurrentes.",
+      "refund": "Tiene una devolución por desistimiento sin cerrar."
     },
     "title": "Datos personales",
     "body": "Descarga una copia de todo lo que guardamos de esta persona o anonimiza su ficha si pide que borremos sus datos.",
@@ -2571,5 +2639,216 @@
     "removeTitle": "¿Borrar esta petición?",
     "removeBody": "Se borran su nombre, su correo y lo que aceptó. No se puede deshacer.",
     "removed": "Petición borrada."
+  },
+  "agreements": {
+    "form": {
+      "title": "Contrato",
+      "help": "Este presupuesto se envía junto con las condiciones generales y se firma en línea.",
+      "listHelp": "Un punto por línea. Sale tal cual en el contrato.",
+      "guardianHelp": "Solo hace falta si el estudiante es menor de edad.",
+      "payer": "Quien paga por el estudiante",
+      "paymentsHelp": "La suma tiene que ser igual que el total. Si lo dejas vacío: 50 % al empezar y 50 % al enviar la solicitud.",
+      "addPayment": "Añadir pago"
+    },
+    "triggers": {
+      "start": "Al empezar",
+      "application_submitted": "Al enviar la solicitud",
+      "date": "En una fecha",
+      "other": "Otro hito"
+    },
+    "problems": {
+      "legalName": "Falta el nombre registrado de la empresa.",
+      "legalForm": "Falta la forma jurídica.",
+      "address": "Falta la dirección de la empresa.",
+      "kvkNumber": "Falta el número de KvK.",
+      "vatNumber": "Falta el btw-id. Si todavía no lo tenéis, un fundador puede marcarlo en Ajustes, Empresa.",
+      "companyEmail": "Falta el correo de contacto de la empresa.",
+      "companyPhone": "Falta el teléfono de la empresa.",
+      "personName": "Faltan los apellidos de {name}.",
+      "personEmail": "Falta el correo de {name}.",
+      "personAddress": "Falta la dirección completa de {name}.",
+      "birth": "Falta la fecha de nacimiento de {name}. Hace falta para saber si es menor de edad.",
+      "guardian": "{name} es menor de edad: falta su madre, padre o tutor legal.",
+      "guardianMinor": "{name} es menor de edad y no puede firmar como tutor.",
+      "sameEmail": "El estudiante y su tutor tienen el mismo correo. Cada uno necesita el suyo para firmar.",
+      "free": "El total es de 0 €. No hay nada que contratar con obligación de pago.",
+      "includes": "Falta decir qué incluye el servicio.",
+      "validUntil": "La fecha de validez falta o ya ha pasado.",
+      "payments": "El calendario de pagos no suma el total.",
+      "terms": "No hay condiciones generales vigentes en este idioma: {lang}.",
+      "gaps": "Quedan huecos por rellenar: {gaps}.",
+      "customerName": "Falta el nombre del cliente.",
+      "customerAddress": "Falta la dirección completa del cliente.",
+      "customerVat": "La inversión del sujeto pasivo exige el número de IVA del cliente en la UE.",
+      "lines": "No tiene ninguna línea.",
+      "total": "El total tiene que ser mayor que cero.",
+      "korText": "Falta la frase de exención de la KOR en el idioma del documento.",
+      "reverseText": "Falta la frase de inversión del sujeto pasivo en el idioma del documento.",
+      "exemptText": "Falta la frase de exención en el idioma del documento."
+    },
+    "errors": {
+      "notContract": "Este presupuesto no se firma como contrato.",
+      "blocked": "Todavía falta información para enviarlo a firmar.",
+      "alreadySigned": "Esa persona ya ha firmado.",
+      "paperDate": "La fecha no puede ser anterior al envío ni futura.",
+      "notReady": "Todavía faltan firmas.",
+      "toSign": "Este presupuesto se envía para firmarlo, no para aceptarlo con un clic.",
+      "perPayment": "En un contrato, la factura se prepara desde cada pago.",
+      "paymentsTotal": "Los pagos suman {sum} y el total es {total}.",
+      "guardian": "Elige a otra persona: el tutor no puede ser el propio estudiante.",
+      "future": "La fecha no puede ser futura.",
+      "alreadyWithdrawn": "Ese contrato ya tiene un desistimiento.",
+      "refunded": "Ya consta como devuelto.",
+      "noAmount": "Antes decide el importe.",
+      "whoSigned": "Marca quién ha firmado el papel.",
+      "noScan": "Elige el documento firmado."
+    },
+    "roles": {
+      "student": "Estudiante",
+      "guardian": "Madre, padre o tutor legal",
+      "studex": "Studex"
+    },
+    "methods": {
+      "online": "En línea, con firma dibujada",
+      "paper": "En papel, con el documento subido",
+      "app": "Confirmada desde esta aplicación"
+    },
+    "title": "Presupuesto y contrato",
+    "contracts": "Contratos",
+    "send": "Enviar a firmar",
+    "sendConfirm": "Cada persona recibe su propio enlace: {people}. Al enviarlo recibe su número y ya no se puede cambiar.",
+    "sent": "Enviado a firmar.",
+    "sentPartly": "Está enviado, pero algún correo no ha salido. Vuelve a enviar el enlace.",
+    "linkSent": "Enlace nuevo enviado. El anterior ya no funciona.",
+    "linkMade": "Enlace nuevo creado. El anterior ya no funciona.",
+    "linksCancelled": "Enlaces anulados.",
+    "completed": "Contrato completo. Cada firmante tiene su copia por correo.",
+    "completedNotSent": "Alguna copia no ha salido por correo. Vuelve a enviarlas desde esta página.",
+    "copiesSent": "Copias enviadas.",
+    "newVersion": "Crear versión nueva",
+    "newVersionConfirm": "Los enlaces de esta versión dejan de funcionar ahora mismo, y las firmas que ya tenga no valen para la nueva.",
+    "newVersionSigned": "Este contrato sigue vigente hasta que todos firmen el nuevo.",
+    "signUs": "Firmar por Studex",
+    "signUsConfirm": "Firmas como {name}. Con esta firma el contrato queda completo y empiezan los 14 días de desistimiento.",
+    "signUsNotOwner": "Firmas como {name}. En Ajustes consta {owner} como titular de la eenmanszaak: firma solo si tienes su autorización. El contrato queda completo y empiezan los 14 días de desistimiento.",
+    "hold": "No empezar hasta el {date}",
+    "holdBody": "El cliente no ha pedido empezar antes de que acabe su plazo de desistimiento. Si trabajáis antes y desiste, no os debe nada.",
+    "replaces": "Sustituye al contrato {number} cuando todos lo hayan firmado.",
+    "missing": "Antes de enviarlo a firmar falta esto:",
+    "askBirth": "Añadir fecha de nacimiento",
+    "askBirthHelp": "Si es menor de 18 años, también tiene que firmar su madre, padre o tutor legal.",
+    "readyToSend": "Está todo. Léelo entero antes de enviarlo a firmar.",
+    "incomplete": "El contrato no está completo",
+    "missingSignatures": "Falta la firma de: {names}.",
+    "ours": "Studex",
+    "complete": "El contrato está completo",
+    "concluded": "Firmado por todos el {date}. El cliente puede desistir hasta el {until}, ese día incluido.",
+    "signatures": "Firmas",
+    "cancelLinks": "Anular enlaces",
+    "cancelConfirm": "Los enlaces para firmar dejan de funcionar. Puedes enviar otros después.",
+    "resend": "Enviar enlace nuevo",
+    "resendConfirm": "Sale un correo a {email}. El enlace anterior deja de funcionar.",
+    "sendCopies": "Enviar copias otra vez",
+    "copiesConfirm": "El PDF firmado sale por correo a todos los firmantes.",
+    "pdfSent": "PDF enviado",
+    "pdfSigned": "PDF firmado",
+    "readHere": "Leer el documento aquí",
+    "proof": "Prueba de las firmas",
+    "proofHelp": "Quién firmó, cuándo, qué aceptó y la huella del PDF que tenía delante. No guardamos la dirección IP.",
+    "termsUsed": "Condiciones generales",
+    "hashSent": "SHA-256 del PDF enviado",
+    "hashSigned": "SHA-256 del PDF firmado",
+    "role": "Firma como",
+    "email": "Correo",
+    "when": "Fecha y hora",
+    "how": "Cómo",
+    "boxes": "Casillas",
+    "concludedOn": "Contratado",
+    "withdrawUntil": "Puede desistir hasta",
+    "early": "Ha pedido empezar antes",
+    "markSent": "Marcar como enviado",
+    "markSentConfirm": "Recibe su número y ya no se puede cambiar. No sale ningún correo: descarga el PDF para firmarlo en papel o crea un enlace para cada persona.",
+    "payments": "Calendario de pagos",
+    "paymentsNote": "El borrador de cada factura se prepara cuando llega su momento. Nada se emite ni se envía solo.",
+    "paymentEarly": "El cliente no ha pedido empezar antes del {date}. ¿Preparar ya el borrador?",
+    "paymentConfirm": "Se prepara un borrador de factura por este pago. No se emite ni se envía.",
+    "applicationSent": "Solicitud enviada: preparar factura",
+    "paymentDraft": "Preparar factura",
+    "withdrawal": "Desistimiento",
+    "late": "Ha llegado fuera de plazo. Decidid vosotros si lo aceptáis.",
+    "receivedAt": "Recibido",
+    "by": "Quién",
+    "receipt": "Acuse de recibo",
+    "receiptFailed": "No ha salido. Envíalo tú por correo.",
+    "paid": "Ha pagado",
+    "refundBy": "Devolver como máximo el",
+    "refundAmount": "Importe que devolvemos",
+    "undecided": "Sin decidir",
+    "refundedOn": "Devuelto",
+    "refundEarly": "Pidió empezar antes: podéis descontar la parte proporcional del trabajo hecho.",
+    "refundHelp": "No pidió empezar antes: se devuelve todo lo que ha pagado.",
+    "decide": "Decidir importe",
+    "decideHelp": "La aplicación no devuelve dinero. Haz tú la transferencia, por el mismo medio con el que pagó.",
+    "markRefunded": "Marcar como devuelto",
+    "refundedConfirm": "Hazlo cuando el dinero ya haya salido.",
+    "recordHelp": "Si el cliente os lo ha dicho por correo, carta o teléfono, anótalo aquí.",
+    "record": "Registrar desistimiento",
+    "recordBody": "El cliente recibe un acuse por correo con la fecha en que os llegó.",
+    "receivedOn": "Día en que nos llegó",
+    "signedAt": "Firmado el {at}",
+    "seenAt": "Visto el {at}",
+    "notSeen": "Sin abrir",
+    "newLink": "Copiar un enlace nuevo",
+    "newLinkHelp": "El enlace anterior ya no funciona. Este solo se muestra ahora: cópialo y mándaselo solo a esa persona.",
+    "link": "Enlace privado",
+    "copy": "Copiar enlace",
+    "paper": "Subir firmado a mano",
+    "paperHelp": "Para quien haya imprimido el PDF que enviamos y lo haya firmado en papel.",
+    "scan": "Documento firmado",
+    "scanHelp": "PDF, JPG o PNG.",
+    "whoSigned": "Quién lo ha firmado",
+    "signedOn": "Fecha de la firma",
+    "paperEarly": "En el papel ha marcado que empecemos antes de los 14 días",
+    "paperSave": "Guardar",
+    "paperSaved": "Documento firmado guardado.",
+    "withdrawalsLead": "Clientes que han desistido, y hasta cuándo hay que devolverles el dinero.",
+    "contract": "Contrato",
+    "match": "Elegir contrato",
+    "matchHelp": "Llegó por la página pública. Comprueba los datos antes de elegir.",
+    "refunded": "Devuelto",
+    "noWithdrawals": "Nadie ha desistido.",
+    "noWithdrawalsBody": "Si pasa, os avisamos y aparecerá aquí."
+  },
+  "terms": {
+    "title": "Condiciones generales",
+    "intro": "Van dentro de cada contrato, enteras. Una versión que ya se ha enviado a un cliente no se puede cambiar: se crea otra.",
+    "language": "Idioma",
+    "noneActive": "{name} no tiene condiciones vigentes en este idioma: {language}. No se puede enviar ningún contrato a firmar en él.",
+    "noneNeeded": "{name} no tiene condiciones propias en este idioma: {language}. Sus presupuestos siguen como hasta ahora.",
+    "versions": "Versiones",
+    "version": "Versión {version}",
+    "versionOf": "Versión {version}, {date}",
+    "sent": "Enviada a clientes",
+    "gapsTitle": "Huecos que la aplicación no sabe rellenar",
+    "activate": "Poner en vigor",
+    "activateConfirm": "Los contratos que envíes desde ahora llevarán esta versión. La que está vigente se archiva.",
+    "archive": "Archivar",
+    "archiveConfirm": "Sin una versión vigente no se pueden enviar contratos en este idioma.",
+    "newVersion": "Crear versión nueva",
+    "form": "Formulario de desistimiento",
+    "first": "Primera versión",
+    "deleteConfirm": "Se eliminará este borrador.",
+    "help": "Pega el texto tal como es. Un título empieza por #, y un punto de lista por un guion. Estos huecos se rellenan con los datos de Ajustes:",
+    "date": "Fecha de la versión",
+    "body": "Texto",
+    "status": {
+      "draft": "Borrador",
+      "active": "Vigente",
+      "archived": "Archivada"
+    },
+    "errors": {
+      "gaps": "Quedan huecos que la aplicación no sabe rellenar.",
+      "used": "Solo se puede eliminar un borrador que no se haya enviado."
+    }
   }
 }

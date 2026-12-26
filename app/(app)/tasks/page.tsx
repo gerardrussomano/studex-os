@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { LinkTabs } from "@/components/ui/link-tabs";
 import { ParamChips, ParamSearch, ParamSelect } from "@/components/ui/param-controls";
 import { getTeam, requireUser } from "@/lib/auth/session";
+import { projectHolds } from "@/lib/agreements/withdrawal";
 import { getBrandFilter } from "@/lib/brand-filter";
 import { addDays, addMonths, isIsoDate, monthGrid, startOfMonth } from "@/lib/dates";
 import { formatDateShort, todayInAmsterdam } from "@/lib/format";
@@ -50,6 +51,14 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         : { state: "all" as const }),
     ...(view === "calendar" ? { from: grid[0], to: grid.at(-1) } : {}),
   });
+  const holds = await projectHolds(
+    tasks.flatMap((x) => (view === "board" && x.projectId ? [x.projectId] : [])),
+    today,
+  );
+  const holdText = (x: (typeof tasks)[number]) => {
+    const until = x.status === "done" || !x.projectId ? undefined : holds.get(x.projectId);
+    return until ? t("agreements.hold", { date: formatDateShort(until, locale) }) : null;
+  };
   const url = (changes: Record<string, string>) => {
     const q = new URLSearchParams(
       Object.entries(p).filter((e): e is [string, string] => Boolean(e[1])),
@@ -145,7 +154,9 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
             id: x.id,
             title: x.title,
             status: x.status,
-            meta: [x.projectName ?? x.customer, x.assigneeInitials].filter(Boolean).join(" · "),
+            meta: [holdText(x), x.projectName ?? x.customer, x.assigneeInitials]
+              .filter(Boolean)
+              .join(" · "),
             due: x.dueDate
               ? x.status !== "done" && x.dueDate < today
                 ? t("tasks.overdueSince", { date: formatDateShort(x.dueDate, locale) })

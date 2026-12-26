@@ -11,7 +11,9 @@ import {
   mileageEntries,
   payments,
   quoteLines,
+  quotePayments,
   quotes,
+  quoteSigners,
   recurringInvoices,
   reminders,
   tags,
@@ -65,6 +67,7 @@ export async function personData(contactId: string) {
     ...idsOf(scope.calls),
     ...idsOf(invoiceRows),
     ...idsOf(quoteRows),
+    ...idsOf(scope.contracts),
   ];
   const [emails, chats, remindersAbout, trips, recurring, versions] = await Promise.all([
     emailsAbout(db, contact, subjects),
@@ -101,8 +104,22 @@ export async function personData(contactId: string) {
           .where(inArray(quoteLines.quoteId, idsOf(quoteRows)))
       : [],
   ]);
+  const contractIds = idsOf(scope.contracts);
+  const [signatures, plan] = contractIds.length
+    ? await Promise.all([
+        db.select().from(quoteSigners).where(inArray(quoteSigners.quoteId, contractIds)),
+        db.select().from(quotePayments).where(inArray(quotePayments.quoteId, contractIds)),
+      ])
+    : [[], []];
+  // Their own signature, not the drawing of whoever signed with them.
+  const others = new Set(
+    signatures.flatMap((s) =>
+      s.contactId !== contactId && s.method === "online" ? (s.signatureFileId ?? []) : [],
+    ),
+  );
+  const contractFiles = notDeleted(scope.contractFiles).filter((f) => !others.has(f.id));
   const files = notDeleted(scope.files);
-  const pdfs = [...invoiceRows, ...quoteRows].flatMap((d) =>
+  const pdfs = [...invoiceRows, ...quoteRows.filter((q) => q.flow === "simple")].flatMap((d) =>
     d.pdfFileId && d.number ? [{ id: d.pdfFileId, name: `${d.number}.pdf` }] : [],
   );
   const data = {
@@ -137,11 +154,18 @@ export async function personData(contactId: string) {
         cancelledAt: c.cancelledAt,
       })),
     hours: notDeleted(scope.hours),
-    quotes: notDeleted(quoteRows).map((q) => ({
+    quotes: notDeleted(quoteRows.filter((q) => q.flow === "simple")).map((q) => ({
       ...q,
       acceptTokenHash: undefined,
       lines: offered.filter((l) => l.quoteId === q.id),
     })),
+    contracts: notDeleted(scope.contracts).map((q) => ({
+      ...q,
+      acceptTokenHash: undefined,
+      payments: plan.filter((p) => p.quoteId === q.id),
+      signatures: signatures.filter((s) => s.quoteId === q.id),
+    })),
+    withdrawals: scope.withdrawals,
     invoices: notDeleted(invoiceRows).map((i) => ({
       ...i,
       lines: lines.filter((l) => l.invoiceId === i.id),
@@ -156,7 +180,7 @@ export async function personData(contactId: string) {
     reminders: remindersAbout,
     trips: notDeleted(trips),
     recurringInvoices: recurring,
-    files: files.map((f) => ({
+    files: [...files, ...contractFiles].map((f) => ({
       name: f.originalName,
       type: f.contentType,
       sizeBytes: f.sizeBytes,
@@ -171,7 +195,11 @@ export async function personData(contactId: string) {
   });
   return {
     data,
-    files: [...files.map((f) => ({ id: f.id, name: f.originalName })), ...older, ...pdfs] as {
+    files: [
+      ...[...files, ...contractFiles].map((f) => ({ id: f.id, name: f.originalName })),
+      ...older,
+      ...pdfs,
+    ] as {
       id: string;
       name: string;
       version?: number;

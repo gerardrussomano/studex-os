@@ -18,6 +18,10 @@ export async function listTradeNames() {
  * or the year the business starts if that is later (before day one, the
  * founders set up the first year's numbering).
  */
+export async function getTradeName(id: string) {
+  const [row] = await db.select().from(tradeNames).where(eq(tradeNames.id, id));
+  return row;
+}
 export async function numberingYear(): Promise<number> {
   const current = Number(todayInAmsterdam().slice(0, 4));
   const c = await getCompany();

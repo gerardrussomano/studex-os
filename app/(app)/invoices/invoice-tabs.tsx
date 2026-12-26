@@ -6,6 +6,7 @@ const TABS = [
   ["/invoices/quotes", "quotes"],
   ["/invoices/recurring", "recurring"],
   ["/invoices/hours", "hours"],
+  ["/invoices/withdrawals", "withdrawals"],
   ["/invoices/services", "services"],
 ] as const;
 

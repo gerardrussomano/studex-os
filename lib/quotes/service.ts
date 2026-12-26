@@ -1,6 +1,19 @@
 import "server-only";
 import { and, asc, count, desc, eq, ilike, inArray, isNull, lt, or } from "drizzle-orm";
-import { contacts, organisations, projects, quoteLines, quotes, tradeNames } from "@/db/schema";
+import {
+  contacts,
+  organisations,
+  projects,
+  quoteLines,
+  quotePayments,
+  quotes,
+  quoteSigners,
+  tradeNames,
+} from "@/db/schema";
+import { revokeLinks } from "@/lib/agreements/links";
+import { catalogueTexts, flowFor, guardianOf, paymentsOf, signersOf } from "@/lib/agreements/model";
+import { defaultSchedule, type SchedulePart } from "@/lib/agreements/schedule";
+import { expireAgreements } from "@/lib/agreements/service";
 import { recordAudit } from "@/lib/audit";
 import type { BrandFilter } from "@/lib/brand-filter";
 import { missingInvoiceFields } from "@/lib/company/completeness";
@@ -28,6 +41,7 @@ import {
   customerName,
   customerRef,
   type DraftLine,
+  typedLines,
 } from "@/lib/invoices/service";
 import { invoiceOfQuote } from "@/lib/invoices/sources";
 import { quoteToken, quoteUrl, sha256 } from "@/lib/links";
@@ -41,11 +55,16 @@ export const PAGE_SIZE = 25;
 export const QUOTE_STATUSES = [
   "draft",
   "sent",
+  "viewed",
+  "partially_signed",
   "accepted",
   "converted",
   "rejected",
   "expired",
+  "withdrawn",
 ] as const;
+/** Out and not answered yet. */
+const WAITING = ["sent", "viewed", "partially_signed", "expired"];
 
 const linesOf = (tx: Tx | typeof db, id: string) =>
   tx.select().from(quoteLines).where(eq(quoteLines.quoteId, id)).orderBy(asc(quoteLines.sortOrder));
@@ -67,6 +86,7 @@ async function writeLines(tx: Tx, q: QuoteRow, lines: DraftLine[], today: string
       description: l.description,
       quantity: String(l.quantity),
       unitPriceCents: l.unitPriceCents,
+      unitPriceInclCents: l.unitPriceInclCents ?? null,
       vatCode: lines[sortOrder].vatCode,
       vatRateBp: l.vatRateBp,
       lineExclCents: l.lineExclCents,
@@ -79,13 +99,84 @@ async function writeLines(tx: Tx, q: QuoteRow, lines: DraftLine[], today: string
   return after;
 }
 
+/** What a quote that is signed as a contract has besides its lines. */
+async function writeContractParts(
+  tx: Tx,
+  q: QuoteRow,
+  v: { payments?: SchedulePart[]; guardianContactId?: string | null },
+) {
+  await tx.delete(quotePayments).where(eq(quotePayments.quoteId, q.id));
+  await tx.delete(quoteSigners).where(eq(quoteSigners.quoteId, q.id));
+  if (q.flow !== "contract") return;
+  const t = docTranslator(q.language);
+  const parts = v.payments?.length
+    ? v.payments
+    : defaultSchedule(q.totalInclCents, (n) => t("contract.paymentN", { n }));
+  const sum = parts.reduce((n, p) => n + p.amountCents, 0);
+  if (sum !== q.totalInclCents)
+    throw new UserError("agreements.errors.paymentsTotal", "payments", {
+      sum: formatMoney(sum, { decimals: "always" }),
+      total: formatMoney(q.totalInclCents, { decimals: "always" }),
+    });
+  if (parts.length)
+    await tx.insert(quotePayments).values(
+      parts.map((p, sortOrder) => ({
+        quoteId: q.id,
+        sortOrder,
+        label: p.label,
+        amountCents: p.amountCents,
+        trigger: p.trigger,
+        dueDate: p.dueDate,
+        milestone: p.milestone,
+      })),
+    );
+  if (!v.guardianContactId) return;
+  const [g] = await tx.select().from(contacts).where(eq(contacts.id, v.guardianContactId));
+  if (!g || g.deletedAt || g.id === q.customerContactId)
+    throw new UserError("agreements.errors.guardian", "guardianContactId");
+  // Only who it is: name and email are copied when it goes out.
+  await tx
+    .insert(quoteSigners)
+    .values({ quoteId: q.id, role: "guardian", contactId: g.id, name: "", email: "" });
+}
+
 export async function saveQuote(v: QuoteValues, userId: string): Promise<string> {
-  const { id, customer, lines, ...values } = v;
+  const {
+    id,
+    customer,
+    lines: typed,
+    pricesIncludeVat,
+    payments,
+    guardianContactId,
+    ...values
+  } = v;
+  const lines = typedLines(typed, pricesIncludeVat);
   const today = todayInAmsterdam();
   return db.transaction(async (tx) => {
     const before = id ? await lock(tx, id) : null;
     if (before && before.status !== "draft") throw new UserError("quotes.errors.sent");
-    const set = { ...values, ...customerRef(customer) };
+    const ref = customerRef(customer);
+    // A draft from before contracts stays as it was, unless it changes hands.
+    const same =
+      before?.tradeNameId === v.tradeNameId &&
+      before.customerContactId === ref.customerContactId &&
+      before.customerOrganisationId === ref.customerOrganisationId;
+    const flow = same ? before.flow : await flowFor(tx, v.tradeNameId, ref.customerContactId);
+    const texts =
+      flow === "contract"
+        ? await catalogueTexts(
+            tx,
+            lines.map((l) => l.serviceId),
+            v.language,
+          )
+        : null;
+    const set = {
+      ...values,
+      ...ref,
+      flow,
+      includesText: texts && (v.includesText === undefined ? texts.includesText : v.includesText),
+      excludesText: texts && (v.excludesText === undefined ? texts.excludesText : v.excludesText),
+    };
     const [row] = before
       ? await tx.update(quotes).set(set).where(eq(quotes.id, before.id)).returning()
       : await tx
@@ -93,6 +184,7 @@ export async function saveQuote(v: QuoteValues, userId: string): Promise<string>
           .values({ ...set, createdBy: userId })
           .returning();
     const after = await writeLines(tx, row, lines, today);
+    await writeContractParts(tx, after, { payments, guardianContactId });
     await recordAudit(
       {
         userId,
@@ -119,11 +211,28 @@ export async function deleteQuote(id: string, userId: string) {
   });
 }
 
-/** A new draft with the same content: how a quote that was sent is changed. */
-export async function duplicateQuote(id: string, userId: string): Promise<string> {
+/**
+ * A new draft with the same content: how a quote that was sent is changed. The links to
+ * sign the old one stop working right away. A contract that is complete stays in force
+ * until its new version is signed (`version`); without that it is only a copy.
+ */
+export async function duplicateQuote(id: string, userId: string, version = true): Promise<string> {
   const today = todayInAmsterdam();
   return db.transaction(async (tx) => {
     const q = await lock(tx, id);
+    const flow = await flowFor(tx, q.tradeNameId, q.customerContactId);
+    const waiting = WAITING.includes(q.status);
+    if (q.flow === "contract" && waiting) await revokeLinks(tx, id);
+    const replaces = q.status !== "draft" && (q.flow === "simple" || waiting || version);
+    const stored = await linesOf(tx, id);
+    const texts =
+      flow === "contract" && q.flow === "simple"
+        ? await catalogueTexts(
+            tx,
+            stored.map((l) => l.serviceId),
+            q.language,
+          )
+        : { includesText: q.includesText, excludesText: q.excludesText };
     const [row] = await tx
       .insert(quotes)
       .values({
@@ -135,12 +244,22 @@ export async function duplicateQuote(id: string, userId: string): Promise<string
         introText: q.introText,
         notes: q.notes,
         validUntil: addDays(today, 30),
-        replacesQuoteId: q.status === "draft" ? null : q.id,
+        replacesQuoteId: replaces ? q.id : null,
+        flow,
+        ...(flow === "contract" ? texts : {}),
         createdBy: userId,
       })
       .returning();
-    const lines = (await linesOf(tx, id)).map((l) => ({ ...l, quantity: Number(l.quantity) }));
+    const lines = stored.map((l) => ({ ...l, quantity: Number(l.quantity) }));
     const after = await writeLines(tx, row, lines, today);
+    const parts = await paymentsOf(tx, id);
+    // The price can have changed with the VAT settings: then the plan starts again.
+    const fits = parts.reduce((n, p) => n + p.amountCents, 0) === after.totalInclCents;
+    const guardian = (await signersOf(tx, id)).find((s) => s.role === "guardian")?.contactId;
+    await writeContractParts(tx, after, {
+      payments: fits ? parts : [],
+      guardianContactId: guardian,
+    });
     await recordAudit(
       { userId, action: "create", entityType: "quote", entityId: row.id, after },
       tx,
@@ -247,6 +366,8 @@ async function finalise(id: string, userId: string, today: string) {
   await db.transaction(async (tx) => {
     const before = await lock(tx, id);
     if (before.status !== "draft") throw new UserError("quotes.errors.sent");
+    // A contract only goes out to be signed, with its conditions and its own links.
+    if (before.flow !== "simple") throw new UserError("agreements.errors.toSign");
     if (!before.validUntil || before.validUntil < today)
       throw new UserError("quotes.errors.validUntil");
     const stored = await linesOf(tx, id);
@@ -405,6 +526,7 @@ export async function acceptQuote(
 ) {
   const accepted = await db.transaction(async (tx) => {
     const before = await lock(tx, id);
+    if (before.flow !== "simple") throw new UserError("agreements.errors.toSign");
     if (before.status === "accepted" || before.status === "converted") return null;
     // By hand we may also accept one that just expired: the customer said yes on the phone.
     const allowed = by.userId ? ["sent", "expired"] : ["sent"];
@@ -459,6 +581,7 @@ async function draftIn(tx: Tx, q: QuoteRow, userId: string | null, today: string
         description: l.description,
         quantity: Number(l.quantity),
         unitPriceCents: l.unitPriceCents,
+        unitPriceInclCents: l.unitPriceInclCents,
         vatCode: l.vatCode,
       })),
     },
@@ -471,6 +594,7 @@ async function draftIn(tx: Tx, q: QuoteRow, userId: string | null, today: string
 export const invoiceFromQuote = (id: string, userId: string) =>
   db.transaction(async (tx) => {
     const q = await lock(tx, id);
+    if (q.flow !== "simple") throw new UserError("agreements.errors.perPayment");
     if (q.status !== "accepted" && q.status !== "converted")
       throw new UserError("quotes.errors.notAccepted");
     if (!q.totalInclCents) throw new UserError("quotes.errors.free");
@@ -481,8 +605,8 @@ export async function rejectQuote(id: string, userId: string) {
   await db.transaction(async (tx) => {
     const before = await lock(tx, id);
     const numbered = before.status === "draft" && before.number;
-    if (before.status !== "sent" && before.status !== "expired" && !numbered)
-      throw new UserError("quotes.errors.closed");
+    if (!WAITING.includes(before.status) && !numbered) throw new UserError("quotes.errors.closed");
+    if (before.flow === "contract") await revokeLinks(tx, id);
     const [after] = await tx
       .update(quotes)
       .set({ status: "rejected" })
@@ -494,12 +618,21 @@ export async function rejectQuote(id: string, userId: string) {
     );
   });
 }
-export const expireQuotes = (today = todayInAmsterdam()) =>
-  db
+export async function expireQuotes(today = todayInAmsterdam()) {
+  const simple = await db
     .update(quotes)
     .set({ status: "expired" })
-    .where(and(eq(quotes.status, "sent"), lt(quotes.validUntil, today), isNull(quotes.deletedAt)))
+    .where(
+      and(
+        eq(quotes.flow, "simple"),
+        eq(quotes.status, "sent"),
+        lt(quotes.validUntil, today),
+        isNull(quotes.deletedAt),
+      ),
+    )
     .returning({ id: quotes.id });
+  return [...simple, ...(await expireAgreements(today))];
+}
 
 // --- Reading ----------------------------------------------------------------
 export async function listQuotes(f: {
@@ -562,15 +695,37 @@ export async function getQuote(id: string) {
     .where(and(eq(quotes.id, id), isNull(quotes.deletedAt)));
   if (!row) return null;
   const old = row.quote.replacesQuoteId;
-  const [lines, invoice, [replaces]] = await Promise.all([
+  const [lines, invoice, [replaces], payments, signers, guardianContactId] = await Promise.all([
     linesOf(db, id),
     invoiceOfQuote(db, id),
     old
       ? db
           .select()
           .from(quotes)
-          .where(and(eq(quotes.id, old), inArray(quotes.status, ["sent", "expired"])))
+          .where(
+            and(
+              eq(quotes.id, old),
+              inArray(quotes.status, [...WAITING, "accepted"] as QuoteRow["status"][]),
+            ),
+          )
       : [],
+    paymentsOf(db, id),
+    signersOf(db, id),
+    row.quote.flow === "contract" ? guardianOf(db, row.quote) : null,
   ]);
-  return { ...row, lines, invoice, /** The open quote it takes the place of. */ replaces };
+  return {
+    ...row,
+    lines,
+    invoice,
+    /** The open quote it takes the place of. */
+    replaces,
+    payments,
+    signers,
+    guardianContactId,
+  };
+}
+/** How a quote is accepted: with one click, or signed as a contract. */
+export async function quoteFlow(id: string) {
+  const [q] = await db.select({ flow: quotes.flow }).from(quotes).where(eq(quotes.id, id));
+  return q?.flow ?? null;
 }

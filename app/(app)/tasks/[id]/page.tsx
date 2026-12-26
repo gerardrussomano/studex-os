@@ -13,8 +13,9 @@ import { StartTimerButton } from "@/components/time/timer";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Details } from "@/components/ui/details";
-import { StatusBadge } from "@/components/ui/status";
+import { Notice, StatusBadge } from "@/components/ui/status";
 import { getPeople, getTeam, requireUser } from "@/lib/auth/session";
+import { projectHolds } from "@/lib/agreements/withdrawal";
 import { listEntityFiles } from "@/lib/files/service";
 import { formatDateLong, formatDateShort, formatTime, todayInAmsterdam } from "@/lib/format";
 import { i18n, titleOf } from "@/lib/i18n/server";
@@ -53,6 +54,10 @@ export default async function TaskPage({ params }: Props) {
     getPeople(),
     listEntityFiles("task", id),
   ]);
+  const hold =
+    task.projectId && task.status !== "done"
+      ? (await projectHolds([task.projectId])).get(task.projectId)
+      : undefined;
   const overdue =
     task.status !== "done" && task.dueDate !== null && task.dueDate < todayInAmsterdam();
   const recurrence = recurrenceOf(task.recurrenceRule);
@@ -91,6 +96,15 @@ export default async function TaskPage({ params }: Props) {
           </>
         }
       />
+      {hold ? (
+        <Notice
+          tone="warning"
+          className="mb-6"
+          title={t("agreements.hold", { date: formatDateLong(hold, locale) })}
+        >
+          {t("agreements.holdBody")}
+        </Notice>
+      ) : null}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="grid content-start gap-6">
           <Card>

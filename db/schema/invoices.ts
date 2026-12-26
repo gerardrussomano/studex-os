@@ -23,6 +23,7 @@ import { contacts, organisations } from "./crm";
 import { files } from "./files";
 import { projects } from "./projects";
 import { services } from "./catalogue";
+import { termsVersions } from "./terms";
 import { bankTransactions } from "./book";
 
 /** Frozen seller/customer data copied onto the document at issue time. */
@@ -38,6 +39,33 @@ export interface PartySnapshot {
   bic?: string;
   email?: string;
 }
+export interface ContractPerson {
+  name: string;
+  email: string;
+  phone?: string;
+  addressLines: string[];
+  country?: string;
+  dateOfBirth?: string;
+}
+/** Everything the contract prints, frozen when it goes out. */
+export interface ContractSnapshot {
+  seller: PartySnapshot & { legalForm: string; phone?: string };
+  student: ContractPerson;
+  guardian?: ContractPerson;
+  issueDate: string;
+  validUntil: string;
+  intro?: string;
+  notes?: string;
+  includes: string;
+  excludes: string;
+  lines: { description: string; quantity: number; totalInclCents: number }[];
+  subtotalExclCents: number;
+  totalInclCents: number;
+  vatBreakdown: VatBreakdownRow[];
+  legalNotes: string[];
+  payments: { label: string; amountCents: number; when: string }[];
+  terms: { id: string; version: number; date: string; body: string; withdrawalForm: string };
+}
 export interface VatBreakdownRow {
   vatCode: string;
   rateBp: number;
@@ -48,11 +76,16 @@ export interface VatBreakdownRow {
 export const quoteStatus = pgEnum("quote_status", [
   "draft",
   "sent",
+  "viewed",
+  "partially_signed",
   "accepted",
   "rejected",
   "expired",
   "converted",
+  "withdrawn",
 ]);
+/** simple: accepted with a name and a box. contract: signed together with the general conditions. */
+export const quoteFlow = pgEnum("quote_flow", ["simple", "contract"]);
 
 export const quotes = pgTable(
   "quotes",
@@ -89,6 +122,21 @@ export const quotes = pgTable(
     acceptedByName: text("accepted_by_name"),
     acceptedIp: text("accepted_ip"),
     convertedInvoiceId: uuid("converted_invoice_id"),
+    flow: quoteFlow("flow").notNull().default("simple"),
+    includesText: text("includes_text"),
+    excludesText: text("excludes_text"),
+    termsVersionId: uuid("terms_version_id").references(() => termsVersions.id),
+    /** Exactly what was sent to be signed, conditions included. */
+    contractSnapshot: jsonb("contract_snapshot").$type<ContractSnapshot>(),
+    /** SHA-256 of the PDF that was sent to be signed, and of the final one with the signatures. */
+    documentSha256: text("document_sha256"),
+    signedFileId: uuid("signed_file_id").references(() => files.id),
+    signedSha256: text("signed_sha256"),
+    /** The day of the last signature (Amsterdam) and the last day to withdraw. */
+    concludedOn: date("concluded_on"),
+    withdrawUntil: date("withdraw_until"),
+    /** Asked us to start before those days are over. */
+    earlyStart: boolean("early_start"),
     pdfFileId: uuid("pdf_file_id").references(() => files.id),
     sentAt: timestamp("sent_at", { withTimezone: true }),
     createdBy: uuid("created_by").references(() => users.id),
@@ -114,6 +162,8 @@ export const quoteLines = pgTable("quote_lines", {
   description: text("description").notNull(),
   quantity: numeric("quantity", { precision: 12, scale: 3 }).notNull().default("1"),
   unitPriceCents: integer("unit_price_cents").notNull(),
+  /** Set when the price was agreed VAT included: the VAT is then worked out inwards. */
+  unitPriceInclCents: integer("unit_price_incl_cents"),
   vatCode: vatCode("vat_code").notNull(),
   vatRateBp: integer("vat_rate_bp").notNull(),
   lineExclCents: integer("line_excl_cents").notNull(),
@@ -223,6 +273,8 @@ export const invoiceLines = pgTable("invoice_lines", {
   description: text("description").notNull(),
   quantity: numeric("quantity", { precision: 12, scale: 3 }).notNull().default("1"),
   unitPriceCents: integer("unit_price_cents").notNull(),
+  /** Set when the price was agreed VAT included: the VAT is then worked out inwards. */
+  unitPriceInclCents: integer("unit_price_incl_cents"),
   vatCode: vatCode("vat_code").notNull(),
   vatRateBp: integer("vat_rate_bp").notNull(),
   lineExclCents: integer("line_excl_cents").notNull(),

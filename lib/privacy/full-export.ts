@@ -18,6 +18,7 @@ const SKIPPED = new Set([
   "office_tasks",
   "oauth_clients",
   "google_calendar",
+  "quote_links",
 ]);
 const SECRET = new Set(["tokenHash", "acceptTokenHash", "blobPathname"]);
 

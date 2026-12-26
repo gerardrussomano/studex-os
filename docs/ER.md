@@ -1,8 +1,8 @@
 # Data model (ER overview)
 
-Generated from the foreign keys of the migrated database (78 tables, 16 migrations). Each diagram shows one area; arrows point from the referencing table to the referenced one. `users` and `company` are referenced almost everywhere (created_by, owner, assignee) and are left out of the area diagrams after the first one to keep them readable.
+Generated from the foreign keys of the migrated database (85 tables, 19 migrations). Each diagram shows one area; arrows point from the referencing table to the referenced one. `users` and `company` are referenced almost everywhere (created_by, owner, assignee) and are left out of the area diagrams after the first one to keep them readable.
 
-Conventions: `id` is a UUID (except `company`, a single row with id 1, and `audit_log`, a bigserial); money columns end in `_cents` (integer); entity tables carry `created_at`/`updated_at` (timestamptz), join tables do not; contacts, organisations, projects, applications, tasks, files, invoices, quotes, payments and other user-facing records are soft-deleted via `deleted_at`; issued invoices are locked by database triggers (`db/migrations/0001_invoice_lock.sql`).
+Conventions: `id` is a UUID (except `company`, a single row with id 1, and `audit_log`, a bigserial); money columns end in `_cents` (integer); entity tables carry `created_at`/`updated_at` (timestamptz), join tables do not; contacts, organisations, projects, applications, tasks, files, invoices, quotes, payments and other user-facing records are soft-deleted via `deleted_at`; issued invoices are locked by database triggers (`db/migrations/0001_invoice_lock.sql`), and so are contracts that were sent, their signatures and the conditions a customer received (`0018_contract_locks.sql`).
 
 ## Auth and team
 
@@ -166,7 +166,7 @@ erDiagram
 
 ## Quotes and invoices
 
-Tables: `invoice_lines`, `invoice_reminders`, `invoices`, `payments`, `quote_lines`, `quotes`, `recurring_invoices`, `webhook_events`.
+Tables: `invoice_lines`, `invoice_reminders`, `invoices`, `payments`, `quote_lines`, `quote_links`, `quote_payments`, `quote_signers`, `quotes`, `recurring_invoices`, `terms_versions`, `webhook_events`, `withdrawals`.
 
 ```mermaid
 erDiagram
@@ -189,6 +189,17 @@ erDiagram
   files ||--o{ quotes : "pdf_file_id"
   projects ||--o{ quotes : "project_id"
   trade_names ||--o{ quotes : "trade_name_id"
+  terms_versions ||--o{ quotes : "terms_version_id"
+  files ||--o{ quotes : "signed_file_id"
+  trade_names ||--o{ terms_versions : "trade_name_id"
+  quotes ||--o{ quote_payments : "quote_id"
+  invoices ||--o{ quote_payments : "invoice_id"
+  quotes ||--o{ quote_signers : "quote_id"
+  contacts ||--o{ quote_signers : "contact_id"
+  files ||--o{ quote_signers : "signature_file_id"
+  terms_versions ||--o{ quote_signers : "terms_version_id"
+  quote_signers ||--o{ quote_links : "signer_id"
+  quotes ||--o{ withdrawals : "quote_id"
   contacts ||--o{ recurring_invoices : "customer_contact_id"
   organisations ||--o{ recurring_invoices : "customer_organisation_id"
   projects ||--o{ recurring_invoices : "project_id"

@@ -13,6 +13,7 @@ import {
   reqUuid,
 } from "@/lib/validation/fields";
 import { VAT_CODES } from "@/lib/vat";
+import { PAYMENT_TRIGGERS } from "@/lib/agreements/schedule";
 import { AUTO_SEND, RECURRENCES } from "./recurrence";
 
 export const lineSchema = z
@@ -44,6 +45,8 @@ const document = {
   language: z.enum(DOC_LOCALES),
   notes: optText(2000),
   lines,
+  /** The prices as typed are what the customer pays in the end. */
+  pricesIncludeVat: z.boolean().optional(),
 };
 const datesInOrder = {
   path: ["serviceDateTo"],
@@ -63,10 +66,35 @@ export const invoiceSchema = z
   );
 export type InvoiceValues = z.output<typeof invoiceSchema>;
 
+const payment = z
+  .object({
+    label: reqText(120),
+    amountCents: reqMoney.refine((n) => n > 0, "validation.money"),
+    trigger: z.enum(PAYMENT_TRIGGERS),
+    dueDate: optDate,
+    milestone: optText(200),
+  })
+  .superRefine((p, ctx) => {
+    const need = p.trigger === "date" ? "dueDate" : p.trigger === "other" ? "milestone" : null;
+    if (need && !p[need])
+      ctx.addIssue({ code: "custom", path: [need], message: "common.required" });
+  })
+  .transform((p) => ({
+    ...p,
+    dueDate: p.trigger === "date" ? p.dueDate : null,
+    milestone: p.trigger === "other" ? p.milestone : null,
+  }));
+
 export const quoteSchema = z.object({
   ...document,
   validUntil: reqDate,
   introText: optText(2000),
+  // Only for quotes that are signed as a contract. Left out: what the catalogue says,
+  // half at the start and half with the application, and the parent who pays.
+  includesText: optText(5000).optional(),
+  excludesText: optText(5000).optional(),
+  guardianContactId: optUuid.optional(),
+  payments: z.array(payment).max(24).optional(),
 });
 export type QuoteValues = z.output<typeof quoteSchema>;
 
