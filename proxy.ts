@@ -19,6 +19,8 @@ const PUBLIC_PREFIXES = [
   "/api/oauth", // one-time codes and tokens of assistants
   "/api/mcp", // Authorization: Bearer <assistant's token>
   "/api/quiz", // the website's quiz: known names only, with limits
+  "/api/guides", // the website's free guides: our own email only, with limits
+  "/api/visits", // the website's daily totals: only adds one, returns nothing
 ];
 
 function buildCsp(nonce: string, https: boolean): string {

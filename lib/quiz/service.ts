@@ -1,13 +1,11 @@
 import "server-only";
-import { asc, count, eq, gte } from "drizzle-orm";
 import { z } from "zod";
-import { emailLog, tradeNames, users } from "@/db/schema";
+import { users } from "@/db/schema";
 import { isAllowedEmail } from "@/lib/auth/allow-list";
 import { db } from "@/lib/db";
-import { type EmailShellInput, renderEmailShell } from "@/lib/email/layout";
-import { type OutgoingEmail, sendEmail } from "@/lib/email/send";
 import { env } from "@/lib/env";
 import { translatorFor } from "@/lib/i18n/translator";
+import { sendShell, studexSender, WHATSAPP } from "@/lib/website/mail";
 
 const words = z
   .string()
@@ -59,26 +57,11 @@ export const isFromQuiz = (v: QuizResult, quiz: QuizData) =>
   [...v.areas, ...v.dutch].every((key) => Object.hasOwn(quiz.areas, key)) &&
   answered(v, quiz).flatMap((q) => q.options).length === new Set(v.answers).size;
 
-/**
- * Resend's free plan sends 100 emails a day and a result takes three. Sign-in
- * links and reminders need the rest, so from here on the website uses its own form.
- */
-const DAILY_EMAILS = 75;
-export async function emailsLeft() {
-  const [{ n }] = await db
-    .select({ n: count() })
-    .from(emailLog)
-    .where(gte(emailLog.createdAt, new Date(new Date().setUTCHours(0, 0, 0, 0))));
-  return n < DAILY_EMAILS;
-}
-
 const PAGES = {
   es: { quiz: "test-que-estudiar-holanda.html", privacy: "privacidad.html" },
   ca: { quiz: "ca-test-que-estudiar-holanda.html", privacy: "ca-privacitat.html" },
   en: { quiz: "en-quiz-what-to-study-netherlands.html", privacy: "en-privacy.html" },
 } as const;
-/** The website's own WhatsApp link: it doesn't show the number. */
-const WHATSAPP = "https://wa.me/message/XNS5ZW5F5BIFM1";
 
 /** Tells the founders, and invites the student to the free call. False when no founder got it. */
 export async function sendQuizResult(v: QuizResult, quiz: QuizData): Promise<boolean> {
@@ -92,22 +75,14 @@ export async function sendQuizResult(v: QuizResult, quiz: QuizData): Promise<boo
 
 async function inviteStudent(v: QuizResult, quiz: QuizData) {
   const t = translatorFor(v.lang);
-  const [studex] = await db
-    .select()
-    .from(tradeNames)
-    .where(eq(tradeNames.brand, "studex"))
-    .orderBy(asc(tradeNames.sortOrder))
-    .limit(1);
-  const name = (studex?.senderName ?? studex?.name ?? "Studex").replace(/["\\\r\n]/g, "");
-  const address = /<(.+)>/.exec(env().EMAIL_FROM)?.[1] ?? env().EMAIL_FROM;
-  const replyTo = studex?.replyToEmail ?? undefined;
+  const { name, from, replyTo } = await studexSender();
   const page = (file: string) => `${env().SITE_URL}/${file}`;
   const link = (key: string) => `${page(PAGES[v.lang].quiz)}#${key}`;
-  return send(
+  return sendShell(
     {
       to: v.email,
       subject: t("email.quizStudent.subject"),
-      from: `"${name}" <${address}>`,
+      from,
       replyTo,
       templateKey: "quiz.student",
     },
@@ -160,7 +135,7 @@ async function tellFounder(
       detail: quiz.areas[key][user.locale][1],
     }));
   const areas = names(v.areas);
-  return send(
+  return sendShell(
     {
       to: user.email,
       subject: t("email.quizTeam.subject", { areas: areas.map((a) => a.text).join(", ") }),
@@ -190,29 +165,4 @@ async function tellFounder(
       ],
     },
   );
-}
-
-/** The same message as a designed and as a plain email. Whether it was sent. */
-async function send(envelope: Omit<OutgoingEmail, "html" | "text">, m: EmailShellInput) {
-  const sections = (m.sections ?? []).filter((s) => s.rows.length);
-  const line = (r: { text: string; detail?: string }) =>
-    `- ${r.text}${r.detail ? `${r.text.endsWith("?") ? "" : ":"} ${r.detail}` : ""}`;
-  const plain = [
-    m.heading,
-    ...m.paragraphs,
-    ...(m.cta ? [`${m.cta.label}: ${m.cta.url}`] : []),
-    ...sections.map((s) => [s.title, ...s.rows.map(line)].join("\n")),
-    ...(m.footnote ? [m.footnote] : []),
-  ];
-  try {
-    const res = await sendEmail({
-      ...envelope,
-      html: renderEmailShell({ ...m, sections, ctaFirst: true }),
-      text: plain.join("\n\n"),
-    });
-    return res.ok;
-  } catch (e) {
-    console.error("quiz email failed", e instanceof Error ? e.message : e);
-    return false;
-  }
 }

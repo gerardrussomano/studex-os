@@ -71,7 +71,8 @@
     "settings": "Settings",
     "account": "Your account",
     "quickAdd": "Quick add",
-    "send": "Send"
+    "send": "Send",
+    "website": "Website"
   },
   "brandFilter": {
     "label": "Trade name",
@@ -458,6 +459,18 @@
       "areas": "Their areas",
       "dutch": "A better match, but not taught in the language they want",
       "answers": "Their answers"
+    },
+    "guides": {
+      "subject": "Your guides to studying in the Netherlands",
+      "heading": "Here are your guides",
+      "intro": "Hi! These are the three PDF guides you asked for on Studex's website. Open or download them whenever you like.",
+      "list": "Your guides",
+      "school": "From Bachillerato to the Netherlands",
+      "costs": "What does it really cost?",
+      "letter": "Your motivation letter, step by step",
+      "footnote": "This email is sent only once, because someone entered this address when asking for the guides on studexconsulting.eu. If it wasn't you, you don't need to do anything.",
+      "noReply": "Don't reply to this email: nobody reads this mailbox.",
+      "privacy": "Privacy policy"
     }
   },
   "files": {
@@ -2101,7 +2114,7 @@
       },
       "neon": {
         "purpose": "Database",
-        "data": "Records, projects, applications, hours and invoices"
+        "data": "Records, projects, applications, hours and invoices, and who asks for the guides on the website"
       },
       "resend": {
         "purpose": "Sending email",
@@ -2519,5 +2532,44 @@
       "privacy": "On the Free, Pro and Max plans, Anthropic may train its models on what goes through Claude if that setting is on. Turn it off before using it with student data.",
       "privacyAction": "See the setting in Claude"
     }
+  },
+  "website": {
+    "intro": "What happens on studexconsulting.eu, in daily totals. Who visits isn't stored.",
+    "events": {
+      "view": "Page views",
+      "whatsapp": "WhatsApp clicks",
+      "form": "Forms sent",
+      "guides": "Guides requested"
+    },
+    "week": "Week",
+    "weekOf": "Week of {date}",
+    "thisWeek": "This week so far",
+    "empty": "No visits counted yet",
+    "emptyBody": "Totals appear once the published website starts sending them.",
+    "pages": "Pages",
+    "sources": "Referring website",
+    "campaigns": "utm tags",
+    "langs": "Language",
+    "devices": "Device",
+    "direct": "Direct or unknown",
+    "device": {
+      "mobile": "Phone",
+      "tablet": "Tablet",
+      "desktop": "Computer"
+    },
+    "nothing": "Nothing this week.",
+    "requests": "Who asked for the guides",
+    "requestsIntro": "Only write about services to people who ticked the box. Delete the request here if they unsubscribe. The others are deleted by themselves after 12 months.",
+    "noRequests": "Nobody has asked for the guides yet.",
+    "person": "Person",
+    "study": "Wants to study",
+    "consent": "May we write?",
+    "yes": "Yes, they agreed",
+    "no": "No",
+    "date": "Date",
+    "remove": "Delete",
+    "removeTitle": "Delete this request?",
+    "removeBody": "Their name, email and what they agreed to are deleted. This can't be undone.",
+    "removed": "Request deleted."
   }
 }
