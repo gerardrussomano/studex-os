@@ -176,3 +176,15 @@ test("the conditions are versions", async ({ page }) => {
   await page.goto("/settings/terms?brand=studex&lang=nl");
   await expect(page.getByText(/no tiene condiciones vigentes/)).toBeVisible();
 });
+
+test("a plan on an invoice costs what the catalogue says, VAT included", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/invoices/new");
+  await choose(page, "Cliente", "Marta");
+  await choose(page, "Servicio", "Plan Completo");
+  await expect(page.getByLabel("Precio con IVA").first()).toHaveValue("690,00");
+  await page.getByRole("button", { name: "Guardar borrador" }).click();
+  await expect(page.getByRole("heading", { name: "Borrador de factura" })).toBeVisible();
+  await expect(page.getByText("690,00 €").first()).toBeVisible();
+  await expect(page.getByText("834,90 €")).toHaveCount(0);
+});

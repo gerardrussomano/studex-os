@@ -245,7 +245,7 @@ const contactFields = {
 const documentLine = z.strictObject({
   description: z.string().max(1000),
   quantity: z.number().min(-100_000).max(100_000).describe("At most three decimals"),
-  unitPrice: euros("Price per unit, excluding VAT (unless pricesIncludeVat is true)"),
+  unitPrice: euros("Price per unit; pricesIncludeVat says whether VAT is in it"),
   serviceId: id("the service (get_options)").optional(),
   vatCode: z
     .enum(VAT_CODES)
@@ -258,6 +258,12 @@ const documentFields = {
   projectId: id("the project").optional(),
   language: z.enum(DOC_LOCALES).describe("Language of the document"),
   notes: z.string().max(2000).describe("Text shown to the customer below the lines").optional(),
+  pricesIncludeVat: z
+    .boolean()
+    .describe(
+      "True when the unit prices are final prices, VAT included, as for private persons. Left out: true when every line is a service whose price includes VAT (get_options), otherwise false",
+    )
+    .optional(),
   lines: z.array(documentLine).min(1).max(60),
 };
 /** For quotes that are signed as a contract: what a founder still has to complete. */
@@ -277,22 +283,25 @@ async function documentValues(v: {
   projectId?: string;
   language: string;
   notes?: string;
+  pricesIncludeVat?: boolean;
   lines: z.output<typeof documentLine>[];
 }) {
   await refs(v);
   await projectFits(v.projectId, [customerRef(v.customer)]);
   const lines = [];
+  const final: boolean[] = [];
   for (const [i, l] of v.lines.entries()) {
-    const vatCode = l.vatCode ?? (await service(l.serviceId, v.tradeNameId))?.vatCode;
+    const chosen = await service(l.serviceId, v.tradeNameId);
+    final.push(Boolean(chosen?.priceIncludesVat));
+    const vatCode = l.vatCode ?? chosen?.vatCode;
     if (!vatCode) throw new UserError("common.required", `lines.${i}.vatCode`);
-    if (l.vatCode) await service(l.serviceId, v.tradeNameId);
     lines.push({
       ...l,
       vatCode,
       unitPriceCents: money(l.unitPrice, `lines.${i}.unitPrice`),
     });
   }
-  return { ...v, lines };
+  return { ...v, pricesIncludeVat: v.pricesIncludeVat ?? final.every(Boolean), lines };
 }
 
 // --- Tools --------------------------------------------------------------------
@@ -965,12 +974,6 @@ export const TOOLS: Tool[] = [
       ...documentFields,
       validUntil: day("Valid until; 30 days if left out").optional(),
       introText: z.string().max(2000).describe("Text above the lines").optional(),
-      pricesIncludeVat: z
-        .boolean()
-        .describe(
-          "True when the unit prices are final prices, VAT included. Private persons are quoted final prices",
-        )
-        .optional(),
       includes: z
         .string()
         .max(5000)
@@ -1007,7 +1010,6 @@ export const TOOLS: Tool[] = [
       const values = check(quoteSchema, {
         ...(await documentValues(v)),
         validUntil: v.validUntil ?? addDays(todayInAmsterdam(), 30),
-        pricesIncludeVat: v.pricesIncludeVat ?? false,
         includesText: v.includes,
         excludesText: v.excludes,
         guardianContactId: v.guardianContactId,
