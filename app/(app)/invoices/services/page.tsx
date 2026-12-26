@@ -31,13 +31,13 @@ export default async function ServicesPage() {
   ]);
   const rows = all.filter((r) => brand === "all" || r.brand === brand);
   const f = (k: string) => t(`invoices.fields.${k}`);
-  const texts = (kind: "name" | "description"): FieldDef[] =>
+  const texts = (kind: "name" | "description" | "includes" | "excludes"): FieldDef[] =>
     DOC_LOCALES.map((l) => ({
       name: `${kind}_${l}`,
       label: `${f(kind === "name" ? "serviceName" : "description")} (${t(`languages.${l}`)})`,
-      optional: kind === "description" || l !== "es",
-      type: kind === "description" ? "textarea" : "text",
-      wide: kind === "description",
+      optional: kind !== "name" || l !== "es",
+      type: kind === "name" ? "text" : "textarea",
+      wide: kind !== "name",
     }));
   const dialog = (s?: (typeof rows)[number]["service"]) => (
     <FormDialog
@@ -55,10 +55,13 @@ export default async function ServicesPage() {
         priceCents: s ? moneyInput(s.priceCents) : "",
         vatCode: s?.vatCode ?? "standard_21",
         active: s?.active ?? true,
+        priceIncludesVat: s?.priceIncludesVat ?? false,
         ...Object.fromEntries(
           DOC_LOCALES.flatMap((l) => [
             [`name_${l}`, s?.name[l] ?? ""],
             [`description_${l}`, s?.description[l] ?? ""],
+            [`includes_${l}`, s?.includes[l] ?? ""],
+            [`excludes_${l}`, s?.excludes[l] ?? ""],
           ]),
         ),
       }}
@@ -78,7 +81,7 @@ export default async function ServicesPage() {
               type: "select",
               options: enumOptions(t, "invoices.kinds", SERVICE_KINDS),
             },
-            { name: "priceCents", label: f("price"), type: "money" },
+            { name: "priceCents", label: f("servicePrice"), type: "money" },
             {
               name: "unit",
               label: f("unit"),
@@ -91,8 +94,11 @@ export default async function ServicesPage() {
               type: "select",
               options: enumOptions(t, "vatCodes", VAT_CODES),
             },
+            { name: "priceIncludesVat", label: t("invoices.servicePriceIncl"), type: "checkbox" },
             { name: "active", label: t("invoices.serviceActive"), type: "checkbox" },
             ...texts("description"),
+            ...texts("includes"),
+            ...texts("excludes"),
           ],
         },
       ]}
@@ -111,7 +117,7 @@ export default async function ServicesPage() {
             <Tr>
               <Th>{t("invoices.fields.service")}</Th>
               <Th className="hidden md:table-cell">{f("vat")}</Th>
-              <Th numeric>{t("invoices.exclVat")}</Th>
+              <Th numeric>{f("servicePrice")}</Th>
               <Th className="hidden sm:table-cell">
                 <span className="sr-only">{t("common.edit")}</span>
               </Th>
@@ -137,6 +143,9 @@ export default async function ServicesPage() {
                 <Td numeric>
                   {formatMoney(s.priceCents)}
                   {s.unit === "fixed" ? "" : ` / ${t(`invoices.perUnit.${s.unit}`)}`}
+                  <span className="block text-sm text-muted">
+                    {t(s.priceIncludesVat ? "invoices.inclVat" : "invoices.exclVat")}
+                  </span>
                 </Td>
                 <Td className="hidden text-right sm:table-cell">{dialog(s)}</Td>
               </Tr>

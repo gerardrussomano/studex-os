@@ -78,7 +78,9 @@
     "cta": {
       "quote": "Bekijk en accepteer de offerte",
       "invoice": "Bekijk en betaal de factuur",
-      "call": "Deelnemen aan het gesprek"
+      "call": "Deelnemen aan het gesprek",
+      "sign": "Lezen en tekenen",
+      "contract": "Overeenkomst bekijken"
     },
     "quote_sent": {
       "subject": "Offerte {number} van {tradeName}",
@@ -132,10 +134,146 @@
       "subject": "Herinnering: de deadline is {deadline}",
       "body": "Hallo {name},\n\nWe herinneren je eraan dat {deadline} de laatste dag is om {step}.\n\nIs het al gedaan? Laat het weten door deze e-mail te beantwoorden. Heb je hulp nodig? Laat weten wanneer het uitkomt, dan kijken we er samen naar.\n\nMet vriendelijke groet,\n{tradeName}"
     },
-    "callTitle": "Gesprek met {tradeName}"
+    "callTitle": "Gesprek met {tradeName}",
+    "contract_sign": {
+      "subject": "Overeenkomst {number} van {tradeName}: om te tekenen",
+      "body": "Hallo {name},\n\nHierbij offerte {number}, voor een totaal van {total}, samen met de algemene voorwaarden. Je vindt ze in één document, ook als pdf bijgevoegd.\n\nLees het rustig door en teken het online met de knop hieronder, uiterlijk op {validUntil}. De link is alleen voor jou: deel hem niet.\n\nHeb je vragen, antwoord dan op deze e-mail.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "contract_signed": {
+      "subject": "Overeenkomst {number} ondertekend",
+      "body": "Hallo {name},\n\nOvereenkomst {number} is nu door iedereen ondertekend. Je vindt hem als pdf bijgevoegd: bewaar hem goed.\n\nJe kunt zonder opgave van redenen herroepen tot en met {withdrawUntil}. Open daarvoor de link hieronder en kies “Overeenkomst herroepen”, of schrijf ons.\n\nMet vriendelijke groet,\n{tradeName}"
+    },
+    "withdrawal_receipt": {
+      "subject": "We hebben je herroeping ontvangen: {number}",
+      "body": "Hallo {name},\n\nWe hebben je melding ontvangen dat je overeenkomst {number} herroept. Die kwam binnen op {received}.\n\nWe bekijken het en schrijven je over de volgende stappen. Heb je recht op een terugbetaling, dan krijg je die via hetzelfde betaalmiddel, uiterlijk 14 dagen na je melding.\n\nMet vriendelijke groet,\n{tradeName}"
+    }
   },
   "lines": {
     "projectHours": "{name}: gewerkte uren",
     "hours": "Gewerkte uren"
+  },
+  "contract": {
+    "title": "Overeenkomst: offerte en voorwaarden",
+    "signedSuffix": "ondertekend",
+    "sections": {
+      "parties": "De partijen",
+      "service": "Wat de dienst omvat",
+      "price": "Prijs en betalingsschema",
+      "terms": "Algemene voorwaarden",
+      "withdrawal": "Formulier voor herroeping",
+      "signatures": "Verklaringen en handtekeningen"
+    },
+    "roles": {
+      "student": "Klant",
+      "guardian": "Ouder of wettelijk vertegenwoordiger",
+      "studex": "Namens Studex"
+    },
+    "name": "Naam",
+    "birth": "Geboortedatum",
+    "address": "Adres",
+    "email": "E-mail",
+    "phone": "Telefoon",
+    "legalName": "Geregistreerde naam",
+    "legalForm": "Rechtsvorm",
+    "vatPending": "nog niet toegekend",
+    "includes": "Inbegrepen",
+    "excludes": "Niet inbegrepen",
+    "finalPrice": "Eindprijs",
+    "totalFinal": "Totaal, inclusief belastingen",
+    "vatInside": "Inclusief {amount} btw ({rate} %)",
+    "schedule": "Betalingsschema",
+    "payment": "Betaling",
+    "moment": "Wanneer",
+    "paymentN": "Betaling {n}",
+    "when": {
+      "start": "Bij de start",
+      "application_submitted": "Bij het versturen van je aanmelding"
+    },
+    "termsVersion": "Versie {version}, {date}.",
+    "signature": "Handtekening",
+    "statements": {
+      "terms": "Ik heb de offerte, de algemene voorwaarden en het formulier voor herroeping ontvangen en ga ermee akkoord.",
+      "early": "Ik vraag Studex om te beginnen voordat de 14 dagen voorbij zijn. Ik begrijp dat ik, als ik herroep nadat Studex is begonnen, het evenredige deel van het uitgevoerde werk betaal. Ik begrijp ook dat ik mijn herroepingsrecht verlies zodra de dienst volledig is uitgevoerd.",
+      "guardian": "Als ouder of wettelijk vertegenwoordiger geef ik toestemming voor deze overeenkomst en neem ik de betalingen op me."
+    },
+    "proof": {
+      "typed": "Ondertekend door {name}",
+      "online": "Handtekening online getekend",
+      "paper": "Op papier ondertekend; de gescande kopie wordt bewaard",
+      "confirmed": "Bevestigd in de app van Studex",
+      "document": "Alle handtekeningen horen bij het document dat ter ondertekening is verstuurd. SHA-256: {hash}"
+    },
+    "invoiceLine": "{service} (overeenkomst {number})"
+  },
+  "signPage": {
+    "title": "Overeenkomst {number}",
+    "from": "Van {name}",
+    "hello": "Hallo {name},",
+    "intro": "Lees het hele document voordat je tekent. Het bevat de offerte, de algemene voorwaarden en het formulier voor herroeping. Je kunt tekenen tot en met {date}.",
+    "download": "Document downloaden (pdf)",
+    "downloadSigned": "Ondertekende overeenkomst downloaden (pdf)",
+    "summary": "Samenvatting",
+    "total": "Totaal, inclusief belastingen",
+    "document": "Volledig document",
+    "signTitle": "Ondertekenen",
+    "boxesHelp": "Het optionele vakje mag je leeg laten.",
+    "optional": "Optioneel",
+    "required": "Verplicht",
+    "name": "Voor- en achternaam",
+    "nameHelp": "Schrijf je volledige naam, zoals in het document.",
+    "draw": "Teken je handtekening",
+    "drawHelp": "Met je vinger of de muis, binnen het kader.",
+    "clear": "Wissen",
+    "submit": "Ondertekenen en bestellen met betalingsverplichting",
+    "sending": "Versturen…",
+    "signed": "Je hebt getekend.",
+    "waiting": "Moet nog tekenen: {names}. We sturen je de ondertekende overeenkomst zodra die compleet is.",
+    "waitingUs": "Alleen onze handtekening ontbreekt nog. We mailen je de ondertekende overeenkomst.",
+    "complete": "Overeenkomst door iedereen ondertekend.",
+    "completeBody": "De overeenkomst is gesloten op {date}.",
+    "until": "Je kunt zonder opgave van redenen herroepen tot en met {date}.",
+    "hold": "We zijn nog niet begonnen: dat doen we vanaf {date}.",
+    "periodOver": "De bedenktijd eindigde op {date}.",
+    "withdrawn": "Overeenkomst beëindigd door herroeping.",
+    "withdrawnBody": "We ontvingen je melding op {at}.",
+    "revoked": "Deze link werkt niet meer. Misschien is er een nieuwe versie: kijk in je mail of schrijf ons.",
+    "expired": "Deze link is verlopen. Schrijf ons, dan sturen we een nieuwe.",
+    "closed": "Deze offerte is niet meer beschikbaar. Schrijf ons als je vragen hebt.",
+    "paper": "Liever op papier tekenen? Download het document, teken het en stuur ons een scan via {email}.",
+    "errors": {
+      "name": "Vul je voor- en achternaam in.",
+      "signature": "Teken je handtekening in het kader.",
+      "boxes": "Vink de verplichte vakjes aan.",
+      "changed": "Het document is gewijzigd. Laad de pagina opnieuw en lees het nog eens.",
+      "closed": "Tekenen kan niet meer. Laad de pagina opnieuw."
+    }
+  },
+  "withdraw": {
+    "button": "Overeenkomst herroepen",
+    "title": "Overeenkomst herroepen",
+    "intro": "Je kunt zonder opgave van redenen herroepen in de 14 dagen na het sluiten van de overeenkomst. Je hebt geen account nodig. We mailen je een ontvangstbevestiging.",
+    "publicIntro": "Vul deze gegevens in om ons te laten weten dat je een overeenkomst met ons herroept. Dat kan zonder opgave van redenen in de 14 dagen na het sluiten van de overeenkomst. Je hebt geen account nodig.",
+    "name": "Voor- en achternaam",
+    "email": "E-mailadres voor de ontvangstbevestiging",
+    "reference": "Nummer van de overeenkomst",
+    "referenceHelp": "Dit staat bovenaan het document, bijvoorbeeld STX-P-2027-0001. Heb je het niet, vul dan de dienst en de datum in.",
+    "next": "Verder",
+    "reviewTitle": "Controleer en bevestig",
+    "reviewBody": "Als je bevestigt, laat je ons dit weten:",
+    "confirm": "Herroeping bevestigen",
+    "back": "Terug",
+    "sending": "Versturen…",
+    "statement": "Hierbij herroep ik mijn overeenkomst {reference}. Naam: {name}. E-mail: {email}.",
+    "done": "We hebben je herroeping ontvangen.",
+    "doneBody": "We ontvingen die op {at}. We hebben een ontvangstbevestiging gestuurd naar {email}.",
+    "doneNoMail": "We ontvingen die op {at}. De e-mail kon niet worden verstuurd: bewaar of download deze pagina.",
+    "late": "De bedenktijd van 14 dagen eindigde op {date}. We hebben je melding genoteerd en schrijven je.",
+    "receiptTitle": "Ontvangstbevestiging",
+    "receivedOn": "Ontvangen op {at}.",
+    "errors": {
+      "name": "Vul je voor- en achternaam in.",
+      "email": "Vul een geldig e-mailadres in.",
+      "reference": "Vul het nummer van de overeenkomst of de dienst in."
+    }
   }
 }

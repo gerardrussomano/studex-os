@@ -16,6 +16,11 @@ export const services = pgTable("services", {
   name: jsonb("name").$type<LocalizedText>().notNull(),
   description: jsonb("description").$type<LocalizedText>().notNull().default({}),
   priceCents: integer("price_cents").notNull().default(0),
+  /** The price is what a private person pays in the end, VAT included. */
+  priceIncludesVat: boolean("price_includes_vat").notNull().default(false),
+  /** What it covers and what it doesn't, one item per line. */
+  includes: jsonb("includes").$type<LocalizedText>().notNull().default({}),
+  excludes: jsonb("excludes").$type<LocalizedText>().notNull().default({}),
   vatCode: vatCode("vat_code").notNull().default("standard_21"),
   unit: serviceUnit("unit").notNull().default("fixed"),
   isFreeCall: boolean("is_free_call").notNull().default(false),

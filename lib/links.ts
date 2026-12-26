@@ -11,6 +11,7 @@ import { isUuid } from "@/lib/utils";
 const sign = (what: string) =>
   createHmac("sha256", env().AUTH_SECRET).update(what).digest("base64url");
 export const sha256 = (v: string) => createHash("sha256").update(v).digest("hex");
+export const sha256Bytes = (v: Uint8Array) => createHash("sha256").update(v).digest("hex");
 
 export const quoteToken = (id: string) => sign(`quote:${id}`);
 export const quoteUrl = (id: string) => `${env().APP_URL}/q/${quoteToken(id)}`;

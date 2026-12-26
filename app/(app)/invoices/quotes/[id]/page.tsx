@@ -17,6 +17,7 @@ import { customerKey } from "@/lib/invoices/service";
 import { quoteUrl } from "@/lib/links";
 import { getQuote, quoteEmail, quoteModel } from "@/lib/quotes/service";
 import { isUuid } from "@/lib/utils";
+import { AgreementPage } from "./agreement";
 import {
   acceptQuoteAction,
   deleteQuoteAction,
@@ -35,6 +36,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const d = isUuid(id) ? await getQuote(id) : null;
   if (!d) notFound();
+  if (d.quote.flow === "contract") return <AgreementPage d={d} />;
   const { quote: q, invoice } = d;
   const [{ t, locale }, m, mail] = await Promise.all([i18n(), quoteModel(id), quoteEmail(id)]);
   const problems = q.status === "draft" ? m.problems : [];

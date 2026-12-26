@@ -168,7 +168,8 @@
       "emails": "Customer emails",
       "data": "Data and privacy",
       "assistants": "Assistants",
-      "calendar": "Google Calendar"
+      "calendar": "Google Calendar",
+      "terms": "General conditions"
     },
     "company": {
       "title": "Company details",
@@ -198,7 +199,9 @@
       "startDate": "Start date",
       "startDateHelp": "Registration date at the KvK. The first VAT period starts here.",
       "missingForInvoices": "Required invoice details are missing: {fields}.",
-      "complete": "All details needed for invoicing are in."
+      "complete": "All details needed for invoicing are in.",
+      "vatPending": "We don't have the btw-id yet",
+      "vatPendingHelp": "With this ticked, contracts can go out without it. The document will say it is pending."
     },
     "legalForms": {
       "eenmanszaak": "Eenmanszaak (sole trader)",
@@ -1113,7 +1116,12 @@
       "invoice_paid": "Paid invoice, {channel}",
       "digest_daily": "Morning summary, {channel}",
       "digest_weekly": "Monday finance summary, {channel}",
-      "invoice_recurring": "Recurring invoice, {channel}"
+      "invoice_recurring": "Recurring invoice, {channel}",
+      "contract_signed": "Signature on a contract, {channel}",
+      "contract_completed": "Contract complete, {channel}",
+      "contract_withdrawn": "Withdrawal, {channel}",
+      "contract_invoice": "Invoice from a contract, {channel}",
+      "contract_refund": "Refund due, {channel}"
     },
     "types": {
       "task_delegated": {
@@ -1175,6 +1183,42 @@
       "invoice_refunded": {
         "title": "Money returned on invoice {number}",
         "body": "{amount} went back. Check the invoice."
+      },
+      "contract_signed_waiting": {
+        "title": "{name} signed contract {number}",
+        "body": "Still to sign: {missing}."
+      },
+      "contract_signed_ours": {
+        "title": "{name} signed contract {number}",
+        "body": "Only Studex still has to sign."
+      },
+      "contract_completed": {
+        "title": "Contract {number} complete: {name}",
+        "body": "Everybody has signed. Check when work can start."
+      },
+      "contract_withdrawn": {
+        "title": "{name} withdraws from contract {number}",
+        "body": "Decide the amount and refund it by {date}."
+      },
+      "contract_withdrawn_late": {
+        "title": "{name} withdraws from contract {number}, after the deadline",
+        "body": "Decide whether to accept it and answer the customer."
+      },
+      "contract_withdrawn_unknown": {
+        "title": "{name} withdraws from a contract",
+        "body": "It came through the public page. Check which contract it is. Any refund is due by {date}."
+      },
+      "contract_invoice": {
+        "title": "Draft invoice ready: {name}",
+        "body": "A payment of contract {number} is due. Check the draft and issue it."
+      },
+      "contract_refund": {
+        "title": "Refund still to do: {name}",
+        "body": "Contract {number}. The last day is {date}."
+      },
+      "contract_refund_late": {
+        "title": "Refund overdue: {name}",
+        "body": "Contract {number}. The money had to be back by {date}."
       }
     }
   },
@@ -1654,7 +1698,8 @@
       "quotes": "Quotes",
       "recurring": "Recurring",
       "hours": "Hours to invoice",
-      "services": "Services"
+      "services": "Services",
+      "withdrawals": "Withdrawals"
     },
     "zipName": "invoices",
     "exportPdfs": "Download all PDFs of a period",
@@ -1756,7 +1801,8 @@
       "subtotal": "Subtotal",
       "vat": "VAT {rate}%",
       "total": "Total",
-      "kor": "No VAT: the KOR applies."
+      "kor": "No VAT: the KOR applies.",
+      "payments": "Sum of the payments"
     },
     "exclVat": "Price excl. VAT",
     "fields": {
@@ -1792,7 +1838,19 @@
       "subject": "Subject",
       "body": "Text",
       "kind": "Type",
-      "unit": "Charged"
+      "unit": "Charged",
+      "pricesIncludeVat": "Prices include VAT",
+      "priceIncl": "Price incl. VAT",
+      "servicePrice": "Price",
+      "includes": "What the service includes",
+      "excludes": "What it doesn't include",
+      "guardian": "Parent or legal guardian",
+      "payments": "Payment schedule",
+      "paymentLabel": "Payment",
+      "paymentAmount": "Amount incl. VAT",
+      "paymentWhen": "When",
+      "paymentDate": "Date",
+      "paymentMilestone": "Milestone"
     },
     "intervals": {
       "monthly": "Every month",
@@ -1831,7 +1889,10 @@
       "accepted": "Accepted",
       "converted": "Invoiced",
       "rejected": "Rejected",
-      "expired": "Expired"
+      "expired": "Expired",
+      "viewed": "Viewed",
+      "partially_signed": "Partly signed",
+      "withdrawn": "Withdrawn"
     },
     "recurringLead": "Invoices that repeat, such as monthly maintenance.",
     "newRecurring": "Create recurring invoice",
@@ -1930,7 +1991,10 @@
     "issuedAndSent": "Issued and sent to the customer.",
     "issuedNotSent": "It is issued, but the email didn't go out. Check the address and send it again.",
     "numberLater": "[number]",
-    "gapsOnSending": "Whatever is between braces is filled in on sending."
+    "gapsOnSending": "Whatever is between braces is filled in on sending.",
+    "pricesIncludeVatHelp": "The total will be exactly the sum of these prices, whatever the VAT.",
+    "servicePriceIncl": "The price already includes VAT",
+    "inclVat": "Price incl. VAT"
   },
   "quotes": {
     "errors": {
@@ -1963,7 +2027,10 @@
       "call_followup": "Call summary",
       "missing_documents": "Missing documents",
       "welcome": "Welcome",
-      "deadline_reminder": "Deadline reminder"
+      "deadline_reminder": "Deadline reminder",
+      "contract_sign": "Contract to sign",
+      "contract_signed": "Signed contract",
+      "withdrawal_receipt": "Withdrawal acknowledgement"
     },
     "groups": {
       "documents": "Invoices",
@@ -1997,7 +2064,8 @@
     "errors": {
       "drafts": "First delete their drafts and close their open quotes.",
       "unpaid": "There are open invoices. You can anonymise the data once they are paid or credited.",
-      "recurring": "First end their recurring invoices."
+      "recurring": "First end their recurring invoices.",
+      "refund": "There is an open refund after a withdrawal."
     },
     "title": "Personal data",
     "body": "Download a copy of everything we keep about this person, or anonymise the record if they ask us to erase their data.",
@@ -2571,5 +2639,216 @@
     "removeTitle": "Delete this request?",
     "removeBody": "Their name, email and what they agreed to are deleted. This can't be undone.",
     "removed": "Request deleted."
+  },
+  "agreements": {
+    "form": {
+      "title": "Contract",
+      "help": "This quote goes out together with the general conditions and is signed online.",
+      "listHelp": "One item per line. It goes into the contract as it is.",
+      "guardianHelp": "Only needed if the student is under 18.",
+      "payer": "Whoever pays for the student",
+      "paymentsHelp": "It has to add up to the total. Left empty: 50% at the start and 50% when the application is sent.",
+      "addPayment": "Add payment"
+    },
+    "triggers": {
+      "start": "At the start",
+      "application_submitted": "When the application is sent",
+      "date": "On a date",
+      "other": "Another milestone"
+    },
+    "problems": {
+      "legalName": "The company's registered name is missing.",
+      "legalForm": "The legal form is missing.",
+      "address": "The company's address is missing.",
+      "kvkNumber": "The KvK number is missing.",
+      "vatNumber": "The btw-id is missing. If you don't have it yet, a founder can say so in Settings, Company.",
+      "companyEmail": "The company's contact email is missing.",
+      "companyPhone": "The company's phone number is missing.",
+      "personName": "{name}'s last name is missing.",
+      "personEmail": "{name}'s email is missing.",
+      "personAddress": "{name}'s full address is missing.",
+      "birth": "{name}'s date of birth is missing. It tells us whether they are under 18.",
+      "guardian": "{name} is under 18: their parent or legal guardian is missing.",
+      "guardianMinor": "{name} is under 18 and can't sign as a guardian.",
+      "sameEmail": "The student and the guardian have the same email. Each needs their own to sign.",
+      "free": "The total is €0. There is nothing to order with an obligation to pay.",
+      "includes": "It doesn't say what the service includes.",
+      "validUntil": "The valid-until date is missing or has passed.",
+      "payments": "The payment schedule doesn't add up to the total.",
+      "terms": "There are no general conditions in force in this language: {lang}.",
+      "gaps": "There are still gaps to fill in: {gaps}.",
+      "customerName": "The customer's name is missing.",
+      "customerAddress": "The customer's full address is missing.",
+      "customerVat": "A reverse charge needs the customer's EU VAT number.",
+      "lines": "It has no lines.",
+      "total": "The total has to be more than zero.",
+      "korText": "The KOR exemption line is missing in the document's language.",
+      "reverseText": "The reverse-charge line is missing in the document's language.",
+      "exemptText": "The exemption line is missing in the document's language."
+    },
+    "errors": {
+      "notContract": "This quote isn't signed as a contract.",
+      "blocked": "Some information is still missing before it can be sent.",
+      "alreadySigned": "That person has already signed.",
+      "paperDate": "The date can't be before it was sent or in the future.",
+      "notReady": "Some signatures are still missing.",
+      "toSign": "This quote is sent to be signed, not accepted with a click.",
+      "perPayment": "With a contract, prepare the invoice from each payment.",
+      "paymentsTotal": "The payments add up to {sum} and the total is {total}.",
+      "guardian": "Choose somebody else: the guardian can't be the student.",
+      "future": "The date can't be in the future.",
+      "alreadyWithdrawn": "That contract already has a withdrawal.",
+      "refunded": "It is already marked as refunded.",
+      "noAmount": "Decide the amount first.",
+      "whoSigned": "Tick who signed the paper.",
+      "noScan": "Choose the signed document."
+    },
+    "roles": {
+      "student": "Student",
+      "guardian": "Parent or legal guardian",
+      "studex": "Studex"
+    },
+    "methods": {
+      "online": "Online, with a drawn signature",
+      "paper": "On paper, with the document uploaded",
+      "app": "Confirmed in this app"
+    },
+    "title": "Quote and contract",
+    "contracts": "Contracts",
+    "send": "Send to sign",
+    "sendConfirm": "Each person gets their own link: {people}. Once sent it has its number and can't be changed.",
+    "sent": "Sent to sign.",
+    "sentPartly": "It is sent, but an email didn't go out. Send that link again.",
+    "linkSent": "New link sent. The previous one no longer works.",
+    "linkMade": "New link made. The previous one no longer works.",
+    "linksCancelled": "Links cancelled.",
+    "completed": "Contract complete. Everyone who signed has a copy by email.",
+    "completedNotSent": "A copy didn't go out by email. Send them again from this page.",
+    "copiesSent": "Copies sent.",
+    "newVersion": "Make a new version",
+    "newVersionConfirm": "The links of this version stop working right away, and any signatures on it don't count for the new one.",
+    "newVersionSigned": "This contract stays in force until everybody has signed the new one.",
+    "signUs": "Sign for Studex",
+    "signUsConfirm": "You sign as {name}. This completes the contract and starts the 14-day withdrawal period.",
+    "signUsNotOwner": "You sign as {name}. Settings has {owner} as the owner of the eenmanszaak: only sign if they authorised you. This completes the contract and starts the 14-day withdrawal period.",
+    "hold": "Don't start until {date}",
+    "holdBody": "The customer didn't ask us to start before their withdrawal period ends. If you work sooner and they withdraw, they owe nothing.",
+    "replaces": "It replaces contract {number} once everybody has signed.",
+    "missing": "Before it can be sent to sign, this is missing:",
+    "askBirth": "Add date of birth",
+    "askBirthHelp": "If they are under 18, a parent or legal guardian has to sign too.",
+    "readyToSend": "Nothing is missing. Read all of it before you send it.",
+    "incomplete": "The contract isn't complete",
+    "missingSignatures": "Still to sign: {names}.",
+    "ours": "Studex",
+    "complete": "The contract is complete",
+    "concluded": "Everybody had signed on {date}. The customer can withdraw until {until}, that day included.",
+    "signatures": "Signatures",
+    "cancelLinks": "Cancel links",
+    "cancelConfirm": "The links to sign stop working. You can send new ones later.",
+    "resend": "Send a new link",
+    "resendConfirm": "An email goes to {email}. The previous link stops working.",
+    "sendCopies": "Send copies again",
+    "copiesConfirm": "The signed PDF goes by email to everyone who signed.",
+    "pdfSent": "PDF as sent",
+    "pdfSigned": "Signed PDF",
+    "readHere": "Read the document here",
+    "proof": "Proof of the signatures",
+    "proofHelp": "Who signed, when, what they accepted, and the fingerprint of the PDF they saw. We don't keep the IP address.",
+    "termsUsed": "General conditions",
+    "hashSent": "SHA-256 of the PDF sent",
+    "hashSigned": "SHA-256 of the signed PDF",
+    "role": "Signs as",
+    "email": "Email",
+    "when": "Date and time",
+    "how": "How",
+    "boxes": "Boxes",
+    "concludedOn": "Concluded",
+    "withdrawUntil": "Can withdraw until",
+    "early": "Asked us to start early",
+    "markSent": "Mark as sent",
+    "markSentConfirm": "It gets its number and can't be changed. No email goes out: download the PDF to sign on paper, or make a link for each person.",
+    "payments": "Payment schedule",
+    "paymentsNote": "Each invoice is drafted when its moment comes. Nothing is issued or sent by itself.",
+    "paymentEarly": "The customer didn't ask us to start before {date}. Prepare the draft now?",
+    "paymentConfirm": "A draft invoice is made for this payment. It isn't issued or sent.",
+    "applicationSent": "Application sent: prepare invoice",
+    "paymentDraft": "Prepare invoice",
+    "withdrawal": "Withdrawal",
+    "late": "It came after the deadline. It's up to you whether to accept it.",
+    "receivedAt": "Received",
+    "by": "Who",
+    "receipt": "Acknowledgement",
+    "receiptFailed": "It didn't go out. Email it yourself.",
+    "paid": "Has paid",
+    "refundBy": "Refund by",
+    "refundAmount": "Amount we refund",
+    "undecided": "Not decided",
+    "refundedOn": "Refunded",
+    "refundEarly": "They asked us to start early: you may keep the share that matches the work done.",
+    "refundHelp": "They didn't ask us to start early: everything they paid goes back.",
+    "decide": "Decide amount",
+    "decideHelp": "The app doesn't refund money. Make the transfer yourself, the same way they paid.",
+    "markRefunded": "Mark as refunded",
+    "refundedConfirm": "Do this once the money has left.",
+    "recordHelp": "If the customer told you by email, letter or phone, record it here.",
+    "record": "Record a withdrawal",
+    "recordBody": "The customer gets an acknowledgement by email with the date it reached you.",
+    "receivedOn": "Day it reached us",
+    "signedAt": "Signed on {at}",
+    "seenAt": "Seen on {at}",
+    "notSeen": "Not opened",
+    "newLink": "Copy a new link",
+    "newLinkHelp": "The previous link no longer works. This one is only shown now: copy it and send it to that person alone.",
+    "link": "Private link",
+    "copy": "Copy link",
+    "paper": "Upload signed by hand",
+    "paperHelp": "For anyone who printed the PDF we sent and signed it on paper.",
+    "scan": "Signed document",
+    "scanHelp": "PDF, JPG or PNG.",
+    "whoSigned": "Who signed it",
+    "signedOn": "Date of the signature",
+    "paperEarly": "On paper they ticked that we should start before the 14 days are over",
+    "paperSave": "Save",
+    "paperSaved": "Signed document saved.",
+    "withdrawalsLead": "Customers who withdrew, and when their money has to be back.",
+    "contract": "Contract",
+    "match": "Choose contract",
+    "matchHelp": "It came through the public page. Check the details before choosing.",
+    "refunded": "Refunded",
+    "noWithdrawals": "Nobody has withdrawn.",
+    "noWithdrawalsBody": "If it happens, we'll tell you and it will show up here."
+  },
+  "terms": {
+    "title": "General conditions",
+    "intro": "They go into each contract, in full. A version already sent to a customer can't change: make a new one.",
+    "language": "Language",
+    "noneActive": "{name} has no conditions in force in this language: {language}. No contract can be sent to sign in it.",
+    "noneNeeded": "{name} has no conditions of its own in this language: {language}. Its quotes work as before.",
+    "versions": "Versions",
+    "version": "Version {version}",
+    "versionOf": "Version {version}, {date}",
+    "sent": "Sent to customers",
+    "gapsTitle": "Gaps the app can't fill in",
+    "activate": "Put into force",
+    "activateConfirm": "Contracts you send from now on carry this version. The one in force is archived.",
+    "archive": "Archive",
+    "archiveConfirm": "Without a version in force, no contracts can go out in this language.",
+    "newVersion": "Make a new version",
+    "form": "Withdrawal form",
+    "first": "First version",
+    "deleteConfirm": "This draft will be deleted.",
+    "help": "Paste the text as it is. A heading starts with #, a list item with a dash. These gaps are filled in from Settings:",
+    "date": "Date of the version",
+    "body": "Text",
+    "status": {
+      "draft": "Draft",
+      "active": "In force",
+      "archived": "Archived"
+    },
+    "errors": {
+      "gaps": "There are gaps the app can't fill in.",
+      "used": "Only a draft that was never sent can be deleted."
+    }
   }
 }

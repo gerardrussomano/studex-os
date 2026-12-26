@@ -26,6 +26,7 @@ export const serviceSchema = z
     priceCents: reqMoneyPositive,
     vatCode: z.enum(VAT_CODES),
     active: bool,
+    priceIncludesVat: bool,
     name_es: reqText(200),
     name_ca: optText(200),
     name_en: optText(200),
@@ -34,11 +35,19 @@ export const serviceSchema = z
     description_ca: optText(1000),
     description_en: optText(1000),
     description_nl: optText(1000),
+    includes_es: optText(3000),
+    includes_ca: optText(3000),
+    includes_en: optText(3000),
+    includes_nl: optText(3000),
+    excludes_es: optText(3000),
+    excludes_ca: optText(3000),
+    excludes_en: optText(3000),
+    excludes_nl: optText(3000),
   })
   .transform((v) => {
-    const local = (p: "name" | "description") =>
+    const local = (p: "name" | "description" | "includes" | "excludes") =>
       Object.fromEntries(LANGS.flatMap((l) => (v[`${p}_${l}`] ? [[l, v[`${p}_${l}`]]] : [])));
-    const { id, tradeNameId, kind, unit, priceCents, vatCode, active } = v;
+    const { id, tradeNameId, kind, unit, priceCents, vatCode, active, priceIncludesVat } = v;
     return {
       id,
       values: {
@@ -48,8 +57,11 @@ export const serviceSchema = z
         priceCents,
         vatCode,
         active,
+        priceIncludesVat,
         name: local("name"),
         description: local("description"),
+        includes: local("includes"),
+        excludes: local("excludes"),
       },
     };
   });

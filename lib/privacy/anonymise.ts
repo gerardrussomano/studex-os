@@ -25,7 +25,9 @@ import {
   officeJobs,
   projects,
   quoteLines,
+  quoteLinks,
   quotes,
+  quoteSigners,
   recurringInvoices,
   reminders,
   studentDocuments,
@@ -34,6 +36,7 @@ import {
   tasks,
   timeEntries,
   users,
+  withdrawals,
 } from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
 import { assertNoCalls } from "@/lib/calls/to-come";
@@ -47,7 +50,8 @@ import { among, chatsAbout, emailsAbout, idsOf, personScope, type PersonScope } 
 import { scrubber } from "./scrub";
 
 /** What still has to be finished before the person's data can go. */
-async function blockers(tx: Tx, { contact, projects: theirs }: PersonScope) {
+async function blockers(tx: Tx, scope: PersonScope) {
+  const { contact, projects: theirs } = scope;
   const id = contact.id;
   if (theirs.some((p) => !p.deletedAt && ["active", "on_hold"].includes(p.status)))
     throw new UserError("crm.errors.hasProjects");
@@ -71,13 +75,16 @@ async function blockers(tx: Tx, { contact, projects: theirs }: PersonScope) {
     .from(quotes)
     .where(
       and(
-        eq(quotes.customerContactId, id),
-        inArray(quotes.status, ["draft", "sent"]),
+        or(eq(quotes.customerContactId, id), among(quotes.id, idsOf(scope.contracts))),
+        inArray(quotes.status, ["draft", "sent", "viewed", "partially_signed"]),
         isNull(quotes.deletedAt),
       ),
     );
   if (open.n || docs.some((d) => d.status === "draft"))
     throw new UserError("privacy.errors.drafts");
+  // A refund somebody still has to decide or pay.
+  if (scope.withdrawals.some((w) => !w.refundedAt && w.refundCents !== 0))
+    throw new UserError("privacy.errors.refund");
   if (balancesOf(docs).length) throw new UserError("privacy.errors.unpaid");
   const [recurring] = await tx
     .select({ n: count() })
@@ -90,7 +97,9 @@ async function blockers(tx: Tx, { contact, projects: theirs }: PersonScope) {
 /**
  * Anonymises a person (GDPR art. 17) and can't be undone. What tax law asks us to
  * keep stays as it is: issued invoices, numbered quotes, payments and their PDFs,
- * the contracts of invoiced projects, and the hours (without the name).
+ * the contracts of invoiced projects, contracts everybody signed (with the proof of
+ * each signature, for as long as Settings says), and the hours (without the name).
+ * A contract that was never completed goes: its PDF, signatures and personal data.
  * Without a user it is the retention job; its `guard` can still call it off once
  * the person is locked.
  */
@@ -238,6 +247,37 @@ export async function anonymiseContact(
         })
         .where(eq(recurringInvoices.id, r.id));
 
+    // --- Contracts that never came to be. The ones that did are kept, with their proof.
+    const unfinished = scope.contracts.filter((q) => !q.concludedOn);
+    const unfinishedIds = idsOf(unfinished);
+    if (unfinished.length) {
+      await tx.execute(sql`set local studex.anonymise = 'on'`);
+      const people = await tx
+        .select({ id: quoteSigners.id })
+        .from(quoteSigners)
+        .where(inArray(quoteSigners.quoteId, unfinishedIds));
+      if (people.length)
+        await tx.delete(quoteLinks).where(inArray(quoteLinks.signerId, idsOf(people)));
+      await tx.delete(quoteSigners).where(inArray(quoteSigners.quoteId, unfinishedIds));
+      await tx
+        .update(quotes)
+        .set({
+          contractSnapshot: null,
+          customerSnapshot: null,
+          introText: null,
+          notes: null,
+          pdfFileId: null,
+        })
+        .where(inArray(quotes.id, unfinishedIds));
+      await tx.execute(sql`set local studex.anonymise = 'off'`);
+    }
+    const loose = scope.withdrawals.filter((w) => !w.quoteId || unfinishedIds.includes(w.quoteId));
+    if (loose.length)
+      await tx
+        .update(withdrawals)
+        .set({ name: alias, email: "–", contractReference: "–", statement: "–" })
+        .where(inArray(withdrawals.id, idsOf(loose)));
+
     // --- Calls: the hourly run takes the events out of Google and then these rows
     await tx
       .update(calls)
@@ -367,6 +407,8 @@ export async function anonymiseContact(
       ...idsOf(scope.documents),
       ...idsOf(scope.calls),
       ...idsOf(draftQuotes),
+      ...unfinishedIds,
+      ...idsOf(loose),
       ...idsOf(draftInvoices),
       ...idsOf(series),
     ];
@@ -417,9 +459,12 @@ export async function anonymiseContact(
           .where(and(inArray(invoices.projectId, own), ne(invoices.status, "draft")))
       : [];
     const keepContract = new Set(invoiced.map((i) => i.id));
-    const drop = scope.files.filter(
-      (f) => !f.retainUntil && !(f.entityType === "contract" && keepContract.has(f.entityId)),
-    );
+    const drop = [
+      ...scope.files.filter(
+        (f) => !f.retainUntil && !(f.entityType === "contract" && keepContract.has(f.entityId)),
+      ),
+      ...scope.contractFiles.filter((f) => !f.retainUntil && unfinishedIds.includes(f.entityId!)),
+    ];
     if (own.length)
       await tx
         .update(generatedDocuments)

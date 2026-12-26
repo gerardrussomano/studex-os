@@ -23,6 +23,7 @@ const customerDocs = (org: boolean) => {
     exists (select 1 from projects p where ${mine("p")})
     or exists (select 1 from invoices i where ${mine("i")} and i.status <> 'draft')
     or exists (select 1 from quotes q where ${mine("q")} and q.status in ('accepted', 'converted'))
+      or exists (select 1 from quotes q where ${mine("q")} and q.concluded_on is not null)
   )`;
 };
 
@@ -50,9 +51,14 @@ async function enquiries(reader: Tx | typeof db = db) {
         or ${customerDocs(false)}
         or ${customerDocs(true)}
         or exists (select 1 from applications a where a.student_contact_id = c.id)
+        or exists (select 1 from quote_signers g join quotes q on q.id = g.quote_id
+          where g.contact_id = c.id and q.concluded_on is not null)
         as customer,
       exists (select 1 from quotes q where q.customer_contact_id = c.id
-          and q.status in ('draft', 'sent') and q.deleted_at is null)
+          and q.status in ('draft', 'sent', 'viewed', 'partially_signed') and q.deleted_at is null)
+        or exists (select 1 from quote_signers g join quotes q on q.id = g.quote_id
+          where g.contact_id = c.id and q.deleted_at is null
+          and q.status in ('draft', 'sent', 'viewed', 'partially_signed'))
         or exists (select 1 from invoices i where i.customer_contact_id = c.id
           and i.status = 'draft' and i.deleted_at is null)
         or exists (select 1 from recurring_invoices r where r.customer_contact_id = c.id

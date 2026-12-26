@@ -18,13 +18,17 @@ export default async function NewQuotePage({ searchParams }: { searchParams: Pro
     documentFormData(),
     newDocumentDefaults(p, await getBrandFilter(), false),
   ]);
+  // To private persons we quote what they pay in the end.
+  const pricesIncludeVat = Boolean(
+    !d.lines && data.tradeNames.find((n) => n.value === d.tradeNameId)?.contracts,
+  );
   return (
     <>
       <PageHeader eyebrow={t("nav.invoices")} title={t("invoices.newQuote")} />
       <DocumentForm
         kind="quote"
         data={data}
-        defaults={{ ...d, validUntil: addDays(d.today, 30), introText: "" }}
+        defaults={{ ...d, validUntil: addDays(d.today, 30), introText: "", pricesIncludeVat }}
       />
     </>
   );

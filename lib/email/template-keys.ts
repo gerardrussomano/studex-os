@@ -1,6 +1,8 @@
 import { isUuid } from "@/lib/utils";
 
 export const DOCUMENT_KEYS = ["quote_sent", "invoice_sent", "credit_note_sent"] as const;
+/** Sent by the app itself: the link to sign, the signed copy, the receipt of a withdrawal. */
+export const CONTRACT_KEYS = ["contract_sign", "contract_signed", "withdrawal_receipt"] as const;
 export const OVERDUE_KEYS = ["overdue_first", "overdue_second", "overdue_final"] as const;
 /** Written by a person from the Send page. */
 export const GENERAL_KEYS = [
@@ -12,6 +14,7 @@ export const GENERAL_KEYS = [
 export const CALL_KEYS = ["call_booked", "call_moved", "call_cancelled"] as const;
 export const TEMPLATE_KEYS = [
   ...DOCUMENT_KEYS,
+  ...CONTRACT_KEYS,
   ...OVERDUE_KEYS,
   ...CALL_KEYS,
   ...GENERAL_KEYS,
@@ -34,6 +37,9 @@ export const TEMPLATE_VALUES: Record<TemplateKey, readonly string[]> = {
   quote_sent: [...common, "validUntil"],
   invoice_sent: [...common, "dueDate"],
   credit_note_sent: common,
+  contract_sign: [...common, "validUntil"],
+  contract_signed: [...common, "withdrawUntil"],
+  withdrawal_receipt: ["name", "number", "tradeName", "received"],
   overdue_first: [...common, "open", "dueDate"],
   overdue_second: [...common, "open", "dueDate"],
   overdue_final: [...common, "open", "dueDate"],

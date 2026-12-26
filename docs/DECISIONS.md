@@ -157,7 +157,27 @@ PROMPT.md asks for questions whose answers change the data model. Phase 1 ran wi
 116.  **Visits are only daily totals** (`site_counts`): page, language, referring host, utm tags, kind of device. No row per visit, no time, no address, no identifier, nothing stored in the browser. So nobody can be followed from page to page: a WhatsApp click on a second page can't be tied to the campaign that brought the person in.
 117.  **No limit per visitor on visits,** because that needs their address. There is one limit for all, 3,000 an hour. The totals can be inflated by someone who wants to; they are a guide, not accounts. Robots that say so aren't counted.
 
+## Quotes signed as contracts (after phase 6)
+
+118. **Two kinds of quote.** `contract`: a new Studex quote to a private person, sent together with the general conditions and signed. `simple`: everything else (Faro, organisations, and every quote from before), which works as it always did. The kind is fixed when the quote is sent.
+119. **The conditions are the founders' text, not ours.** They are imported word for word; only the gaps for company data are filled in, from Settings. The app never writes or translates them, and without a version in force in the quote's language nothing can be sent. The seed adds the Spanish text as a draft, and a founder puts it into force.
+120. **What was sent doesn't change.** The conditions, the contract and each signature are locked by triggers (migration 0018). The contract keeps its own copy of everything it shows, and the PDF is stored with its SHA-256.
+121. **Final prices.** Private persons see one total with tax included. A price can be typed with VAT included, and then the total is exactly that at any rate; the VAT is taken out of it. The rate is never decided by the app: the plans carry the catalogue's usual code until the founders say otherwise.
+122. **Payments** add up to the total. By default half at the start and half when the application is sent. When its moment comes, a payment becomes a draft invoice; nothing is issued or sent. If the customer didn't ask for an early start, the first one waits until the 14 days are over.
+123. **One link per person:** 256 random bits, of which only the hash is stored, with an end date, and it can be cancelled. A new version cancels the links at once. A complete contract stays in force until its new version is complete.
+124. **Under 18, two signatures,** the student's and the guardian's, each with their own link and email. The age is asked for before sending, and two people can't share an address.
+125. **The last signature is ours,** and that is the day of the contract. Either founder can sign; if they aren't the owner of the eenmanszaak in Settings, the app says so first.
+126. **Proof of a signature:** name, email, time (Amsterdam), the boxes with their text, the version of the conditions, and the SHA-256 of the PDF that was on the screen. No IP address (founder's choice, 26 December 2026): it proves little next to a private link sent to that person's inbox, and it is one more piece of personal data. The IP is only used for a moment to slow down robots.
+127. **The button** says that signing means having to pay, as art. 6:230v(3) BW asks. The boxes are never ticked beforehand.
+128. **14 days, counted from the day after the contract.** If the last one is a Saturday, a Sunday or an official holiday, the next working day (Algemene termijnenwet). Until then the quote, the project and its tasks say not to start, unless the customer asked for it.
+129. **Withdrawing** works from the link in the emails and from the public page `/desistir`, in two steps, without an account or reasons, with an immediate receipt by email with date and time (art. 6:230oa BW). The public page never says whether it knows the contract; a founder matches it. The app reminds of the refund, due within 14 days. The amount is a founder's decision and the transfer is made by hand.
+130. **Contracts are kept 7 years** after the year they end (founder's choice, 26 December 2026), also when the person is anonymised, because they are the basis of the invoices and the proof if there is a dispute. A contract that never became complete is erased with the person. The export of a person includes the contracts they signed as a guardian, without anybody's links or the other person's drawn signature as a separate file.
+131. **Assistants only draft.** `draft_quote` accepts the payments, the guardian and what is included, and answers what is still missing. Sending and signing need a founder in the app.
+132. **A preview never touches the production database** (`lib/deploy-env.ts`). On 26 December 2026 the first push of this branch ran migrations 0017 and 0018 and the catalogue seed on the real database, because Vercel shared it with previews and the project had just been linked to GitHub. They only add things and the previous version works with them. Now a preview needs its own address or the build stops.
+
 ## Open items
+
+- **Contracts:** only the Spanish conditions exist. The site doesn't say what the plans leave out, so that part of the contract is empty until somebody fills it in.
 
 - **Logos**: Studex uses the PNG logo and the icon from studexconsulting.eu. The Studex SVGs and all Faro logos are still missing (placeholders). Drop them into `brand/<name>/logos` and run `pnpm tokens`.
 - **Seed data** (company name, KvK, addresses, the two users) is fictional; edit it in Settings.

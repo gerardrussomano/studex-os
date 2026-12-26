@@ -36,6 +36,8 @@ export async function documentFormData() {
         value: `contact:${c.id}`,
         label: fullName(c),
         language: c.preferredLanguage as DocLanguage,
+        /** Contracts are only for them. */
+        private: c.kind !== "business",
         payer: c.payerContactId
           ? `contact:${c.payerContactId}`
           : c.payerOrganisationId
@@ -46,15 +48,24 @@ export async function documentFormData() {
         value: `organisation:${o.id}`,
         label: o.name,
         language: o.preferredLanguage as DocLanguage,
+        private: false,
         payer: null,
       })),
     ],
-    tradeNames: names.map((n) => ({ value: n.id, label: n.name, terms: n.paymentTermsDays })),
+    tradeNames: names.map((n) => ({
+      value: n.id,
+      label: n.name,
+      terms: n.paymentTermsDays,
+      contracts: n.contractSigning,
+    })),
     services: catalogue.map((s) => ({
       value: s.id,
       name: s.name,
       tradeNameId: s.tradeNameId,
       priceCents: s.priceCents,
+      priceIncludesVat: s.priceIncludesVat,
+      includes: s.includes,
+      excludes: s.excludes,
       vatCode: s.vatCode,
     })),
     projects: projectRows.map((p) => ({ value: p.id, label: p.name })),

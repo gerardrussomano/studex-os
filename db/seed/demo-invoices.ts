@@ -1,4 +1,5 @@
 import { asc, eq } from "drizzle-orm";
+import { activateTerms } from "@/lib/terms/service";
 import { createCreditNote, issueInvoice } from "@/lib/invoices/issue";
 import { recordPayment } from "@/lib/invoices/payments";
 import { saveRecurring } from "@/lib/invoices/recurring";
@@ -167,6 +168,10 @@ export async function seedInvoices(ctx: DemoCtx, crm: DemoCrm) {
   });
   await syncOverdue();
 
+  // These are from before Studex signed contracts, and stay as they were.
+  const contracts = (contractSigning: boolean) =>
+    db.update(s.tradeNames).set({ contractSigning }).where(eq(s.tradeNames.id, studex));
+  await contracts(false);
   const quote = (o: Record<string, unknown>, by = ana) =>
     saveQuote(
       quoteSchema.parse({
@@ -197,6 +202,11 @@ export async function seedInvoices(ctx: DemoCtx, crm: DemoCrm) {
   );
   await markQuoteSent(yes, marc);
   await acceptQuote(yes, { name: "Sanne de Boer", ip: null, userId: marc });
+
+  await contracts(true);
+  const [terms] = await db.select().from(s.termsVersions).where(eq(s.termsVersions.language, "es"));
+  if (terms?.status === "draft") await activateTerms(terms.id, ana);
+  await db.update(s.company).set({ phone: "+31 6 00000000" });
 
   await saveRecurring(
     recurringSchema.parse({

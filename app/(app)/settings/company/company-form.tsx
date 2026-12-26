@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
-import { Input, Select } from "@/components/ui/input";
+import { Checkbox, Input, Select } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { companySchema, type CompanyInput, type CompanyValues } from "@/lib/company/schemas";
 import { useActionForm } from "@/components/forms/use-action-form";
@@ -95,6 +95,13 @@ export function CompanyForm({
               />
             )}
           </Field>
+          <label className="flex items-start gap-3 self-center text-[0.95rem] text-text">
+            <Checkbox {...reg("vatNumberPending")} className="mt-0.5" />
+            <span>
+              {t("company.vatPending")}
+              <span className="block text-sm text-muted">{t("company.vatPendingHelp")}</span>
+            </span>
+          </label>
           <Field
             label={t("company.startDate")}
             help={t("company.startDateHelp")}

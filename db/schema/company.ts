@@ -27,6 +27,9 @@ export const company = pgTable(
     soleProprietorUserId: uuid("sole_proprietor_user_id").references(() => users.id),
     kvkNumber: text("kvk_number"),
     vatNumber: text("vat_number"),
+    /** "We don't have a btw-id yet": which founder said so, and when. */
+    vatNumberPendingBy: uuid("vat_number_pending_by").references(() => users.id),
+    vatNumberPendingAt: timestamp("vat_number_pending_at", { withTimezone: true }),
     addressLine1: text("address_line1"),
     addressLine2: text("address_line2"),
     postalCode: text("postal_code"),
@@ -63,6 +66,8 @@ export const tradeNames = pgTable("trade_names", {
   defaultLanguage: docLocale("default_language").notNull().default("es"),
   paymentTermsDays: integer("payment_terms_days").notNull().default(14),
   website: text("website"),
+  /** Quotes for private persons are signed as a contract, with its general conditions. */
+  contractSigning: boolean("contract_signing").notNull().default(false),
   /** Invoice/quote footer per language. */
   footer: jsonb("footer").$type<LocalizedText>().notNull().default({}),
   active: boolean("active").notNull().default(true),

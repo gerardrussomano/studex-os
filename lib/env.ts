@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { deployEnv } from "./deploy-env";
 
 /**
  * Server environment, validated once. Never import this from client code:
@@ -49,7 +50,7 @@ let cached: Env | undefined;
  */
 export function parseEnv(source: Record<string, string | undefined>): Env {
   const cleaned = Object.fromEntries(
-    Object.entries(source).filter(([, v]) => v !== undefined && v.trim() !== ""),
+    Object.entries(deployEnv(source)).filter(([, v]) => v !== undefined && v.trim() !== ""),
   );
   const parsed = schema.safeParse(cleaned);
   if (!parsed.success) {

@@ -13,6 +13,8 @@ const PUBLIC_PREFIXES = [
   "/api/ical", // secret per-user token
   "/api/webhooks", // provider signature / lookup
   "/q/", // public quote accept link (token)
+  "/firma/", // public contract link: sign, download, withdraw (token)
+  "/desistir", // public withdrawal form; records a request, reveals nothing
   "/pay/", // public invoice payment link (token)
   "/legal/subprocessors",
   "/.well-known", // how assistants find the sign-in; holds nothing private

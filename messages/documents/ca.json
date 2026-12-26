@@ -78,7 +78,9 @@
     "cta": {
       "quote": "Veure i acceptar el pressupost",
       "invoice": "Veure i pagar la factura",
-      "call": "Entrar a la trucada"
+      "call": "Entrar a la trucada",
+      "sign": "Llegir i signar",
+      "contract": "Veure el contracte"
     },
     "quote_sent": {
       "subject": "Pressupost {number} de {tradeName}",
@@ -132,10 +134,146 @@
       "subject": "Recordatori: el termini acaba el {deadline}",
       "body": "Hola, {name},\n\nEt recordem que el {deadline} acaba el termini per {step}.\n\nSi ja està fet, digue'ns-ho responent a aquest correu. Si necessites ajuda, digue'ns quan et va bé i ho mirem junts.\n\nSalutacions,\n{tradeName}"
     },
-    "callTitle": "Trucada amb {tradeName}"
+    "callTitle": "Trucada amb {tradeName}",
+    "contract_sign": {
+      "subject": "Contracte {number} de {tradeName}: per signar",
+      "body": "Hola, {name}:\n\nT'enviem el pressupost {number}, per un total de {total}, juntament amb les condicions generals. Els tens en un sol document, també adjunt en PDF.\n\nLlegeix-lo amb calma i signa'l en línia amb el botó de sota, abans que acabi el {validUntil}. L'enllaç és només per a tu: no el comparteixis.\n\nSi tens dubtes, respon aquest correu.\n\nSalutacions,\n{tradeName}"
+    },
+    "contract_signed": {
+      "subject": "Contracte {number} signat",
+      "body": "Hola, {name}:\n\nEl contracte {number} ja està signat per tothom. El tens adjunt en PDF: desa'l.\n\nPots desistir sense donar motius fins al {withdrawUntil}, inclòs. Per fer-ho, obre l'enllaç de sota i prem «Desistir del contracte», o escriu-nos.\n\nSalutacions,\n{tradeName}"
+    },
+    "withdrawal_receipt": {
+      "subject": "Hem rebut el teu desistiment: {number}",
+      "body": "Hola, {name}:\n\nHem rebut el teu avís que desisteixes del contracte {number}. Va arribar el {received}.\n\nEl revisem i t'escrivim amb els passos següents. Si et correspon una devolució, la rebràs pel mateix mitjà de pagament, com a màxim 14 dies després del teu avís.\n\nSalutacions,\n{tradeName}"
+    }
   },
   "lines": {
     "projectHours": "{name}: hores de feina",
     "hours": "Hores de feina"
+  },
+  "contract": {
+    "title": "Contracte: pressupost i condicions",
+    "signedSuffix": "signat",
+    "sections": {
+      "parties": "Qui contracta",
+      "service": "Què inclou el servei",
+      "price": "Preu i calendari de pagaments",
+      "terms": "Condicions generals",
+      "withdrawal": "Formulari de desistiment",
+      "signatures": "Declaracions i signatures"
+    },
+    "roles": {
+      "student": "Client",
+      "guardian": "Mare, pare o tutor legal",
+      "studex": "Per Studex"
+    },
+    "name": "Nom",
+    "birth": "Data de naixement",
+    "address": "Adreça",
+    "email": "Correu",
+    "phone": "Telèfon",
+    "legalName": "Nom registrat",
+    "legalForm": "Forma jurídica",
+    "vatPending": "pendent d'assignació",
+    "includes": "Inclou",
+    "excludes": "No inclou",
+    "finalPrice": "Preu final",
+    "totalFinal": "Total, amb impostos inclosos",
+    "vatInside": "Inclou {amount} d'IVA ({rate} %)",
+    "schedule": "Calendari de pagaments",
+    "payment": "Pagament",
+    "moment": "Quan",
+    "paymentN": "Pagament {n}",
+    "when": {
+      "start": "En començar",
+      "application_submitted": "En enviar la teva sol·licitud"
+    },
+    "termsVersion": "Versió {version}, de {date}.",
+    "signature": "Signatura",
+    "statements": {
+      "terms": "He rebut el pressupost, les condicions generals i el formulari de desistiment, i els accepto.",
+      "early": "Demano que Studex comenci a treballar abans que s'acabin els 14 dies. Entenc que, si desisteixo quan ja ha començat, pagaré la part proporcional de la feina feta. També entenc que perdo el dret a desistir quan el servei estigui completat del tot.",
+      "guardian": "Com a mare, pare o tutor legal, autoritzo la contractació i em faig càrrec dels pagaments."
+    },
+    "proof": {
+      "typed": "Signat per {name}",
+      "online": "Signatura dibuixada en línia",
+      "paper": "Signatura en paper; es conserva la còpia escanejada",
+      "confirmed": "Confirmat des de l'aplicació de Studex",
+      "document": "Totes les signatures corresponen al document enviat per signar. Empremta SHA-256: {hash}"
+    },
+    "invoiceLine": "{service} (contracte {number})"
+  },
+  "signPage": {
+    "title": "Contracte {number}",
+    "from": "De {name}",
+    "hello": "Hola, {name}:",
+    "intro": "Llegeix el document complet abans de signar. Té el pressupost, les condicions generals i el formulari de desistiment. El pots signar fins al {date}.",
+    "download": "Descarregar el document (PDF)",
+    "downloadSigned": "Descarregar el contracte signat (PDF)",
+    "summary": "Resum",
+    "total": "Total, amb impostos inclosos",
+    "document": "Document complet",
+    "signTitle": "Signar",
+    "boxesHelp": "La casella opcional la pots deixar sense marcar.",
+    "optional": "Opcional",
+    "required": "Obligatòria",
+    "name": "Nom i cognoms",
+    "nameHelp": "Escriu-lo complet, com al document.",
+    "draw": "Dibuixa la teva signatura",
+    "drawHelp": "Amb el dit o amb el ratolí, dins del requadre.",
+    "clear": "Esborrar",
+    "submit": "Signar i contractar amb obligació de pagament",
+    "sending": "Enviant…",
+    "signed": "Ja has signat.",
+    "waiting": "Falta la signatura de: {names}. T'enviarem el contracte signat quan estigui complet.",
+    "waitingUs": "Ja només falta la nostra signatura. T'enviarem el contracte signat per correu.",
+    "complete": "Contracte signat per tothom.",
+    "completeBody": "Es va contractar el {date}.",
+    "until": "Pots desistir sense donar motius fins al {date}, inclòs.",
+    "hold": "No hem començat a treballar: ho farem a partir del {date}.",
+    "periodOver": "El termini per desistir va acabar el {date}.",
+    "withdrawn": "Contracte cancel·lat per desistiment.",
+    "withdrawnBody": "Vam rebre el teu avís el {at}.",
+    "revoked": "Aquest enllaç ja no serveix. Potser hi ha una versió nova: mira el teu correu o escriu-nos.",
+    "expired": "Aquest enllaç ha caducat. Escriu-nos i te n'enviem un altre.",
+    "closed": "Aquest pressupost ja no està disponible. Escriu-nos si tens dubtes.",
+    "paper": "Prefereixes signar en paper? Descarrega el document, signa'l i envia'ns-el escanejat a {email}.",
+    "errors": {
+      "name": "Escriu el teu nom i cognoms.",
+      "signature": "Dibuixa la teva signatura al requadre.",
+      "boxes": "Marca les caselles obligatòries.",
+      "changed": "El document ha canviat. Torna a carregar la pàgina i llegeix-lo un altre cop.",
+      "closed": "Ja no es pot signar. Torna a carregar la pàgina."
+    }
+  },
+  "withdraw": {
+    "button": "Desistir del contracte",
+    "title": "Desistir del contracte",
+    "intro": "Pots desistir sense donar motius durant els 14 dies següents a contractar. No necessites cap compte. T'enviarem un justificant de recepció per correu.",
+    "publicIntro": "Omple aquestes dades per comunicar-nos que desisteixes d'un contracte amb nosaltres. Ho pots fer sense donar motius durant els 14 dies següents a contractar. No necessites cap compte.",
+    "name": "Nom i cognoms",
+    "email": "Correu per al justificant de recepció",
+    "reference": "Número del contracte",
+    "referenceHelp": "És a dalt del document, per exemple STX-P-2027-0001. Si no el tens, escriu el servei i la data.",
+    "next": "Continuar",
+    "reviewTitle": "Revisa i confirma",
+    "reviewBody": "En confirmar, ens comuniques això:",
+    "confirm": "Confirmar el desistiment",
+    "back": "Tornar",
+    "sending": "Enviant…",
+    "statement": "Comunico que desisteixo del meu contracte {reference}. Nom: {name}. Correu: {email}.",
+    "done": "Hem rebut el teu desistiment.",
+    "doneBody": "El vam rebre el {at}. T'hem enviat un justificant de recepció a {email}.",
+    "doneNoMail": "El vam rebre el {at}. No t'hem pogut enviar el correu: desa aquesta pàgina o descarrega-la.",
+    "late": "El termini de 14 dies va acabar el {date}. Hem anotat el teu avís i t'escriurem.",
+    "receiptTitle": "Justificant de recepció",
+    "receivedOn": "Rebut el {at}.",
+    "errors": {
+      "name": "Escriu el teu nom i cognoms.",
+      "email": "Escriu un correu vàlid.",
+      "reference": "Escriu el número del contracte o el servei."
+    }
   }
 }

@@ -23,6 +23,7 @@ import {
   payments,
   projectInstalments,
   projects,
+  quotePayments,
   quotes,
   timeEntries,
   tradeNames,
@@ -50,6 +51,7 @@ export interface DraftLine {
   description: string;
   quantity: number;
   unitPriceCents: number;
+  unitPriceInclCents?: number | null;
   vatCode: VatCode;
 }
 export const customerRef = (ref: string): CustomerRef => {
@@ -112,6 +114,7 @@ export async function writeLines(tx: Tx, inv: InvoiceRow, lines: DraftLine[], ru
       description: l.description,
       quantity: String(l.quantity),
       unitPriceCents: l.unitPriceCents,
+      unitPriceInclCents: l.unitPriceInclCents ?? null,
       // The draft keeps the code that was chosen: the KOR is applied when it is issued.
       vatCode: lines[sortOrder].vatCode,
       vatRateBp: l.vatRateBp,
@@ -177,8 +180,13 @@ export async function createDraft(
   return { invoice, lineIds };
 }
 
+/** Lines as typed: with VAT included, the price somebody typed is the final one. */
+export const typedLines = <L extends DraftLine>(lines: L[], pricesIncludeVat?: boolean): L[] =>
+  lines.map((l) => ({ ...l, unitPriceInclCents: pricesIncludeVat ? l.unitPriceCents : null }));
+
 export async function saveInvoice(v: InvoiceValues, userId: string): Promise<string> {
-  const { id, customer, lines, ...values } = v;
+  const { id, customer, lines: typed, pricesIncludeVat, ...values } = v;
+  const lines = typedLines(typed, pricesIncludeVat);
   return db.transaction(async (tx) => {
     const ref = customerRef(customer);
     if (!id) return (await createDraft(tx, { ...values, ...ref, lines }, userId)).invoice.id;
@@ -227,6 +235,10 @@ export async function releaseSources(tx: Tx, invoiceId: string) {
     .update(projectInstalments)
     .set({ invoiceId: null, invoicedCents: null })
     .where(eq(projectInstalments.invoiceId, invoiceId));
+  await tx
+    .update(quotePayments)
+    .set({ invoiceId: null })
+    .where(eq(quotePayments.invoiceId, invoiceId));
 }
 
 /** Only drafts: an issued invoice is corrected with a credit note. */

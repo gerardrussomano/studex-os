@@ -1,6 +1,8 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { users } from "@/db/schema";
+import { prepareDuePayments } from "@/lib/agreements/payments";
+import { remindRefunds } from "@/lib/agreements/withdrawal";
 import { isAllowedEmail } from "@/lib/auth/allow-list";
 import { tidyCalls } from "@/lib/calls/service";
 import { amsterdamParts, isoWeekday } from "@/lib/dates";
@@ -38,6 +40,8 @@ export async function runDaily(now = new Date()) {
   await step("send-reminders", `${today}T${hour}`, () => sendDueReminders(now));
   await step("recurring-invoices", today, () => runRecurring(today));
   await step("expire-quotes", today, () => expireQuotes(today));
+  await step("contract-payments", today, () => prepareDuePayments(today));
+  await step("contract-refunds", today, () => remindRefunds(today));
   await step("enquiry-retention", today, () => applyRetention(today));
   await step("office-chats", today, () => eraseOldChats());
   await step("quiz-emails", today, () => forgetQuizEmails(today));

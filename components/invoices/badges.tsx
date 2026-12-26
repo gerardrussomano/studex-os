@@ -15,10 +15,13 @@ const INVOICE: Record<InvoiceStatus, StatusTone> = {
 const QUOTE: Record<(typeof QUOTE_STATUSES)[number], StatusTone> = {
   draft: "neutral",
   sent: "info",
+  viewed: "info",
+  partially_signed: "warning",
   accepted: "ok",
   converted: "ok",
   rejected: "error",
   expired: "overdue",
+  withdrawn: "error",
 };
 export async function InvoiceBadge({
   status,

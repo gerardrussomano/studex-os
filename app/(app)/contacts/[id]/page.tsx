@@ -12,7 +12,9 @@ import { SendActions } from "@/components/send/send-actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Details } from "@/components/ui/details";
+import { QuoteBadge } from "@/components/invoices/badges";
 import { Notice } from "@/components/ui/status";
+import { contractsOf } from "@/lib/agreements/model";
 import { getTeam, requireUser } from "@/lib/auth/session";
 import { fullName, getContact } from "@/lib/crm/service";
 import { listEntityFiles } from "@/lib/files/service";
@@ -37,10 +39,11 @@ export default async function ContactPage({ params }: Props) {
   const { id } = await params;
   const c = isUuid(id) ? await getContact(id) : null;
   if (!c) notFound();
-  const [{ t, locale }, team, files] = await Promise.all([
+  const [{ t, locale }, team, files, contracts] = await Promise.all([
     i18n(),
     getTeam(),
     listEntityFiles("contact", id),
+    contractsOf(id),
   ]);
   const f = (k: string) => t(`crm.fields.${k}`);
   const phone = c.phone?.replace(/[^\d+]/g, "");
@@ -219,6 +222,38 @@ export default async function ContactPage({ params }: Props) {
             ) : null}
           </Card>
           <CustomerProjects customerContactId={id} />
+          {contracts.length ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("agreements.contracts")}</CardTitle>
+              </CardHeader>
+              <ul className="border-t border-line">
+                {contracts.map((q) => (
+                  <li
+                    key={q.id}
+                    className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-3"
+                  >
+                    <Link
+                      href={`/invoices/quotes/${q.id}`}
+                      className="num text-navy-ink underline underline-offset-4"
+                    >
+                      {q.number}
+                    </Link>
+                    <span className="num">{formatMoney(q.totalInclCents)}</span>
+                    <QuoteBadge status={q.status} />
+                    <a
+                      href={`/api/quotes/${q.id}/pdf`}
+                      target="_blank"
+                      rel="noopener"
+                      className="ml-auto text-sm underline underline-offset-4"
+                    >
+                      {t(q.signed ? "agreements.pdfSigned" : "agreements.pdfSent")}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
           <Card>
             <CardHeader>
               <CardTitle>{t("nav.documents")}</CardTitle>

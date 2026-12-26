@@ -8,10 +8,13 @@ import {
   organisations,
   projects,
   projectTemplates,
+  quotes,
   services,
   tasks,
   tradeNames,
 } from "@/db/schema";
+import { draftAgreement } from "@/lib/agreements/model";
+import { PAYMENT_TRIGGERS } from "@/lib/agreements/schedule";
 import { getTeam } from "@/lib/auth/session";
 import { PAYMENT_METHODS } from "@/lib/book/constants";
 import { saveExpense } from "@/lib/book/expenses";
@@ -242,7 +245,7 @@ const contactFields = {
 const documentLine = z.strictObject({
   description: z.string().max(1000),
   quantity: z.number().min(-100_000).max(100_000).describe("At most three decimals"),
-  unitPrice: euros("Price per unit, excluding VAT"),
+  unitPrice: euros("Price per unit; pricesIncludeVat says whether VAT is in it"),
   serviceId: id("the service (get_options)").optional(),
   vatCode: z
     .enum(VAT_CODES)
@@ -255,30 +258,50 @@ const documentFields = {
   projectId: id("the project").optional(),
   language: z.enum(DOC_LOCALES).describe("Language of the document"),
   notes: z.string().max(2000).describe("Text shown to the customer below the lines").optional(),
+  pricesIncludeVat: z
+    .boolean()
+    .describe(
+      "True when the unit prices are final prices, VAT included, as for private persons. Left out: true when every line is a service whose price includes VAT (get_options), otherwise false",
+    )
+    .optional(),
   lines: z.array(documentLine).min(1).max(60),
 };
+/** For quotes that are signed as a contract: what a founder still has to complete. */
+async function agreementState(id: string) {
+  const [q] = await db.select().from(quotes).where(eq(quotes.id, id));
+  if (q.flow !== "contract") return { signedAsContract: false };
+  const { blockers, minor } = await draftAgreement(db, q, todayInAmsterdam());
+  return {
+    signedAsContract: true,
+    needsGuardianSignature: minor,
+    missingBeforeItCanBeSent: blockers.map((b) => b.key),
+  };
+}
 async function documentValues(v: {
   tradeNameId: string;
   customer: string;
   projectId?: string;
   language: string;
   notes?: string;
+  pricesIncludeVat?: boolean;
   lines: z.output<typeof documentLine>[];
 }) {
   await refs(v);
   await projectFits(v.projectId, [customerRef(v.customer)]);
   const lines = [];
+  const final: boolean[] = [];
   for (const [i, l] of v.lines.entries()) {
-    const vatCode = l.vatCode ?? (await service(l.serviceId, v.tradeNameId))?.vatCode;
+    const chosen = await service(l.serviceId, v.tradeNameId);
+    final.push(Boolean(chosen?.priceIncludesVat));
+    const vatCode = l.vatCode ?? chosen?.vatCode;
     if (!vatCode) throw new UserError("common.required", `lines.${i}.vatCode`);
-    if (l.vatCode) await service(l.serviceId, v.tradeNameId);
     lines.push({
       ...l,
       vatCode,
       unitPriceCents: money(l.unitPrice, `lines.${i}.unitPrice`),
     });
   }
-  return { ...v, lines };
+  return { ...v, pricesIncludeVat: v.pricesIncludeVat ?? final.every(Boolean), lines };
 }
 
 // --- Tools --------------------------------------------------------------------
@@ -315,6 +338,8 @@ export const TOOLS: Tool[] = [
             name: localText(s.name, "es"),
             tradeNameId: s.tradeNameId,
             vatCode: s.vatCode,
+            price: s.priceCents / 100,
+            priceIncludesVat: s.priceIncludesVat,
           })),
           projectTemplates: templates.map((x) => ({
             id: x.id,
@@ -949,15 +974,59 @@ export const TOOLS: Tool[] = [
       ...documentFields,
       validUntil: day("Valid until; 30 days if left out").optional(),
       introText: z.string().max(2000).describe("Text above the lines").optional(),
+      includes: z
+        .string()
+        .max(5000)
+        .describe(
+          "Contracts only: what the service includes, one item per line. Left out: the catalogue's text",
+        )
+        .optional(),
+      excludes: z
+        .string()
+        .max(5000)
+        .describe("Contracts only: what it does not include")
+        .optional(),
+      guardianContactId: id(
+        "the parent or legal guardian who also signs when the student is a minor; left out: whoever pays for the student",
+      ).optional(),
+      payments: z
+        .array(
+          z.strictObject({
+            label: z.string().max(120),
+            amount: euros("Amount of this payment, VAT included"),
+            when: z.enum(PAYMENT_TRIGGERS),
+            date: day("Only when `when` is date").optional(),
+            milestone: z.string().max(200).describe("Only when `when` is other").optional(),
+          }),
+        )
+        .max(24)
+        .describe(
+          "Contracts only. Must add up to the total. Left out: half at the start, half when the application is sent",
+        )
+        .optional(),
     }),
     run: async (v, me) => {
       await tradeName(v.tradeNameId);
       const values = check(quoteSchema, {
         ...(await documentValues(v)),
         validUntil: v.validUntil ?? addDays(todayInAmsterdam(), 30),
+        includesText: v.includes,
+        excludesText: v.excludes,
+        guardianContactId: v.guardianContactId,
+        payments: v.payments?.map((p) => ({
+          label: p.label,
+          amountCents: String(p.amount),
+          trigger: p.when,
+          dueDate: p.date ?? "",
+          milestone: p.milestone ?? "",
+        })),
       });
       const newId = await saveQuote(values, me.userId);
-      return saved(`/invoices/quotes/${newId}`, { id: newId, status: "draft, not sent" });
+      return saved(`/invoices/quotes/${newId}`, {
+        id: newId,
+        status: "draft, not sent",
+        ...(await agreementState(newId)),
+      });
     },
   }),
   tool({

@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/brand/page-header";
 import { DocumentForm } from "@/components/invoices/document-form";
 import { requireUser } from "@/lib/auth/session";
 import { i18n, pageTitle } from "@/lib/i18n/server";
-import { lineDefaults } from "@/lib/invoices/defaults";
+import { inclPrices, lineDefaults } from "@/lib/invoices/defaults";
 import { documentFormData } from "@/lib/invoices/form";
 import { customerKey, getInvoice } from "@/lib/invoices/service";
 import { isUuid } from "@/lib/utils";
@@ -29,7 +29,11 @@ export default async function EditInvoicePage({ params }: { params: Promise<{ id
     paymentTermsDays: String(i.paymentTermsDays),
     instalmentLabel: i.instalmentLabel ?? "",
   };
-  const own = { lines: lineDefaults(d.lines), notes: i.notes ?? "" };
+  const own = {
+    lines: lineDefaults(d.lines),
+    pricesIncludeVat: inclPrices(d.lines),
+    notes: i.notes ?? "",
+  };
   return (
     <>
       <PageHeader

@@ -5,14 +5,22 @@
  *
  *   pnpm db:seed && pnpm db:seed:demo
  *
- * Refuses to run on Vercel, against a hosted database, or when there are
+ * Refuses to run in production, against a hosted database, or when there are
  * already contacts.
  */
 import "dotenv/config";
 
-const url = process.env.DATABASE_URL ?? "";
-if (process.env.VERCEL_ENV || !/@(localhost|127\.0\.0\.1)[:/]/.test(url)) {
-  console.error("demo seed: only for a local database");
+import { deployEnv } from "../../lib/deploy-env";
+
+const url = deployEnv(process.env).DATABASE_URL ?? "";
+// A preview has a database of its own (deployEnv throws otherwise).
+const preview = process.env.VERCEL_ENV === "preview";
+if (process.env.VERCEL_ENV === "production") {
+  console.log("demo seed: never in production");
+  process.exit(0);
+}
+if (!preview && (process.env.VERCEL_ENV || !/@(localhost|127\.0\.0\.1)[:/]/.test(url))) {
+  console.error("demo seed: only for a local or preview database");
   process.exit(1);
 }
 // Nothing here may reach a real inbox, payment provider or AI service.

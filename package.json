@@ -25,7 +25,7 @@
     "db:seed": "tsx db/seed/index.ts",
     "db:seed:demo": "tsx --import ./db/seed/server-only.mjs db/seed/demo.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
-    "vercel-build": "pnpm db:migrate && pnpm db:seed && pnpm tokens && pnpm lint:hex && next build"
+    "vercel-build": "pnpm db:migrate && pnpm db:seed && pnpm db:seed:demo && pnpm tokens && pnpm lint:hex && next build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

@@ -168,7 +168,8 @@
       "emails": "Correus a clients",
       "data": "Dades i privacitat",
       "assistants": "Assistents",
-      "calendar": "Google Calendar"
+      "calendar": "Google Calendar",
+      "terms": "Condicions generals"
     },
     "company": {
       "title": "Dades de l'empresa",
@@ -198,7 +199,9 @@
       "startDate": "Data d'inici",
       "startDateHelp": "Inici a la KvK. El primer període d'IVA comença aquí.",
       "missingForInvoices": "Falten dades obligatòries per facturar: {fields}.",
-      "complete": "Dades completes per facturar."
+      "complete": "Dades completes per facturar.",
+      "vatPending": "Encara no tenim el btw-id",
+      "vatPendingHelp": "Amb això marcat es poden enviar contractes sense ell. El document dirà que està pendent."
     },
     "legalForms": {
       "eenmanszaak": "Eenmanszaak (autònom)",
@@ -1113,7 +1116,12 @@
       "invoice_paid": "Factura pagada, {channel}",
       "digest_daily": "Resum de cada matí, {channel}",
       "digest_weekly": "Resum de finances dels dilluns, {channel}",
-      "invoice_recurring": "Factura recurrent, {channel}"
+      "invoice_recurring": "Factura recurrent, {channel}",
+      "contract_signed": "Signatura en un contracte, {channel}",
+      "contract_completed": "Contracte complet, {channel}",
+      "contract_withdrawn": "Desistiment, {channel}",
+      "contract_invoice": "Factura d'un contracte, {channel}",
+      "contract_refund": "Devolució pendent, {channel}"
     },
     "types": {
       "task_delegated": {
@@ -1175,6 +1183,42 @@
       "invoice_refunded": {
         "title": "Diners retornats de la factura {number}",
         "body": "S'han retornat {amount}. Revisa la factura."
+      },
+      "contract_signed_waiting": {
+        "title": "{name} ha signat el contracte {number}",
+        "body": "Encara falta: {missing}."
+      },
+      "contract_signed_ours": {
+        "title": "{name} ha signat el contracte {number}",
+        "body": "Només falta la signatura de Studex."
+      },
+      "contract_completed": {
+        "title": "Contracte {number} complet: {name}",
+        "body": "L'ha signat tothom. Mira des de quan es pot començar."
+      },
+      "contract_withdrawn": {
+        "title": "{name} desisteix del contracte {number}",
+        "body": "Decidiu l'import i feu la devolució com a màxim el {date}."
+      },
+      "contract_withdrawn_late": {
+        "title": "{name} desisteix del contracte {number}, fora de termini",
+        "body": "Decidiu si l'accepteu i contesteu al client."
+      },
+      "contract_withdrawn_unknown": {
+        "title": "{name} desisteix d'un contracte",
+        "body": "Va arribar per la pàgina pública. Comproveu de quin contracte és. Si cal retornar diners, com a màxim el {date}."
+      },
+      "contract_invoice": {
+        "title": "Esborrany de factura preparat: {name}",
+        "body": "Ha arribat un pagament del contracte {number}. Revisa l'esborrany i emet-lo."
+      },
+      "contract_refund": {
+        "title": "Falta una devolució: {name}",
+        "body": "Contracte {number}. L'últim dia és el {date}."
+      },
+      "contract_refund_late": {
+        "title": "Devolució fora de termini: {name}",
+        "body": "Contracte {number}. Calia retornar els diners com a màxim el {date}."
       }
     }
   },
@@ -1654,7 +1698,8 @@
       "quotes": "Pressupostos",
       "recurring": "Recurrents",
       "hours": "Hores per facturar",
-      "services": "Serveis"
+      "services": "Serveis",
+      "withdrawals": "Desistiments"
     },
     "zipName": "factures",
     "exportPdfs": "Descarregar tots els PDF d'un període",
@@ -1756,7 +1801,8 @@
       "subtotal": "Base imposable",
       "vat": "IVA {rate} %",
       "total": "Total",
-      "kor": "Sense IVA: s'aplica la KOR."
+      "kor": "Sense IVA: s'aplica la KOR.",
+      "payments": "Suma dels pagaments"
     },
     "exclVat": "Preu sense IVA",
     "fields": {
@@ -1792,7 +1838,19 @@
       "subject": "Assumpte",
       "body": "Text",
       "kind": "Tipus",
-      "unit": "Es cobra"
+      "unit": "Es cobra",
+      "pricesIncludeVat": "Els preus inclouen l'IVA",
+      "priceIncl": "Preu amb IVA",
+      "servicePrice": "Preu",
+      "includes": "Què inclou el servei",
+      "excludes": "Què no inclou",
+      "guardian": "Mare, pare o tutor legal",
+      "payments": "Calendari de pagaments",
+      "paymentLabel": "Pagament",
+      "paymentAmount": "Import amb IVA",
+      "paymentWhen": "Quan",
+      "paymentDate": "Data",
+      "paymentMilestone": "Fita"
     },
     "intervals": {
       "monthly": "Cada mes",
@@ -1831,7 +1889,10 @@
       "accepted": "Acceptat",
       "converted": "Facturat",
       "rejected": "Rebutjat",
-      "expired": "Caducat"
+      "expired": "Caducat",
+      "viewed": "Vist",
+      "partially_signed": "Signat en part",
+      "withdrawn": "Desistit"
     },
     "recurringLead": "Factures que es repeteixen, com un manteniment mensual.",
     "newRecurring": "Crea una factura recurrent",
@@ -1930,7 +1991,10 @@
     "issuedAndSent": "Emesa i enviada al client.",
     "issuedNotSent": "Està emesa, però el correu no ha sortit. Comprova l'adreça i torna-la a enviar.",
     "numberLater": "[número]",
-    "gapsOnSending": "El que va entre claus s'omple en enviar."
+    "gapsOnSending": "El que va entre claus s'omple en enviar.",
+    "pricesIncludeVatHelp": "El total serà exactament la suma d'aquests preus, sigui quin sigui l'IVA.",
+    "servicePriceIncl": "El preu ja inclou l'IVA",
+    "inclVat": "Preu amb IVA"
   },
   "quotes": {
     "errors": {
@@ -1963,7 +2027,10 @@
       "call_followup": "Resum de la trucada",
       "missing_documents": "Falten documents",
       "welcome": "Benvinguda",
-      "deadline_reminder": "Recordatori de termini"
+      "deadline_reminder": "Recordatori de termini",
+      "contract_sign": "Contracte per signar",
+      "contract_signed": "Contracte signat",
+      "withdrawal_receipt": "Justificant de desistiment"
     },
     "groups": {
       "documents": "Factures",
@@ -1997,7 +2064,8 @@
     "errors": {
       "drafts": "Abans elimina'n els esborranys i tanca els pressupostos oberts.",
       "unpaid": "Té factures pendents. Podràs anonimitzar-ne les dades quan estiguin cobrades o abonades.",
-      "recurring": "Abans finalitza les seves factures recurrents."
+      "recurring": "Abans finalitza les seves factures recurrents.",
+      "refund": "Té una devolució per desistiment sense tancar."
     },
     "title": "Dades personals",
     "body": "Descarrega una còpia de tot el que desem d'aquesta persona o anonimitza'n la fitxa si demana que n'esborrem les dades.",
@@ -2571,5 +2639,216 @@
     "removeTitle": "Vols esborrar aquesta petició?",
     "removeBody": "S'esborren el nom, el correu i el que va acceptar. No es pot desfer.",
     "removed": "Petició esborrada."
+  },
+  "agreements": {
+    "form": {
+      "title": "Contracte",
+      "help": "Aquest pressupost s'envia juntament amb les condicions generals i se signa en línia.",
+      "listHelp": "Un punt per línia. Surt tal qual al contracte.",
+      "guardianHelp": "Només cal si l'estudiant és menor d'edat.",
+      "payer": "Qui paga per l'estudiant",
+      "paymentsHelp": "La suma ha de ser igual que el total. Si ho deixes buit: 50 % en començar i 50 % en enviar la sol·licitud.",
+      "addPayment": "Afegir pagament"
+    },
+    "triggers": {
+      "start": "En començar",
+      "application_submitted": "En enviar la sol·licitud",
+      "date": "En una data",
+      "other": "Una altra fita"
+    },
+    "problems": {
+      "legalName": "Falta el nom registrat de l'empresa.",
+      "legalForm": "Falta la forma jurídica.",
+      "address": "Falta l'adreça de l'empresa.",
+      "kvkNumber": "Falta el número de KvK.",
+      "vatNumber": "Falta el btw-id. Si encara no el teniu, un fundador ho pot marcar a Configuració, Empresa.",
+      "companyEmail": "Falta el correu de contacte de l'empresa.",
+      "companyPhone": "Falta el telèfon de l'empresa.",
+      "personName": "Falten els cognoms de {name}.",
+      "personEmail": "Falta el correu de {name}.",
+      "personAddress": "Falta l'adreça completa de {name}.",
+      "birth": "Falta la data de naixement de {name}. Cal per saber si és menor d'edat.",
+      "guardian": "{name} és menor d'edat: falta la seva mare, pare o tutor legal.",
+      "guardianMinor": "{name} és menor d'edat i no pot signar com a tutor.",
+      "sameEmail": "L'estudiant i el seu tutor tenen el mateix correu. Cadascun necessita el seu per signar.",
+      "free": "El total és de 0 €. No hi ha res a contractar amb obligació de pagament.",
+      "includes": "Falta dir què inclou el servei.",
+      "validUntil": "La data de validesa falta o ja ha passat.",
+      "payments": "El calendari de pagaments no suma el total.",
+      "terms": "No hi ha condicions generals vigents en aquest idioma: {lang}.",
+      "gaps": "Queden buits per omplir: {gaps}.",
+      "customerName": "Falta el nom del client.",
+      "customerAddress": "Falta l'adreça completa del client.",
+      "customerVat": "La inversió del subjecte passiu exigeix el número d'IVA del client a la UE.",
+      "lines": "No té cap línia.",
+      "total": "El total ha de ser més gran que zero.",
+      "korText": "Falta la frase d'exempció de la KOR en l'idioma del document.",
+      "reverseText": "Falta la frase d'inversió del subjecte passiu en l'idioma del document.",
+      "exemptText": "Falta la frase d'exempció en l'idioma del document."
+    },
+    "errors": {
+      "notContract": "Aquest pressupost no se signa com a contracte.",
+      "blocked": "Encara falta informació per enviar-lo a signar.",
+      "alreadySigned": "Aquesta persona ja ha signat.",
+      "paperDate": "La data no pot ser anterior a l'enviament ni futura.",
+      "notReady": "Encara falten signatures.",
+      "toSign": "Aquest pressupost s'envia per signar-lo, no per acceptar-lo amb un clic.",
+      "perPayment": "En un contracte, la factura es prepara des de cada pagament.",
+      "paymentsTotal": "Els pagaments sumen {sum} i el total és {total}.",
+      "guardian": "Tria una altra persona: el tutor no pot ser el mateix estudiant.",
+      "future": "La data no pot ser futura.",
+      "alreadyWithdrawn": "Aquest contracte ja té un desistiment.",
+      "refunded": "Ja consta com a retornat.",
+      "noAmount": "Abans decideix l'import.",
+      "whoSigned": "Marca qui ha signat el paper.",
+      "noScan": "Tria el document signat."
+    },
+    "roles": {
+      "student": "Estudiant",
+      "guardian": "Mare, pare o tutor legal",
+      "studex": "Studex"
+    },
+    "methods": {
+      "online": "En línia, amb signatura dibuixada",
+      "paper": "En paper, amb el document pujat",
+      "app": "Confirmada des d'aquesta aplicació"
+    },
+    "title": "Pressupost i contracte",
+    "contracts": "Contractes",
+    "send": "Enviar a signar",
+    "sendConfirm": "Cada persona rep el seu propi enllaç: {people}. En enviar-lo rep el seu número i ja no es pot canviar.",
+    "sent": "Enviat a signar.",
+    "sentPartly": "Està enviat, però algun correu no ha sortit. Torna a enviar l'enllaç.",
+    "linkSent": "Enllaç nou enviat. L'anterior ja no funciona.",
+    "linkMade": "Enllaç nou creat. L'anterior ja no funciona.",
+    "linksCancelled": "Enllaços anul·lats.",
+    "completed": "Contracte complet. Cada signant té la seva còpia per correu.",
+    "completedNotSent": "Alguna còpia no ha sortit per correu. Torna-les a enviar des d'aquesta pàgina.",
+    "copiesSent": "Còpies enviades.",
+    "newVersion": "Crear versió nova",
+    "newVersionConfirm": "Els enllaços d'aquesta versió deixen de funcionar ara mateix, i les signatures que ja tingui no valen per a la nova.",
+    "newVersionSigned": "Aquest contracte continua vigent fins que tothom signi el nou.",
+    "signUs": "Signar per Studex",
+    "signUsConfirm": "Signes com a {name}. Amb aquesta signatura el contracte queda complet i comencen els 14 dies de desistiment.",
+    "signUsNotOwner": "Signes com a {name}. A Configuració consta {owner} com a titular de l'eenmanszaak: signa només si en tens l'autorització. El contracte queda complet i comencen els 14 dies de desistiment.",
+    "hold": "No començar fins al {date}",
+    "holdBody": "El client no ha demanat començar abans que acabi el seu termini de desistiment. Si hi treballeu abans i desisteix, no us deu res.",
+    "replaces": "Substitueix el contracte {number} quan tothom l'hagi signat.",
+    "missing": "Abans d'enviar-lo a signar falta això:",
+    "askBirth": "Afegir data de naixement",
+    "askBirthHelp": "Si és menor de 18 anys, també ha de signar la seva mare, pare o tutor legal.",
+    "readyToSend": "Ho té tot. Llegeix-lo sencer abans d'enviar-lo a signar.",
+    "incomplete": "El contracte no està complet",
+    "missingSignatures": "Falta la signatura de: {names}.",
+    "ours": "Studex",
+    "complete": "El contracte està complet",
+    "concluded": "Signat per tothom el {date}. El client pot desistir fins al {until}, aquest dia inclòs.",
+    "signatures": "Signatures",
+    "cancelLinks": "Anul·lar enllaços",
+    "cancelConfirm": "Els enllaços per signar deixen de funcionar. En pots enviar d'altres després.",
+    "resend": "Enviar enllaç nou",
+    "resendConfirm": "Surt un correu a {email}. L'enllaç anterior deixa de funcionar.",
+    "sendCopies": "Tornar a enviar còpies",
+    "copiesConfirm": "El PDF signat surt per correu a tots els signants.",
+    "pdfSent": "PDF enviat",
+    "pdfSigned": "PDF signat",
+    "readHere": "Llegir el document aquí",
+    "proof": "Prova de les signatures",
+    "proofHelp": "Qui va signar, quan, què va acceptar i l'empremta del PDF que tenia davant. No guardem l'adreça IP.",
+    "termsUsed": "Condicions generals",
+    "hashSent": "SHA-256 del PDF enviat",
+    "hashSigned": "SHA-256 del PDF signat",
+    "role": "Signa com a",
+    "email": "Correu",
+    "when": "Data i hora",
+    "how": "Com",
+    "boxes": "Caselles",
+    "concludedOn": "Contractat",
+    "withdrawUntil": "Pot desistir fins al",
+    "early": "Ha demanat començar abans",
+    "markSent": "Marcar com a enviat",
+    "markSentConfirm": "Rep el seu número i ja no es pot canviar. No surt cap correu: descarrega el PDF per signar-lo en paper o crea un enllaç per a cada persona.",
+    "payments": "Calendari de pagaments",
+    "paymentsNote": "L'esborrany de cada factura es prepara quan arriba el seu moment. Res no s'emet ni s'envia sol.",
+    "paymentEarly": "El client no ha demanat començar abans del {date}. Vols preparar ja l'esborrany?",
+    "paymentConfirm": "Es prepara un esborrany de factura per aquest pagament. No s'emet ni s'envia.",
+    "applicationSent": "Sol·licitud enviada: preparar factura",
+    "paymentDraft": "Preparar factura",
+    "withdrawal": "Desistiment",
+    "late": "Ha arribat fora de termini. Decidiu vosaltres si l'accepteu.",
+    "receivedAt": "Rebut",
+    "by": "Qui",
+    "receipt": "Justificant de recepció",
+    "receiptFailed": "No ha sortit. Envia'l tu per correu.",
+    "paid": "Ha pagat",
+    "refundBy": "Retornar com a màxim el",
+    "refundAmount": "Import que retornem",
+    "undecided": "Sense decidir",
+    "refundedOn": "Retornat",
+    "refundEarly": "Va demanar començar abans: podeu descomptar la part proporcional de la feina feta.",
+    "refundHelp": "No va demanar començar abans: es retorna tot el que ha pagat.",
+    "decide": "Decidir import",
+    "decideHelp": "L'aplicació no retorna diners. Fes tu la transferència, pel mateix mitjà amb què va pagar.",
+    "markRefunded": "Marcar com a retornat",
+    "refundedConfirm": "Fes-ho quan els diners ja hagin sortit.",
+    "recordHelp": "Si el client us ho ha dit per correu, carta o telèfon, anota-ho aquí.",
+    "record": "Registrar desistiment",
+    "recordBody": "El client rep un justificant per correu amb la data en què us va arribar.",
+    "receivedOn": "Dia en què ens va arribar",
+    "signedAt": "Signat el {at}",
+    "seenAt": "Vist el {at}",
+    "notSeen": "Sense obrir",
+    "newLink": "Copiar un enllaç nou",
+    "newLinkHelp": "L'enllaç anterior ja no funciona. Aquest només es mostra ara: copia'l i envia'l només a aquesta persona.",
+    "link": "Enllaç privat",
+    "copy": "Copiar enllaç",
+    "paper": "Pujar signat a mà",
+    "paperHelp": "Per a qui hagi imprès el PDF que vam enviar i l'hagi signat en paper.",
+    "scan": "Document signat",
+    "scanHelp": "PDF, JPG o PNG.",
+    "whoSigned": "Qui l'ha signat",
+    "signedOn": "Data de la signatura",
+    "paperEarly": "Al paper ha marcat que comencem abans dels 14 dies",
+    "paperSave": "Desar",
+    "paperSaved": "Document signat desat.",
+    "withdrawalsLead": "Clients que han desistit, i fins quan cal retornar-los els diners.",
+    "contract": "Contracte",
+    "match": "Triar contracte",
+    "matchHelp": "Va arribar per la pàgina pública. Comprova les dades abans de triar.",
+    "refunded": "Retornat",
+    "noWithdrawals": "Ningú no ha desistit.",
+    "noWithdrawalsBody": "Si passa, us avisarem i apareixerà aquí."
+  },
+  "terms": {
+    "title": "Condicions generals",
+    "intro": "Van dins de cada contracte, senceres. Una versió que ja s'ha enviat a un client no es pot canviar: se'n crea una altra.",
+    "language": "Idioma",
+    "noneActive": "{name} no té condicions vigents en aquest idioma: {language}. No s'hi pot enviar cap contracte a signar.",
+    "noneNeeded": "{name} no té condicions pròpies en aquest idioma: {language}. Els seus pressupostos continuen com fins ara.",
+    "versions": "Versions",
+    "version": "Versió {version}",
+    "versionOf": "Versió {version}, {date}",
+    "sent": "Enviada a clients",
+    "gapsTitle": "Buits que l'aplicació no sap omplir",
+    "activate": "Posar en vigor",
+    "activateConfirm": "Els contractes que enviïs a partir d'ara portaran aquesta versió. La que està vigent s'arxiva.",
+    "archive": "Arxivar",
+    "archiveConfirm": "Sense una versió vigent no es poden enviar contractes en aquest idioma.",
+    "newVersion": "Crear versió nova",
+    "form": "Formulari de desistiment",
+    "first": "Primera versió",
+    "deleteConfirm": "S'eliminarà aquest esborrany.",
+    "help": "Enganxa el text tal com és. Un títol comença per #, i un punt de llista per un guió. Aquests buits s'omplen amb les dades de Configuració:",
+    "date": "Data de la versió",
+    "body": "Text",
+    "status": {
+      "draft": "Esborrany",
+      "active": "Vigent",
+      "archived": "Arxivada"
+    },
+    "errors": {
+      "gaps": "Queden buits que l'aplicació no sap omplir.",
+      "used": "Només es pot eliminar un esborrany que no s'hagi enviat."
+    }
   }
 }

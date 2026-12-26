@@ -78,7 +78,9 @@
     "cta": {
       "quote": "View and accept the quote",
       "invoice": "View and pay the invoice",
-      "call": "Join the call"
+      "call": "Join the call",
+      "sign": "Read and sign",
+      "contract": "See the contract"
     },
     "quote_sent": {
       "subject": "Quote {number} from {tradeName}",
@@ -132,10 +134,146 @@
       "subject": "Reminder: the deadline is {deadline}",
       "body": "Hello {name},\n\nA reminder that {deadline} is the deadline to {step}.\n\nIf it is already done, reply to this email to let us know. If you need help, tell us when suits you and we will look at it together.\n\nKind regards,\n{tradeName}"
     },
-    "callTitle": "Call with {tradeName}"
+    "callTitle": "Call with {tradeName}",
+    "contract_sign": {
+      "subject": "Contract {number} from {tradeName}: to sign",
+      "body": "Hello {name},\n\nHere is quote {number}, for a total of {total}, together with the general conditions. They are in one document, also attached as a PDF.\n\nTake your time to read it and sign it online with the button below, no later than {validUntil}. The link is only for you: don't share it.\n\nIf you have questions, reply to this email.\n\nKind regards,\n{tradeName}"
+    },
+    "contract_signed": {
+      "subject": "Contract {number} signed",
+      "body": "Hello {name},\n\nContract {number} has now been signed by everyone. It is attached as a PDF: please keep it.\n\nYou can withdraw without giving a reason up to and including {withdrawUntil}. To do so, open the link below and choose “Withdraw from the contract”, or write to us.\n\nKind regards,\n{tradeName}"
+    },
+    "withdrawal_receipt": {
+      "subject": "We have received your withdrawal: {number}",
+      "body": "Hello {name},\n\nWe have received your notice that you withdraw from contract {number}. It came in on {received}.\n\nWe will look at it and write to you with the next steps. If you are due a refund, you will get it through the same means of payment, no later than 14 days after your notice.\n\nKind regards,\n{tradeName}"
+    }
   },
   "lines": {
     "projectHours": "{name}: hours worked",
     "hours": "Hours worked"
+  },
+  "contract": {
+    "title": "Contract: quote and conditions",
+    "signedSuffix": "signed",
+    "sections": {
+      "parties": "The parties",
+      "service": "What the service covers",
+      "price": "Price and payment schedule",
+      "terms": "General conditions",
+      "withdrawal": "Withdrawal form",
+      "signatures": "Statements and signatures"
+    },
+    "roles": {
+      "student": "Customer",
+      "guardian": "Parent or legal guardian",
+      "studex": "For Studex"
+    },
+    "name": "Name",
+    "birth": "Date of birth",
+    "address": "Address",
+    "email": "Email",
+    "phone": "Phone",
+    "legalName": "Registered name",
+    "legalForm": "Legal form",
+    "vatPending": "not assigned yet",
+    "includes": "Included",
+    "excludes": "Not included",
+    "finalPrice": "Final price",
+    "totalFinal": "Total, taxes included",
+    "vatInside": "Includes {amount} VAT ({rate} %)",
+    "schedule": "Payment schedule",
+    "payment": "Payment",
+    "moment": "When",
+    "paymentN": "Payment {n}",
+    "when": {
+      "start": "When we start",
+      "application_submitted": "When your application is sent"
+    },
+    "termsVersion": "Version {version}, {date}.",
+    "signature": "Signature",
+    "statements": {
+      "terms": "I have received the quote, the general conditions and the withdrawal form, and I accept them.",
+      "early": "I ask Studex to start working before the 14 days are over. I understand that, if I withdraw after it has started, I will pay the proportional part of the work done. I also understand that I lose the right to withdraw once the service has been fully completed.",
+      "guardian": "As parent or legal guardian, I authorise this contract and take responsibility for the payments."
+    },
+    "proof": {
+      "typed": "Signed by {name}",
+      "online": "Signature drawn online",
+      "paper": "Signed on paper; the scanned copy is kept",
+      "confirmed": "Confirmed in the Studex app",
+      "document": "All signatures belong to the document that was sent to be signed. SHA-256 fingerprint: {hash}"
+    },
+    "invoiceLine": "{service} (contract {number})"
+  },
+  "signPage": {
+    "title": "Contract {number}",
+    "from": "From {name}",
+    "hello": "Hello {name},",
+    "intro": "Read the whole document before you sign. It has the quote, the general conditions and the withdrawal form. You can sign it until {date}.",
+    "download": "Download the document (PDF)",
+    "downloadSigned": "Download the signed contract (PDF)",
+    "summary": "Summary",
+    "total": "Total, taxes included",
+    "document": "Full document",
+    "signTitle": "Sign",
+    "boxesHelp": "You can leave the optional box unticked.",
+    "optional": "Optional",
+    "required": "Required",
+    "name": "Full name",
+    "nameHelp": "Write it in full, as in the document.",
+    "draw": "Draw your signature",
+    "drawHelp": "With your finger or the mouse, inside the box.",
+    "clear": "Clear",
+    "submit": "Sign and order with obligation to pay",
+    "sending": "Sending…",
+    "signed": "You have signed.",
+    "waiting": "Still to sign: {names}. We will send you the signed contract once it is complete.",
+    "waitingUs": "Only our signature is missing. We will email you the signed contract.",
+    "complete": "Contract signed by everyone.",
+    "completeBody": "The contract was made on {date}.",
+    "until": "You can withdraw without giving a reason up to and including {date}.",
+    "hold": "We have not started working: we will from {date}.",
+    "periodOver": "The period to withdraw ended on {date}.",
+    "withdrawn": "Contract cancelled by withdrawal.",
+    "withdrawnBody": "We received your notice on {at}.",
+    "revoked": "This link no longer works. There may be a new version: check your email or write to us.",
+    "expired": "This link has expired. Write to us and we will send you another.",
+    "closed": "This quote is no longer available. Write to us if you have questions.",
+    "paper": "Would you rather sign on paper? Download the document, sign it and send us a scan at {email}.",
+    "errors": {
+      "name": "Write your full name.",
+      "signature": "Draw your signature in the box.",
+      "boxes": "Tick the required boxes.",
+      "changed": "The document has changed. Reload the page and read it again.",
+      "closed": "It can no longer be signed. Reload the page."
+    }
+  },
+  "withdraw": {
+    "button": "Withdraw from the contract",
+    "title": "Withdraw from the contract",
+    "intro": "You can withdraw without giving a reason during the 14 days after the contract is made. You don't need an account. We will email you a confirmation of receipt.",
+    "publicIntro": "Fill in these details to tell us that you withdraw from a contract with us. You can do so without giving a reason during the 14 days after the contract is made. You don't need an account.",
+    "name": "Full name",
+    "email": "Email for the confirmation of receipt",
+    "reference": "Contract number",
+    "referenceHelp": "It is at the top of the document, for example STX-P-2027-0001. If you don't have it, write the service and the date.",
+    "next": "Continue",
+    "reviewTitle": "Check and confirm",
+    "reviewBody": "By confirming, you tell us this:",
+    "confirm": "Confirm withdrawal",
+    "back": "Back",
+    "sending": "Sending…",
+    "statement": "I hereby withdraw from my contract {reference}. Name: {name}. Email: {email}.",
+    "done": "We have received your withdrawal.",
+    "doneBody": "We received it on {at}. We have sent a confirmation of receipt to {email}.",
+    "doneNoMail": "We received it on {at}. We could not send you the email: save this page or download it.",
+    "late": "The 14-day period ended on {date}. We have recorded your notice and will write to you.",
+    "receiptTitle": "Confirmation of receipt",
+    "receivedOn": "Received on {at}.",
+    "errors": {
+      "name": "Write your full name.",
+      "email": "Write a valid email address.",
+      "reference": "Write the contract number or the service."
+    }
   }
 }

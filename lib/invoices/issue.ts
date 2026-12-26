@@ -114,6 +114,7 @@ export async function issueInvoice(
       await tx
         .update(invoiceLines)
         .set({
+          unitPriceCents: l.unitPriceCents,
           vatCode: l.vatCode,
           vatRateBp: l.vatRateBp,
           lineExclCents: l.lineExclCents,
@@ -154,7 +155,8 @@ export async function issueInvoice(
       await tx
         .update(quotes)
         .set({ status: "converted", convertedInvoiceId: id })
-        .where(eq(quotes.id, after.quoteId));
+        // A contract has an invoice per payment and stays accepted.
+        .where(and(eq(quotes.id, after.quoteId), eq(quotes.flow, "simple")));
     if (after.creditedInvoiceId) {
       await syncInvoice(tx, after.creditedInvoiceId, today);
       const [original] = await tx
@@ -168,7 +170,7 @@ export async function issueInvoice(
           await tx
             .update(quotes)
             .set({ status: "accepted", convertedInvoiceId: null })
-            .where(eq(quotes.id, original.quoteId));
+            .where(and(eq(quotes.id, original.quoteId), eq(quotes.flow, "simple")));
       }
     }
   });
@@ -217,6 +219,7 @@ export async function createCreditNote(invoiceId: string, userId: string): Promi
       description: l.description,
       quantity: -Number(l.quantity),
       unitPriceCents: l.unitPriceCents,
+      unitPriceInclCents: l.unitPriceInclCents,
       vatCode: l.vatCode,
     }));
     const { invoice } = await writeLines(

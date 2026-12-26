@@ -423,6 +423,46 @@ describe("working", () => {
     const [invoice] = await db.select().from(s.invoices).where(eq(s.invoices.id, i));
     expect(quote).toMatchObject({ status: "draft", number: null, createdBy: me.userId });
     expect(invoice).toMatchObject({ status: "draft", number: null, totalInclCents: 12161 });
+    // The plans in the catalogue are final prices: 690 stays 690, on a quote and on an invoice.
+    await db.update(s.services).set({ priceIncludesVat: true }).where(eq(s.services.id, serviceId));
+    const plan = { ...doc, lines: [{ ...doc.lines[0], unitPrice: 690 }] };
+    const { id: q2 } = await ok("draft_quote", plan);
+    const { id: i2 } = await ok("draft_invoice", plan);
+    const { id: i3 } = await ok("draft_invoice", { ...plan, pricesIncludeVat: false });
+    const total = async (t: typeof s.quotes | typeof s.invoices, id: string) =>
+      (await db.select({ n: t.totalInclCents }).from(t).where(eq(t.id, id)))[0].n;
+    expect(await total(s.quotes, q2)).toBe(69000);
+    expect(await total(s.invoices, i2)).toBe(69000);
+    expect(await total(s.invoices, i3)).toBe(83490);
+    await db
+      .update(s.services)
+      .set({ priceIncludesVat: false })
+      .where(eq(s.services.id, serviceId));
+    // Trade names that sign contracts: the answer says what a founder still has to complete.
+    await db.update(s.tradeNames).set({ contractSigning: true }).where(eq(s.tradeNames.id, tn));
+    const contract = await ok("draft_quote", {
+      ...doc,
+      pricesIncludeVat: true,
+      lines: [{ ...doc.lines[0], unitPrice: 690 }],
+      includes: "Una sesión",
+      payments: [
+        { label: "Primero", amount: 200, when: "start" },
+        { label: "Segundo", amount: 490, when: "date", date: "2027-03-01" },
+      ],
+    });
+    expect(contract).toMatchObject({ signedAsContract: true, status: "draft, not sent" });
+    expect(contract.missingBeforeItCanBeSent).toContain("terms");
+    const parts = await db
+      .select()
+      .from(s.quotePayments)
+      .where(eq(s.quotePayments.quoteId, contract.id));
+    expect(parts.map((x) => x.amountCents).sort()).toEqual([20000, 49000]);
+    const wrong = await call("draft_quote", {
+      ...doc,
+      payments: [{ label: "Uno", amount: 1, when: "start" }],
+    });
+    expect(wrong).toMatchObject({ ok: false });
+    await db.update(s.tradeNames).set({ contractSigning: false }).where(eq(s.tradeNames.id, tn));
   });
 
   it.each([

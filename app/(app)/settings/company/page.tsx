@@ -39,6 +39,7 @@ export default async function CompanySettingsPage() {
           soleProprietorUserId: company?.soleProprietorUserId ?? "",
           kvkNumber: company?.kvkNumber ?? "",
           vatNumber: company?.vatNumber ?? "",
+          vatNumberPending: Boolean(company?.vatNumberPendingBy),
           addressLine1: company?.addressLine1 ?? "",
           addressLine2: company?.addressLine2 ?? "",
           postalCode: company?.postalCode ?? "",
